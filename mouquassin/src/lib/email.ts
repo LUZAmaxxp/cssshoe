@@ -2,6 +2,16 @@ import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+/** Escapes user-controlled strings before interpolating into HTML email bodies. */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 interface OrderEmailData {
   customerName: string;
   email: string;
@@ -24,7 +34,7 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
       (item) => `
       <tr>
         <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #333;">
-          ${item.name}${item.size ? ` (${item.size})` : ""}
+          ${escapeHtml(item.name)}${item.size ? ` (${escapeHtml(item.size)})` : ""}
         </td>
         <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #666; text-align: center;">
           ${item.qty}
@@ -65,7 +75,7 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
                     Order Confirmation
                   </h2>
                   <p style="margin: 0 0 24px 0; color: #666; font-size: 14px;">
-                    Thank you for your purchase, ${order.customerName}!
+                    Thank you for your purchase, ${escapeHtml(order.customerName)}!
                   </p>
                   <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
                     <thead>
@@ -86,8 +96,8 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
                   </table>
                   <div style="background-color: #f9f9f9; padding: 24px; border-radius: 8px; margin-bottom: 24px;">
                     <h3 style="margin: 0 0 12px 0; color: #1a1a1a; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em;">Delivery Information</h3>
-                    <p style="margin: 0 0 8px 0; color: #333; font-size: 14px;"><strong>Address:</strong> ${order.deliveryLocation.address}</p>
-                    <p style="margin: 0; color: #333; font-size: 14px;"><strong>Phone:</strong> ${order.phone}</p>
+                    <p style="margin: 0 0 8px 0; color: #333; font-size: 14px;"><strong>Address:</strong> ${escapeHtml(order.deliveryLocation.address)}</p>
+                    <p style="margin: 0; color: #333; font-size: 14px;"><strong>Phone:</strong> ${escapeHtml(order.phone)}</p>
                   </div>
                   <p style="margin: 0; color: #666; font-size: 13px; text-align: center;">
                     Questions about your order? Contact us on WhatsApp for instant support.
@@ -133,7 +143,7 @@ export async function sendAdminOrderEmail(order: OrderEmailData & { _id: string 
       (item) => `
       <tr>
         <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #333;">
-          ${item.name}${item.size ? ` (${item.size})` : ""}
+          ${escapeHtml(item.name)}${item.size ? ` (${escapeHtml(item.size)})` : ""}
         </td>
         <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #666; text-align: center;">
           ${item.qty}
@@ -174,16 +184,16 @@ export async function sendAdminOrderEmail(order: OrderEmailData & { _id: string 
                   <h3 style="margin: 0 0 12px 0; color: #1a1a1a; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em;">Customer</h3>
                   <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
                     <tr>
-                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Name:</strong> ${order.customerName}</td>
+                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Name:</strong> ${escapeHtml(order.customerName)}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Phone:</strong> ${order.phone}</td>
+                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Phone:</strong> ${escapeHtml(order.phone)}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Email:</strong> ${order.email}</td>
+                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Email:</strong> ${escapeHtml(order.email || "")}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Delivery:</strong> ${order.deliveryLocation.address}</td>
+                      <td style="padding: 6px 0; color: #666; font-size: 14px;"><strong>Delivery:</strong> ${escapeHtml(order.deliveryLocation.address)}</td>
                     </tr>
                   </table>
 
@@ -220,7 +230,7 @@ export async function sendAdminOrderEmail(order: OrderEmailData & { _id: string 
     await resend.emails.send({
       from: fromEmail,
       to: adminEmail,
-      subject: `New Order — $${order.totalPrice} — ${order.customerName}`,
+      subject: `New Order — $${order.totalPrice} — ${escapeHtml(order.customerName)}`,
       html,
     });
   } catch (error) {

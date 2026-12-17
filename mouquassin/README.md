@@ -77,7 +77,7 @@ A luxury e-commerce platform for handcrafted tuxedo and mocassin shoes, built wi
 - **Order Notifications** — Admin email via Resend, push via ntfy.sh
 
 ### Admin Dashboard (`/admin`)
-- **Login** — Credentials-based auth (`admin@lyzane.com` / `admin123`)
+- **Login** — Credentials-based auth (see Authentication section; seed your own credentials)
 - **Dashboard** — Total orders, most liked product, live products count
 - **Products** — List with images, views, likes, archive/unarchive, add new
 - **Product Forms** — 4-step wizard (Details → Pricing → Colors → Review)
@@ -192,7 +192,7 @@ mouquassin/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.9+
 - MongoDB instance (local or Atlas)
 - Cloudinary account
 - Resend API key (for emails)
@@ -214,10 +214,11 @@ MONGODB_URI=mongodb+srv://...
 AUTH_SECRET=your-secret-key
 RESEND_API_KEY=re_...
 RESEND_FROM_EMAIL=orders@lyzane.com
-CLOUDINARY_CLOUD_NAME=dzrsbjdma
-CLOUDINARY_API_KEY=111723593858282
-CLOUDINARY_API_SECRET=...
-NEXT_PUBLIC_WHATSAPP_NUMBER=212631604905
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+NEXT_PUBLIC_WHATSAPP_NUMBER=212...
+NTFY_TOPIC=your-ntfy-topic
 ```
 
 ### Run Development Server
@@ -249,10 +250,15 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Admin login uses NextAuth.js with credentials provider.
 
-- **Email:** `admin@lyzane.com`
-- **Password:** `admin123`
+Create the first admin account with the seed script (do not commit real credentials):
 
-Protected routes: `/admin/*`
+```bash
+npm run db:seed
+```
+
+Override the defaults with `ADMIN_EMAIL` / `ADMIN_PASSWORD` env vars.
+
+Protected routes: `/admin/*` (verified server-side via session) and admin API routes (via `requireAdmin()`).
 
 ---
 
@@ -260,16 +266,16 @@ Protected routes: `/admin/*`
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/products` | List products (supports `?category=`, `?search=`, `?limit=`, `?page=`) |
+| GET | `/api/products` | List products (supports `?category=`, `?search=`, `?minPrice=`, `?maxPrice=`, `?size=`, `?limit=`, `?page=`) |
 | GET | `/api/products/categories` | List all categories |
-| GET | `/api/products/[id]` | Get product by ID or slug |
-| POST | `/api/products` | Create product |
-| PATCH | `/api/products/[id]` | Update product |
+| GET | `/api/products/[id]` | Get product by ID (admin session not required; archived products hidden) |
+| POST | `/api/products` | Create product (**admin session required**) |
+| PATCH | `/api/products/[id]` | Update product (**admin session required**) |
 | POST | `/api/products/[id]/like` | Increment like count |
-| GET | `/api/orders` | List orders |
-| POST | `/api/orders` | Create order (sends email + push notification) |
-| PATCH | `/api/orders/[id]` | Update order status |
-| POST | `/api/upload` | Upload image to Cloudinary |
+| GET | `/api/orders` | List orders (**admin session required**) |
+| POST | `/api/orders` | Create order (prices recomputed server-side; sends email + push notification) |
+| PATCH | `/api/orders/[id]` | Update order status (**admin session required**) |
+| POST | `/api/upload` | Upload image to Cloudinary (**admin session required**) |
 
 ---
 
@@ -333,9 +339,10 @@ Access at `/admin/login`.
 - **Analytics** — View/like counts with bar charts, revenue, recent orders
 
 **Security:**
-- CORS headers
+- CORS headers (exact origin match)
 - Rate limiting per-route
-- Security headers (CSP, X-Frame-Options, etc.)
+- Security headers (HSTS, X-Frame-Options, nosniff, Referrer-Policy, etc.)
+- Admin API routes require a verified session (`requireAdmin()`)
 
 ---
 

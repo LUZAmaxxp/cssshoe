@@ -5,10 +5,12 @@ import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useCartStore } from "@/stores/cart";
+import { useWishlistStore, useWishlistHydrated } from "@/stores/wishlist";
 import { useLocale } from "@/i18n/context";
 
 interface ProductCardProps {
   _id: string;
+  slug?: string;
   name: string;
   price: number;
   images: string[];
@@ -19,6 +21,7 @@ interface ProductCardProps {
 
 export function ProductCard({
   _id,
+  slug,
   name,
   price,
   images,
@@ -26,27 +29,38 @@ export function ProductCard({
   likeCount,
   sizes,
 }: ProductCardProps) {
-  const [liked, setLiked] = useState(false);
+  const href = `/shop/${slug || _id}`;
   const [likes, setLikes] = useState(likeCount);
   const [selectedSize, setSelectedSize] = useState("");
   const [showActions, setShowActions] = useState(false);
   const [added, setAdded] = useState(false);
-  const addItem = useCartStore((s) => s.addItem);
+  const ensureItem = useCartStore((s) => s.ensureItem);
+  const liked = useWishlistStore((s) => s.ids.includes(_id));
+  const toggleWishlist = useWishlistStore((s) => s.toggle);
+  const hydrated = useWishlistHydrated();
   const { t } = useLocale();
+
+  const heartFilled = hydrated && liked;
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (liked) return;
+    e.stopPropagation();
 
+    const willLike = toggleWishlist(_id);
     try {
-      const res = await fetch(`/api/products/${_id}/like`, { method: "POST" });
+      const res = await fetch(`/api/products/${_id}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: willLike ? "like" : "unlike" }),
+      });
       if (res.ok) {
         const data = await res.json();
         setLikes(data.likeCount);
-        setLiked(true);
+      } else {
+        toggleWishlist(_id); // roll back on failure
       }
     } catch {
-      // silently fail
+      toggleWishlist(_id); // roll back on failure
     }
   };
 
@@ -59,7 +73,7 @@ export function ProductCard({
       return;
     }
 
-    addItem({
+    ensureItem({
       productId: _id,
       name,
       price,
@@ -73,8 +87,8 @@ export function ProductCard({
 
   return (
     <div className="group block">
-      <Link href={`/shop/${_id}`}>
-        <div className="relative aspect-square overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden bg-muted">
+        <Link href={href} className="absolute inset-0">
           {images[0] ? (
             <Image
               src={images[0]}
@@ -87,24 +101,25 @@ export function ProductCard({
               M
             </div>
           )}
+        </Link>
 
-          <button
-            onClick={handleLike}
-            className="absolute top-2 right-2 p-2.5 bg-white/80 backdrop-blur-sm rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
-            aria-label={liked ? "Already liked" : "Like product"}
-          >
-            <Heart
-              className={`w-4 h-4 ${liked ? "fill-burgundy text-burgundy" : "text-muted-foreground"}`}
-            />
-          </button>
-        </div>
-      </Link>
+        <button
+          onClick={handleLike}
+          className="absolute top-2 right-2 z-10 p-2.5 bg-white/80 backdrop-blur-sm rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+          aria-label={heartFilled ? t("shop.unlike") : t("shop.like")}
+          aria-pressed={heartFilled}
+        >
+          <Heart
+            className={`w-4 h-4 ${heartFilled ? "fill-burgundy text-burgundy" : "text-muted-foreground"}`}
+          />
+        </button>
+      </div>
 
       <div className="mt-2 md:mt-3">
         <p className="text-[10px] md:text-xs text-muted-foreground uppercase tracking-wider">
           {category}
         </p>
-        <Link href={`/shop/${_id}`}>
+        <Link href={href}>
           <h3 className="text-sm font-medium mt-1 hover:text-brass transition-colors line-clamp-1">{name}</h3>
         </Link>
 

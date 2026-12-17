@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useLocale } from "@/i18n/context";
 import { locales, localeMetadata, Locale } from "@/i18n/config";
+import { assets } from "@/lib/assets";
 
 function hasLocaleCookie(): boolean {
   if (typeof document === "undefined") return false;
@@ -23,6 +24,8 @@ export function LanguageSelector() {
 
   useEffect(() => {
     if (!hasLocaleCookie()) {
+      // Cookie is unavailable during SSR; must flip visibility after mount
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisible(true);
     }
   }, []);
@@ -44,7 +47,7 @@ export function LanguageSelector() {
       {/* Brand */}
       <div className="mb-12 text-center animate-[fadeInUp_0.6s_ease_0.2s_both]">
         <Image
-          src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804013/lyzane/logo1v1.png"
+          src={assets.logo}
           alt="Lyzane"
           width={80}
           height={80}
@@ -52,7 +55,7 @@ export function LanguageSelector() {
           priority
         />
         <Image
-          src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804014/lyzane/title-nobg.png"
+          src={assets.wordmark}
           alt="Lyzane"
           width={400}
           height={80}

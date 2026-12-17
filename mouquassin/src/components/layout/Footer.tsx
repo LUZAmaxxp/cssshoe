@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale } from "@/i18n/context";
+import { assets } from "@/lib/assets";
 
 export function Footer() {
   const { t } = useLocale();
@@ -14,7 +15,7 @@ export function Footer() {
           {/* Brand column */}
           <div>
             <Image
-              src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804013/lyzane/logo1v1.png"
+              src={assets.logo}
               alt="Lyzane"
               width={100}
               height={35}
@@ -52,7 +53,7 @@ export function Footer() {
               {t("footer.help.title")}
             </h2>
             <div className="space-y-2">
-              <Link href="/#values" className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline">
+              <Link href="/#philosophy" className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline">
                 {t("footer.help.ourStory")}
               </Link>
               <Link href="/checkout" className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline">

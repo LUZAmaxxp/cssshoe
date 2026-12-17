@@ -9,6 +9,7 @@ export interface IColorVariant {
 
 export interface IProduct extends Document {
   name: string;
+  slug?: string;
   description: string;
   price: number;
   images: string[];
@@ -18,6 +19,8 @@ export interface IProduct extends Document {
   isArchived: boolean;
   viewCount: number;
   likeCount: number;
+  /** Per-size quantities; absent = inventory not tracked. */
+  stock?: Record<string, number>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +38,7 @@ const colorVariantSchema = new Schema<IColorVariant>(
 const productSchema = new Schema<IProduct>(
   {
     name: { type: String, required: true, maxlength: 200 },
+    slug: { type: String, unique: true, sparse: true },
     description: { type: String, required: true, maxlength: 2000 },
     price: { type: Number, required: true, min: 0 },
     images: { type: [String], default: [] },
@@ -44,6 +48,8 @@ const productSchema = new Schema<IProduct>(
     isArchived: { type: Boolean, default: false },
     viewCount: { type: Number, default: 0 },
     likeCount: { type: Number, default: 0 },
+    // No default: legacy products stay untracked (unlimited) until edited.
+    stock: { type: Map, of: Number },
   },
   { timestamps: true }
 );

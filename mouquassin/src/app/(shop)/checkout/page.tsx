@@ -1,12 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import dynamic from "next/dynamic";
 import { useCartStore } from "@/stores/cart";
 import { useLocale } from "@/i18n/context";
-import { MapPin, Phone, User, Mail, Loader2, CheckCircle } from "lucide-react";
+import { checkoutSchema, type CheckoutFormValues } from "@/lib/validations/checkout";
+import { MapPin, Phone, User, Mail, Loader2 } from "lucide-react";
+import type { LatLng } from "@/components/shop/DeliveryMap";
+
+// Leaflet touches window at import time — client-only, defined at module scope
+// so position updates don't remount the map.
+const DeliveryMap = dynamic(
+  () => import("@/components/shop/DeliveryMap").then((m) => m.DeliveryMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-64 rounded-lg border border-border bg-muted animate-pulse" />
+    ),
+  }
+);
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -15,17 +30,25 @@ export default function CheckoutPage() {
   const clearCart = useCartStore((s) => s.clearCart);
   const { t } = useLocale();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [orderSuccess, setOrderSuccess] = useState(false);
-  const [orderId, setOrderId] = useState("");
+  const [redirecting, setRedirecting] = useState(false);
+  // Casablanca until the customer taps the map or drags the pin.
+  const [deliveryPos, setDeliveryPos] = useState<LatLng>({
+    lat: 33.5731,
+    lng: -7.5898,
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: { name: "", email: "", phone: "", address: "" },
+  });
+
+  const onSubmit = async (values: CheckoutFormValues) => {
     if (items.length === 0) return;
 
     setLoading(true);
@@ -33,15 +56,20 @@ export default function CheckoutPage() {
 
     try {
       const orderData = {
-        customerName: name,
-        email,
-        phone,
-        deliveryLocation: { lat: 0, lng: 0, address },
+        customerName: values.name,
+        email: values.email,
+        phone: values.phone,
+        deliveryLocation: {
+          lat: deliveryPos.lat,
+          lng: deliveryPos.lng,
+          address: values.address,
+        },
         items: items.map((item) => ({
           productId: item.productId,
           name: item.name,
           price: item.price,
           qty: item.quantity,
+          size: item.size,
         })),
         totalPrice: totalPrice(),
       };
@@ -53,13 +81,18 @@ export default function CheckoutPage() {
       });
 
       if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.code === "OUT_OF_STOCK") {
+          setError(t("checkout.outOfStock"));
+          return;
+        }
         throw new Error("Failed to create order");
       }
 
       const order = await res.json();
       clearCart();
-      setOrderId(order._id);
-      setOrderSuccess(true);
+      setRedirecting(true);
+      router.replace(`/order/${order._id}`);
     } catch {
       setError(t("checkout.error"));
     } finally {
@@ -67,64 +100,44 @@ export default function CheckoutPage() {
     }
   };
 
-  if (orderSuccess) {
+  const fieldError = (name: keyof CheckoutFormValues) =>
+    errors[name] ? (
+      <p className="text-xs text-red-600 mt-1" role="alert">
+        {t(errors[name]!.message ?? "checkout.error")}
+      </p>
+    ) : null;
+
+  const fieldClass = (name: keyof CheckoutFormValues) =>
+    `w-full border px-3 py-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-ring ${
+      errors[name] ? "border-red-500" : "border-border"
+    }`;
+
+  if (redirecting) {
     return (
-      <>
-        <Navbar alwaysSolid />
-        <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 text-center min-h-[60vh] flex flex-col items-center justify-center">
-          <CheckCircle className="w-12 h-12 md:w-16 md:h-16 text-green-600 mb-4 md:mb-6" />
-          <h1 className="text-2xl md:text-3xl font-heading text-charcoal mb-3 md:mb-4">{t("checkout.successTitle")}</h1>
-          <p className="text-muted-foreground mb-2 max-w-md">
-            {t("checkout.successMessage")}
-          </p>
-          <p className="text-sm text-muted-foreground mb-8">
-            {t("checkout.orderId")}: {orderId.slice(-8).toUpperCase()}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <a
-              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212631604905"}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-green-600 text-white px-8 py-3 text-sm tracking-widest uppercase hover:bg-green-700 transition-colors"
-            >
-              {t("checkout.contactWhatsApp")}
-            </a>
-            <button
-              onClick={() => router.push("/shop")}
-              className="bg-charcoal text-cream px-8 py-3 text-sm tracking-widest uppercase hover:bg-brass hover:text-charcoal transition-colors"
-            >
-              {t("checkout.continueShopping")}
-            </button>
-          </div>
-        </main>
-        <Footer />
-      </>
+      <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 text-center min-h-[60vh] flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-charcoal mb-4" />
+        <p className="text-sm text-muted-foreground">{t("order.loading")}</p>
+      </main>
     );
   }
 
   if (items.length === 0) {
     return (
-      <>
-        <Navbar alwaysSolid />
-        <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 text-center">
-          <h1 className="text-2xl md:text-3xl font-heading text-charcoal mb-3 md:mb-4">{t("checkout.title")}</h1>
-          <p className="text-muted-foreground mb-6">{t("checkout.empty")}</p>
-          <button
-            onClick={() => router.push("/shop")}
-            className="bg-burgundy text-white px-6 py-3 text-sm tracking-widest uppercase hover:bg-charcoal transition-colors"
-          >
-            {t("checkout.browseShop")}
-          </button>
-        </main>
-        <Footer />
-      </>
+      <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 text-center">
+        <h1 className="text-2xl md:text-3xl font-heading text-charcoal mb-3 md:mb-4">{t("checkout.title")}</h1>
+        <p className="text-muted-foreground mb-6">{t("checkout.empty")}</p>
+        <button
+          onClick={() => router.push("/shop")}
+          className="bg-burgundy text-white px-6 py-3 text-sm tracking-widest uppercase hover:bg-charcoal transition-colors"
+        >
+          {t("checkout.browseShop")}
+        </button>
+      </main>
     );
   }
 
   return (
-    <>
-      <Navbar alwaysSolid />
-      <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 max-w-2xl">
+    <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 max-w-2xl">
         <h1 className="text-2xl md:text-3xl font-heading text-charcoal mb-6 md:mb-8">{t("checkout.title")}</h1>
 
         <div className="space-y-3 mb-8">
@@ -145,62 +158,81 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div>
-            <label className="text-sm font-medium flex items-center gap-2 mb-1">
+            <label htmlFor="co-name" className="text-sm font-medium flex items-center gap-2 mb-1">
               <User className="w-4 h-4" /> {t("checkout.fullName")}
             </label>
             <input
+              id="co-name"
               type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full border border-border px-3 py-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-ring"
+              autoComplete="name"
+              aria-invalid={Boolean(errors.name)}
+              className={fieldClass("name")}
               placeholder={t("checkout.fullNamePlaceholder")}
+              {...register("name")}
             />
+            {fieldError("name")}
           </div>
 
           <div>
-            <label className="text-sm font-medium flex items-center gap-2 mb-1">
+            <label htmlFor="co-email" className="text-sm font-medium flex items-center gap-2 mb-1">
               <Mail className="w-4 h-4" /> {t("checkout.email")} <span className="text-muted-foreground text-xs">({t("checkout.optional")})</span>
             </label>
             <input
+              id="co-email"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-border px-3 py-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-ring"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
+              className={fieldClass("email")}
               placeholder={t("checkout.emailPlaceholder")}
+              {...register("email")}
             />
+            {fieldError("email")}
           </div>
 
           <div>
-            <label className="text-sm font-medium flex items-center gap-2 mb-1">
+            <label htmlFor="co-phone" className="text-sm font-medium flex items-center gap-2 mb-1">
               <Phone className="w-4 h-4" /> {t("checkout.phone")}
             </label>
             <input
+              id="co-phone"
               type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full border border-border px-3 py-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-ring"
+              autoComplete="tel"
+              aria-invalid={Boolean(errors.phone)}
+              className={fieldClass("phone")}
               placeholder={t("checkout.phonePlaceholder")}
+              {...register("phone")}
             />
+            {fieldError("phone")}
           </div>
 
           <div>
-            <label className="text-sm font-medium flex items-center gap-2 mb-1">
-              <MapPin className="w-4 h-4" /> {t("checkout.address")}
-            </label>
-            <textarea
-              required
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className="w-full border border-border px-3 py-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-ring min-h-[100px]"
-              placeholder={t("checkout.addressPlaceholder")}
-            />
+            <p className="text-sm font-medium flex items-center gap-2 mb-1">
+              <MapPin className="w-4 h-4" /> {t("checkout.mapTitle")}
+            </p>
+            <p className="text-xs text-muted-foreground mb-2">
+              {t("checkout.mapHint")}
+            </p>
+            <DeliveryMap position={deliveryPos} onPick={setDeliveryPos} />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          <div>
+            <label htmlFor="co-address" className="text-sm font-medium flex items-center gap-2 mb-1">
+              {t("checkout.address")}
+            </label>
+            <textarea
+              id="co-address"
+              autoComplete="street-address"
+              aria-invalid={Boolean(errors.address)}
+              className={`${fieldClass("address")} min-h-[100px]`}
+              placeholder={t("checkout.addressPlaceholder")}
+              {...register("address")}
+            />
+            {fieldError("address")}
+          </div>
+
+          {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
           <button
             type="submit"
@@ -217,7 +249,5 @@ export default function CheckoutPage() {
           </button>
         </form>
       </main>
-      <Footer />
-    </>
   );
 }

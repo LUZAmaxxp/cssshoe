@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Message from "@/models/Message";
 import Conversation from "@/models/Conversation";
+import { requireAdmin, getChatCustomerId, ownsConversation } from "@/lib/api-auth";
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,6 +13,14 @@ export async function GET(request: NextRequest) {
 
     // If conversationId provided, return info for that conversation
     if (conversationId) {
+      const adminError = await requireAdmin();
+      if (adminError && !ownsConversation(request, conversationId)) {
+        return NextResponse.json(
+          { error: "Authentication required" },
+          { status: 401 }
+        );
+      }
+
       const convRecord = await Conversation.findOne({ conversationId }).lean();
       const latestMessage = await Message.findOne({ conversationId })
         .sort({ createdAt: -1 })
@@ -41,6 +50,15 @@ export async function GET(request: NextRequest) {
 
     // If customerId provided, return all conversations for this customer
     if (customerId) {
+      const cookieCustomerId = getChatCustomerId(request);
+      const adminError = await requireAdmin();
+      if (adminError && cookieCustomerId !== customerId) {
+        return NextResponse.json(
+          { error: "Authentication required" },
+          { status: 401 }
+        );
+      }
+
       const convRecords = await Conversation.find({ customerId })
         .sort({ lastMessageAt: -1 })
         .lean();
@@ -79,7 +97,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(results);
     }
 
-    // No params: list all conversations (for admin)
+    // No params: list all conversations (admin only — contains customer PII)
+    const adminError = await requireAdmin();
+    if (adminError) return adminError;
+
     const convRecords = await Conversation.find()
       .sort({ lastMessageAt: -1 })
       .lean();

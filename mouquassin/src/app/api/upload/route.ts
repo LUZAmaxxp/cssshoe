@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
+import { requireAdmin } from "@/lib/api-auth";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -9,6 +10,9 @@ cloudinary.config({
 });
 
 export async function POST(request: NextRequest) {
+  const adminError = await requireAdmin();
+  if (adminError) return adminError;
+
   const ip = getClientIp(request);
   const result = rateLimiters.upload(ip);
   if (!result.allowed) {

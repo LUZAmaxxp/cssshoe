@@ -1,4 +1,6 @@
 import { MetadataRoute } from "next";
+import { connectToDatabase } from "@/lib/db";
+import Product from "@/models/Product";
 
 const BASE_URL = "https://lyzane.ma";
 
@@ -11,19 +13,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let productPages: MetadataRoute.Sitemap = [];
 
   try {
-    const res = await fetch(`${BASE_URL}/api/products?limit=200`);
-    if (res.ok) {
-      const data = await res.json();
-      const products = data.products || data;
-      productPages = products.map((p: { _id: string; slug?: string }) => ({
-        url: `${BASE_URL}/shop/${p.slug || p._id}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly" as const,
-        priority: 0.7,
-      }));
-    }
+    await connectToDatabase();
+    const products = await Product.find({ isArchived: false })
+      .select("_id slug")
+      .limit(500)
+      .lean();
+    productPages = products.map((p) => ({
+      url: `${BASE_URL}/shop/${p.slug || p._id.toString()}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    }));
   } catch {
-    // silent
+    // silent — static pages still returned
   }
 
   return [...staticPages, ...productPages];

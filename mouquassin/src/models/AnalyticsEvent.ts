@@ -1,6 +1,11 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export type EventType = "product_view" | "wishlist_add" | "whatsapp_redirect";
+export type EventType =
+  | "product_view"
+  | "wishlist_add"
+  | "order_placed"
+  /** @deprecated legacy name for order_placed — still accepted for old docs. */
+  | "whatsapp_redirect";
 
 export interface IAnalyticsEvent extends Document {
   type: EventType;
@@ -13,7 +18,7 @@ const analyticsEventSchema = new Schema<IAnalyticsEvent>(
   {
     type: {
       type: String,
-      enum: ["product_view", "wishlist_add", "whatsapp_redirect"],
+      enum: ["product_view", "wishlist_add", "order_placed", "whatsapp_redirect"],
       required: true,
     },
     productId: { type: String },

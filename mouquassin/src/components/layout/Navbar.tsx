@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { Menu, X, ShoppingBag, User, Globe } from "lucide-react";
 import { useCartStore } from "@/stores/cart";
 import { CartDrawer } from "@/components/shop/CartDrawer";
 import { SearchModal } from "@/components/layout/SearchModal";
 import { useLocale } from "@/i18n/context";
 import { locales, localeMetadata } from "@/i18n/config";
+import { assets } from "@/lib/assets";
+
+/** True once the persisted cart has rehydrated from localStorage (avoids hydration mismatch). */
+function useCartHydrated(): boolean {
+  return useSyncExternalStore(
+    (onChange) => useCartStore.persist.onFinishHydration(() => onChange()),
+    () => useCartStore.persist.hasHydrated(),
+    () => false
+  );
+}
 
 export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,6 +26,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
   const [langOpen, setLangOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const totalItemsCount = useCartStore((s) => s.totalItems());
+  const cartHydrated = useCartHydrated();
   const { locale, setLocale, t } = useLocale();
 
   useEffect(() => {
@@ -49,7 +60,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
         <div className="container mx-auto flex items-center justify-between h-16 md:h-20 px-4 md:px-8">
           <Link href="/" className="flex items-center gap-1.5">
             <Image
-              src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804013/lyzane/logo1v1.png"
+              src={assets.logo}
               alt="Lyzane"
               width={120}
               height={40}
@@ -57,7 +68,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               priority
             />
             <Image
-              src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804014/lyzane/title-nobg.png"
+              src={assets.wordmark}
               alt="Lyzane"
               width={250}
               height={50}
@@ -76,7 +87,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
             <Link href="/#craft" className="text-cream/70 hover:text-cream transition-colors">
               {t("nav.craft")}
             </Link>
-            <Link href="/#journal" className="text-cream/70 hover:text-cream transition-colors">
+            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors">
               {t("nav.journal")}
             </Link>
           </div>
@@ -117,7 +128,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
             <button onClick={() => setCartOpen(true)} className="relative p-2 hover:text-cream transition-colors" aria-label="Shopping cart">
               <ShoppingBag className="w-4 h-4" />
-              {totalItemsCount > 0 && (
+              {cartHydrated && totalItemsCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-burgundy text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
                   {totalItemsCount}
                 </span>
@@ -144,7 +155,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
             <Link href="/#craft" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
               {t("nav.craft")}
             </Link>
-            <Link href="/#journal" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
+            <Link href="/shop" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
               {t("nav.journal")}
             </Link>
             {/* Mobile language switcher */}

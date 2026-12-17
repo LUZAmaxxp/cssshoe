@@ -19,6 +19,7 @@ export const orderSchema = z.object({
         name: z.string(),
         price: z.number().positive(),
         qty: z.number().int().positive(),
+        size: z.string().max(20).optional(),
       })
     )
     .min(1, "At least one item is required"),

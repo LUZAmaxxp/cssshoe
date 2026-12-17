@@ -16,6 +16,7 @@ export interface IOrder extends Document {
     name: string;
     price: number;
     qty: number;
+    size?: string;
   }[];
   totalPrice: number;
   status: OrderStatus;
@@ -39,6 +40,7 @@ const orderSchema = new Schema<IOrder>(
         name: { type: String, required: true },
         price: { type: Number, required: true, min: 0 },
         qty: { type: Number, required: true, min: 1 },
+        size: { type: String, required: false },
       },
     ],
     totalPrice: { type: Number, required: true, min: 0 },

@@ -12,7 +12,9 @@ export interface CartItem {
 
 interface CartState {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, "quantity">) => void;
+  /** Idempotent add: ensures the variant is in the cart with qty 1, never
+   *  increments an existing line (quantity changes happen in the drawer). */
+  ensureItem: (item: Omit<CartItem, "quantity">) => void;
   removeItem: (productId: string, size: string) => void;
   updateQuantity: (productId: string, size: string, quantity: number) => void;
   clearCart: () => void;
@@ -25,22 +27,13 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
 
-      addItem: (item) => {
+      ensureItem: (item) => {
         set((state) => {
-          const existing = state.items.find(
+          const exists = state.items.some(
             (i) => i.productId === item.productId && i.size === item.size
           );
-
-          if (existing) {
-            return {
-              items: state.items.map((i) =>
-                i.productId === item.productId && i.size === item.size
-                  ? { ...i, quantity: i.quantity + 1 }
-                  : i
-              ),
-            };
-          }
-
+          // Same reference = no state change (safe for double-clicks).
+          if (exists) return state;
           return { items: [...state.items, { ...item, quantity: 1 }] };
         });
       },

@@ -21,23 +21,36 @@ export async function POST(
     await connectToDatabase();
     const { id } = await params;
 
+    const body = await request.json().catch(() => ({}));
+    const action = body?.action === "unlike" ? "unlike" : "like";
+
+    const isUnlike = action === "unlike";
+    const update = isUnlike
+        ? // Decrement but never below zero
+          [{ $set: { likeCount: { $max: [0, { $add: ["$likeCount", -1] }] } } }]
+        : { $inc: { likeCount: 1 } };
+
+    // Deliberately no cache invalidation: likeCount staleness is bounded by
+    // the products data-cache TTL (≤60s), and the card updates optimistically.
     const product = await Product.findByIdAndUpdate(
       id,
-      { $inc: { likeCount: 1 } },
-      { new: true }
+      update,
+      isUnlike ? { new: true, updatePipeline: true } : { new: true }
     ).lean();
 
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    await AnalyticsEvent.create({ type: "wishlist_add", productId: id });
+    if (action === "like") {
+      await AnalyticsEvent.create({ type: "wishlist_add", productId: id });
+    }
 
-    return NextResponse.json({ likeCount: product.likeCount });
+    return NextResponse.json({ likeCount: product.likeCount ?? 0 });
   } catch (error) {
-    console.error("Failed to like product:", error);
+    console.error("Failed to update like:", error);
     return NextResponse.json(
-      { error: "Failed to like product" },
+      { error: "Failed to update like" },
       { status: 500 }
     );
   }

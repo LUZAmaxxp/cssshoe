@@ -15,22 +15,32 @@ export async function sendOrderNotification(order: {
   totalPrice: number;
   deliveryLocation?: { address?: string };
 }) {
-  const topic = process.env.NTFY_TOPIC || "lyzane-orders";
+  const topic = process.env.NTFY_TOPIC;
+  if (!topic) {
+    // Never fall back to a guessable public topic — that would leak order PII.
+    console.error("NTFY_TOPIC is not set; skipping push notification");
+    return;
+  }
+
+  // Strip CR/LF so customer input cannot forge extra notification lines
+  const sanitize = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
+  const customerName = sanitize(order.customerName);
+  const phone = sanitize(order.phone);
 
   const itemLines = order.items
     .map(
       (item) =>
-        `- ${item.name}${item.size ? ` (${item.size})` : ""} x${item.qty} — $${item.price * item.qty}`
+        `- ${sanitize(item.name)}${item.size ? ` (${sanitize(item.size)})` : ""} x${item.qty} — $${item.price * item.qty}`
     )
     .join("\n");
 
-  const address = order.deliveryLocation?.address || "Not provided";
+  const address = sanitize(order.deliveryLocation?.address || "Not provided");
 
   const message =
     `🛒 New Order — Lyzane\n` +
     `\n` +
-    `👤 ${order.customerName}\n` +
-    `📞 ${order.phone}\n` +
+    `👤 ${customerName}\n` +
+    `📞 ${phone}\n` +
     `📍 ${address}\n` +
     `\n` +
     `${itemLines}\n` +

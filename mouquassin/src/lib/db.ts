@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { MongoClient } from "mongodb";
 
 function getMongoUri(): string {
   const uri = process.env.MONGODB_URI;
@@ -12,8 +11,6 @@ function getMongoUri(): string {
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
-  client: MongoClient | null;
-  clientPromise: Promise<MongoClient> | null;
 }
 
 declare global {
@@ -23,8 +20,6 @@ declare global {
 const cached: MongooseCache = global.mongooseCache ?? {
   conn: null,
   promise: null,
-  client: null,
-  clientPromise: null,
 };
 
 if (!global.mongooseCache) {
@@ -50,12 +45,4 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     cached.promise = null;
     throw error;
   }
-}
-
-export function getMongoClient(): Promise<MongoClient> {
-  if (cached.clientPromise) return cached.clientPromise;
-
-  const client = new MongoClient(getMongoUri());
-  cached.clientPromise = client.connect();
-  return cached.clientPromise;
 }

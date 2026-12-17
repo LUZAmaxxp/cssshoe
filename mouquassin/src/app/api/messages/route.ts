@@ -4,6 +4,7 @@ import Message from "@/models/Message";
 import Conversation from "@/models/Conversation";
 import { sendMessageSchema } from "@/lib/validations/message";
 import { ablyPublish } from "@/lib/ably-server";
+import { requireAdmin, getChatCustomerId, ownsConversation } from "@/lib/api-auth";
 
 const PAGE_SIZE = 25;
 
@@ -18,6 +19,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         { error: "conversationId query parameter is required" },
         { status: 400 }
+      );
+    }
+
+    // Admins can read any conversation; customers only their own
+    const adminError = await requireAdmin();
+    if (adminError && !ownsConversation(request, conversationId)) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
       );
     }
 
@@ -56,10 +66,24 @@ export async function POST(request: NextRequest) {
 
     const { conversationId, senderId, senderName, content } = parsed.data;
 
-    // Extract customer info from senderId (format: "cust_xxx" or "admin:xxx")
     const isCustomer = senderId.startsWith("cust_");
 
     if (isCustomer) {
+      // Customer may only post as themselves, into their own conversation
+      const customerId = getChatCustomerId(request);
+      if (!customerId || customerId !== senderId) {
+        return NextResponse.json(
+          { error: "Authentication required" },
+          { status: 401 }
+        );
+      }
+      if (!ownsConversation(request, conversationId)) {
+        return NextResponse.json(
+          { error: "Cannot post to this conversation" },
+          { status: 403 }
+        );
+      }
+
       // Upsert conversation record for customers
       await Conversation.findOneAndUpdate(
         { conversationId },
@@ -71,6 +95,10 @@ export async function POST(request: NextRequest) {
         },
         { upsert: true, new: true }
       );
+    } else {
+      // Admin senders require a real session
+      const adminError = await requireAdmin();
+      if (adminError) return adminError;
     }
 
     const message = await Message.create({

@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useLocale } from "@/i18n/context";
 
 interface Product {
   _id: string;
@@ -20,6 +22,17 @@ export function SearchModal() {
   const [results, setResults] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const { t } = useLocale();
+
+  const goToResults = () => {
+    const q = query.trim();
+    if (!q) return;
+    setOpen(false);
+    setQuery("");
+    setResults([]);
+    router.push(`/shop?search=${encodeURIComponent(q)}`);
+  };
 
   useEffect(() => {
     if (open) {
@@ -33,29 +46,37 @@ export function SearchModal() {
 
   useEffect(() => {
     if (!query.trim()) {
-      setResults([]);
       return;
     }
 
+    let cancelled = false;
     const timer = setTimeout(() => {
       setLoading(true);
-      fetch(`/api/products?search=${encodeURIComponent(query.trim())}&limit=8`)
-        .then((res) => res.json())
-        .then((data) => setProducts(data.products || []))
-        .catch(() => setResults([]))
-        .finally(() => setLoading(false));
+      fetch(`/api/products?search=${encodeURIComponent(query.trim())}&limit=8&hideOos=1`)
+        .then((res) => (res.ok ? res.json() : { products: [] }))
+        .then((data) => {
+          if (!cancelled) setResults(data.products || []);
+        })
+        .catch(() => {
+          if (!cancelled) setResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [query]);
-
-  const setProducts = (p: Product[]) => setResults(p);
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
         className="p-2 hover:text-cream transition-colors"
+        aria-label="Search products"
       >
         <Search className="w-4 h-4" />
       </button>
@@ -70,13 +91,21 @@ export function SearchModal() {
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products..."
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setQuery(next);
+                  if (!next.trim()) setResults([]);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") goToResults();
+                }}
+                placeholder={t("search.placeholder")}
                 className="flex-1 bg-transparent text-cream text-base placeholder:text-cream/25 focus:outline-none"
               />
               <button
                 onClick={() => { setOpen(false); setQuery(""); setResults([]); }}
                 className="w-8 h-8 flex items-center justify-center text-cream/40 hover:text-cream transition-colors"
+                aria-label="Close search"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -85,11 +114,11 @@ export function SearchModal() {
             {/* Results */}
             <div className="mt-4 max-h-[70vh] overflow-y-auto">
               {loading && (
-                <p className="text-cream/30 text-sm text-center py-12">Searching...</p>
+                <p className="text-cream/30 text-sm text-center py-12">{t("search.searching")}</p>
               )}
 
               {!loading && query.trim() && results.length === 0 && (
-                <p className="text-cream/30 text-sm text-center py-12">No products found</p>
+                <p className="text-cream/30 text-sm text-center py-12">{t("search.noResults")}</p>
               )}
 
               {!loading && results.length > 0 && (
@@ -121,11 +150,17 @@ export function SearchModal() {
                       <span className="text-cream/50 text-sm flex-shrink-0">{product.price} DH</span>
                     </Link>
                   ))}
+                  <button
+                    onClick={goToResults}
+                    className="w-full text-center py-3 mt-2 text-xs tracking-[0.15em] uppercase text-cream/60 hover:text-cream border-t border-cream/10 transition-colors"
+                  >
+                    {t("search.viewAll")}
+                  </button>
                 </div>
               )}
 
               {!query.trim() && (
-                <p className="text-cream/20 text-sm text-center py-12">Type to search</p>
+                <p className="text-cream/20 text-sm text-center py-12">{t("search.typeToSearch")}</p>
               )}
             </div>
           </div>
