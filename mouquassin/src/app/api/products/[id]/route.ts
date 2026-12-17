@@ -71,7 +71,12 @@ export async function PATCH(
       );
     }
 
-    const update: Record<string, unknown> = { ...parsed.data };
+    // Zod 4: .partial() keeps .default() values, so parsed.data may contain keys
+    // never sent by the client (images: [], sizes: [], isArchived: false, …).
+    // Spreading them would wipe existing data — only apply provided keys.
+    const update: Record<string, unknown> = Object.fromEntries(
+      Object.entries(parsed.data).filter(([key]) => key in body)
+    );
 
     // Legacy products may not have a slug yet — generate once, never rename
     const existing = await Product.findById(id).select("slug name").lean();
