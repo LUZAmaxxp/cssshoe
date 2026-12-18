@@ -1,6 +1,18 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+let resendClient: Resend | null = null;
+
+/**
+ * Construct Resend lazily: `new Resend(undefined)` throws, and `next build`
+ * imports this module during page-data collection — CI builds run with no
+ * RESEND_API_KEY, so a module-scope construction would fail the build.
+ */
+function getResend(): Resend | null {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  if (!resendClient) resendClient = new Resend(key);
+  return resendClient;
+}
 
 /** Escapes user-controlled strings before interpolating into HTML email bodies. */
 function escapeHtml(value: string): string {
@@ -22,7 +34,8 @@ interface OrderEmailData {
 }
 
 export async function sendOrderConfirmationEmail(order: OrderEmailData) {
-  if (!process.env.RESEND_API_KEY) {
+  const resend = getResend();
+  if (!resend) {
     console.warn("RESEND_API_KEY not set, skipping email");
     return;
   }
@@ -130,7 +143,8 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
 }
 
 export async function sendAdminOrderEmail(order: OrderEmailData & { _id: string }) {
-  if (!process.env.RESEND_API_KEY) {
+  const resend = getResend();
+  if (!resend) {
     console.warn("RESEND_API_KEY not set, skipping admin email");
     return;
   }
