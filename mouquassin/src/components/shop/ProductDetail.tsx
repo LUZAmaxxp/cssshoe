@@ -245,18 +245,19 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
                             setShowSizeError(false);
                           }}
                           disabled={!available}
+                          title={available ? undefined : `${size} — unavailable`}
                           className={`w-10 h-10 text-sm border transition-colors relative ${
                             !available
-                              ? "border-border text-muted-foreground/30 cursor-not-allowed"
+                              ? "border-border bg-charcoal/15 text-charcoal/30 cursor-not-allowed"
                               : selectedSize === size
-                              ? "border-charcoal text-charcoal bg-charcoal/5"
-                              : "border-border text-muted-foreground hover:border-charcoal"
+                              ? "border-charcoal bg-charcoal text-cream"
+                              : "border-border bg-white text-charcoal hover:border-charcoal"
                           }`}
                         >
                           {size}
                           {!available && (
                             <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                              <span className="w-full h-px bg-muted-foreground/30 -rotate-[30deg] absolute" />
+                              <span className="w-full h-px bg-charcoal/30 -rotate-[30deg] absolute" />
                             </span>
                           )}
                         </button>

@@ -143,7 +143,7 @@ export function ProductCard({
                     <button
                       key={size}
                       onClick={(e) => { e.preventDefault(); setSelectedSize(size); }}
-                      className="px-2 py-1.5 text-[10px] border border-border hover:border-charcoal transition-colors"
+                      className="px-2 py-1.5 text-[10px] border border-border bg-white text-charcoal hover:border-charcoal transition-colors"
                     >
                       {size}
                     </button>
