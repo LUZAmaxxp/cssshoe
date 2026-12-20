@@ -51,7 +51,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 ${
           isSolid
             ? "bg-charcoal border-b border-cream/10"
             : "bg-transparent"
@@ -78,16 +78,16 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
           </Link>
 
           <div className="hidden md:flex items-center gap-8 text-[11px] tracking-[0.15em] uppercase text-cream/70">
-            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors">
+            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
               {t("nav.shop")}
             </Link>
-            <Link href="/#philosophy" className="text-cream/70 hover:text-cream transition-colors">
+            <Link href="/#philosophy" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
               {t("nav.ourStory")}
             </Link>
-            <Link href="/#craft" className="text-cream/70 hover:text-cream transition-colors">
+            <Link href="/#craft" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
               {t("nav.craft")}
             </Link>
-            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors">
+            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
               {t("nav.journal")}
             </Link>
           </div>
@@ -96,7 +96,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
             <span className="hidden md:block">
               <SearchModal />
             </span>
-            <button className="hidden md:block p-2 hover:text-cream transition-colors" aria-label="Account">
+            <button className="hidden md:block p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Account">
               <User className="w-4 h-4" />
             </button>
 
@@ -104,7 +104,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
             <div className="relative hidden md:block">
               <button
                 onClick={(e) => { e.stopPropagation(); setLangOpen(!langOpen); }}
-                className="p-2 hover:text-cream transition-colors flex items-center gap-1 text-[11px] tracking-[0.1em] uppercase"
+                className="p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 flex items-center gap-1 text-[11px] tracking-[0.1em] uppercase"
               >
                 <Globe className="w-3.5 h-3.5" />
                 {locale.toUpperCase()}
@@ -126,7 +126,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               )}
             </div>
 
-            <button onClick={() => setCartOpen(true)} className="relative p-2 hover:text-cream transition-colors" aria-label="Shopping cart">
+            <button onClick={() => setCartOpen(true)} className="relative p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
               <ShoppingBag className="w-4 h-4" />
               {cartHydrated && totalItemsCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-burgundy text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
@@ -135,7 +135,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               )}
             </button>
 
-            <button className="md:hidden p-2 hover:text-cream transition-colors" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
+            <button className="md:hidden p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>

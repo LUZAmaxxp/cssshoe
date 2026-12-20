@@ -66,7 +66,7 @@ export function CraftSection({ id }: CraftSectionProps) {
 
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase text-cream/70 hover:text-brass transition-colors duration-300 group"
+            className="inline-flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase text-cream/70 hover:text-brass transition-colors duration-300 group focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
           >
             {t("craft.cta")}
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

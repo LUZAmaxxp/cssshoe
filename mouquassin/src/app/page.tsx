@@ -15,10 +15,10 @@ export default function HomePage() {
         <HeroCarousel />
 
         <ArtOfShoe id="philosophy" />
-
+           <CraftSection id="craft" />
         <LandingSections />
 
-        <CraftSection id="craft" />
+        
       </main>
       <Footer />
       <Analytics />

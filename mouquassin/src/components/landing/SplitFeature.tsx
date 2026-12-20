@@ -96,7 +96,7 @@ export function SplitFeature({
 
           <a
             href={ctaHref}
-            className="group mt-10 inline-flex items-center gap-2 border border-brass px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-brass transition-all duration-300 hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+            className="group mt-10 inline-flex items-center gap-2 border border-brass px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-brass hover:bg-brass hover:text-charcoal transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
           >
             {ctaLabel}
             <ArrowRight
