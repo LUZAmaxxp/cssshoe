@@ -80,7 +80,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
-                quality={90}
+                quality={75}
                 onError={() => setImageFailed(true)}
               />
             )}
