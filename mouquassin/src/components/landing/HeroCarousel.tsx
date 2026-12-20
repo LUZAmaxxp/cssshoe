@@ -23,7 +23,7 @@ export function HeroCarousel() {
     <section ref={containerRef} className="relative h-[100dvh] overflow-hidden bg-charcoal">
       {/* Background video */}
       <motion.div
-        style={{ scale: videoScale }}
+        style={{ scale: videoScale, willChange: "transform" }}
         className="absolute inset-0 z-0"
       >
         <video
@@ -49,7 +49,7 @@ export function HeroCarousel() {
 
       {/* Text block - centered */}
       <motion.div
-        style={{ opacity }}
+        style={{ opacity, willChange: "opacity" }}
         className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 md:px-8"
       >
         <div className="text-center">
