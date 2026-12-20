@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { MessageSquare, RefreshCw } from "lucide-react";
+import { staggerDelay } from "@/components/admin/animation";
 
 interface Conversation {
   conversationId: string;
@@ -28,6 +29,7 @@ export function ConversationList({
 }: ConversationListProps) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const cancelledRef = useRef(false);
 
   useEffect(() => {
@@ -35,12 +37,15 @@ export function ConversationList({
     async function load() {
       try {
         const res = await fetch("/api/conversations");
-        if (res.ok && !cancelledRef.current) {
-          const data: Conversation[] = await res.json();
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const data: Conversation[] = await res.json();
+        if (!Array.isArray(data)) throw new Error("Invalid conversations response");
+        if (!cancelledRef.current) {
           setConversations(data);
+          setError(null);
         }
-      } catch (err) {
-        console.error("Failed to fetch conversations:", err);
+      } catch {
+        if (!cancelledRef.current) setError("Failed to load conversations");
       } finally {
         if (!cancelledRef.current) setLoading(false);
       }
@@ -54,14 +59,15 @@ export function ConversationList({
   }, []);
 
   const handleRefresh = async () => {
+    setError(null);
     try {
       const res = await fetch("/api/conversations");
-      if (res.ok) {
-        const data: Conversation[] = await res.json();
-        setConversations(data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch conversations:", err);
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+      const data: Conversation[] = await res.json();
+      if (!Array.isArray(data)) throw new Error("Invalid conversations response");
+      setConversations(data);
+    } catch {
+      setError("Failed to refresh conversations");
     }
   };
 
@@ -81,8 +87,19 @@ export function ConversationList({
 
   if (loading) {
     return (
-      <div className="p-4 text-center text-muted-foreground text-sm">
-        Loading conversations...
+      <div className="space-y-3 p-4" role="status" aria-label="Loading conversations">
+        {[0, 1, 2, 3].map((item) => <div key={item} className="h-14 rounded-xl bg-muted animate-pulse" />)}
+      </div>
+    );
+  }
+
+  if (error && conversations.length === 0) {
+    return (
+      <div className="p-4 text-center" role="alert">
+        <p className="text-sm text-admin-muted">{error}</p>
+        <button type="button" onClick={handleRefresh} className="mt-3 min-h-11 rounded-full bg-charcoal px-4 text-sm text-cream">
+          Retry
+        </button>
       </div>
     );
   }
@@ -101,20 +118,25 @@ export function ConversationList({
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <h3 className="text-sm font-medium">Conversations</h3>
         <button
+          type="button"
           onClick={handleRefresh}
-          className="p-1 hover:bg-muted rounded-md transition-colors"
+          aria-label="Refresh conversations"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center hover:bg-muted rounded-full transition-colors"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
+      {error && <p className="px-4 py-2 text-xs text-burgundy" role="alert">{error}</p>}
       <div className="overflow-y-auto">
-        {conversations.map((conv) => {
+        {conversations.map((conv, index) => {
           const isActive = conv.conversationId === activeConversationId;
           return (
             <button
+              type="button"
               key={conv.conversationId}
               onClick={() => onSelect(conv.conversationId)}
-              className={`w-full text-left px-4 py-3 border-b border-border hover:bg-muted/50 transition-colors ${
+              style={staggerDelay(index, 35)}
+              className={`admin-rise w-full min-h-16 text-start px-4 py-3 border-b border-border transition-[background-color,transform] duration-300 ease-out hover:translate-x-0.5 ${
                 isActive ? "bg-muted" : ""
               }`}
             >
@@ -122,7 +144,7 @@ export function ConversationList({
                 <span className="text-sm font-medium truncate">
                   {conv.customerName}
                 </span>
-                <span className="text-[10px] text-muted-foreground ml-2 shrink-0">
+                <span className="text-[10px] text-muted-foreground ms-2 shrink-0">
                   {formatTime(conv.latestMessage.createdAt)}
                 </span>
               </div>
@@ -134,7 +156,7 @@ export function ConversationList({
                   {conv.latestMessage.content}
                 </p>
                 {conv.unreadCount > 0 && (
-                  <span className="ml-2 shrink-0 bg-burgundy text-cream text-[10px] font-medium px-1.5 py-0.5 rounded-full">
+                  <span className="ms-2 shrink-0 bg-burgundy text-cream text-[10px] font-medium px-1.5 py-0.5 rounded-full">
                     {conv.unreadCount}
                   </span>
                 )}

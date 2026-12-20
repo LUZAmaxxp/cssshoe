@@ -12,7 +12,7 @@
   "artOfShoe": {
     "subtitle": "Artisanal depuis le premier jour",
     "title": "L'art de la chaussure.",
-    "body": "Une chaussure de smoking n'est pas simplement un accessoire — c'est la dernière phrase d'un ensemble bien tailouré. Chez Lyzane, nous croyons que l'élégance commence par la semelle. Chaque courbe, chaque couture, chaque finition est délibérée.",
+    "body": "Chaque courbe, chaque couture, chaque finition est délibérée.",
     "cta": "Notre Philosophie +"
   },
   "brandGrid": {
@@ -32,9 +32,8 @@
     "cta": "Notre Savoir-faire +"
   },
   "splitFeature": {
-    "subtitle": "Conçu pour les moments qui comptent",
     "title": "Conçu pour les moments qui comptent.",
-    "body": "Galas en tenue de soirée. Allées de mariage. Salles de réunion. Ce sont les scènes où les premières impressions sont permanentes. Nos chaussures ne suivent pas les tendances — elles les transcendent.",
+    "occasions": "Tenues de soirée · Mariages · Salles de réunion",
     "cta": "Découvrir la Collection +"
   },
   "shop": {

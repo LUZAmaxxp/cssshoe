@@ -1,0 +1,10 @@
+
+> lyzane@0.1.0 start
+> next start
+
+▲ Next.js 16.2.10
+- Local:         http://localhost:3000
+- Network:       http://192.168.12.102:3000
+✓ Ready in 345ms
+(node:16196) [MONGOOSE] Warning: mongoose: Duplicate schema index on {"conversationId":1} for model "Conversation". This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+(Use `node --trace-warnings ...` to show where the warning was created)

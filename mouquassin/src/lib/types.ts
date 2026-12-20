@@ -86,9 +86,9 @@ export const statusConfig: Record<
   OrderStatus,
   { label: string; color: string; bg: string }
 > = {
-  new: { label: "New", color: "text-blue-700", bg: "bg-blue-50" },
-  contacted: { label: "Contacted", color: "text-amber-700", bg: "bg-amber-50" },
-  confirmed: { label: "Confirmed", color: "text-emerald-700", bg: "bg-emerald-50" },
-  shipped: { label: "Shipped", color: "text-indigo-700", bg: "bg-indigo-50" },
-  cancelled: { label: "Cancelled", color: "text-red-700", bg: "bg-red-50" },
+  new: { label: "New", color: "text-charcoal", bg: "bg-charcoal/[0.06]" },
+  contacted: { label: "Contacted", color: "text-brass-dark", bg: "bg-brass/20" },
+  confirmed: { label: "Confirmed", color: "text-burgundy", bg: "bg-burgundy/10" },
+  shipped: { label: "Shipped", color: "text-cream", bg: "bg-charcoal" },
+  cancelled: { label: "Cancelled", color: "text-destructive", bg: "bg-destructive/10" },
 };

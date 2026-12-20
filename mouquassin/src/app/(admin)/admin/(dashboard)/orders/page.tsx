@@ -1,30 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { LoadingBlock, ErrorBlock } from "@/components/admin/AdminStates";
+import { Card } from "@/components/admin/ui/Card";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { Segmented } from "@/components/admin/ui/Segmented";
+import { Toast, useToast } from "@/components/admin/ui/Toast";
+import { staggerDelay } from "@/components/admin/animation";
+import { useRubberBandX } from "@/hooks/useRubberBandX";
+import { ORDER_STATUSES, type Order, type OrderStatus } from "@/lib/types";
 
-interface Order {
-  _id: string;
-  customerName: string;
-  phone: string;
-  email: string;
-  totalPrice: number;
-  status: string;
-  items: { name: string; qty: number; price: number; size?: string }[];
-  deliveryLocation?: { address?: string };
-  createdAt: string;
+interface StatusStyle {
+  dot: string;
+  bg: string;
+  text: string;
+  label: string;
 }
-
-const statuses = ["new", "contacted", "confirmed", "shipped", "cancelled"] as const;
-
-const statusConfig: Record<string, { bg: string; dot: string; text: string }> = {
-  new: { bg: "bg-blue-50", dot: "bg-blue-500", text: "text-blue-700" },
-  contacted: { bg: "bg-amber-50", dot: "bg-amber-500", text: "text-amber-700" },
-  confirmed: { bg: "bg-green-50", dot: "bg-green-500", text: "text-green-700" },
-  shipped: { bg: "bg-purple-50", dot: "bg-purple-500", text: "text-purple-700" },
-  cancelled: { bg: "bg-red-50", dot: "bg-red-500", text: "text-red-700" },
+const statusStyles: Record<OrderStatus, StatusStyle> = {
+  new: { dot: "bg-charcoal", bg: "rgba(13,12,10,0.06)", text: "#0d0c0a", label: "New" },
+  contacted: { dot: "bg-brass", bg: "rgba(201,168,118,0.20)", text: "#7d6238", label: "Contacted" },
+  confirmed: { dot: "bg-burgundy", bg: "rgba(114,47,55,0.12)", text: "#722f37", label: "Confirmed" },
+  shipped: { dot: "bg-cream", bg: "#0d0c0a", text: "#f2ede6", label: "Shipped" },
+  cancelled: { dot: "bg-destructive", bg: "rgba(220,38,38,0.10)", text: "#dc2626", label: "Cancelled" },
 };
+
+const filters = [
+  { value: "all", label: "All" },
+  ...ORDER_STATUSES.map((status) => ({
+    value: status,
+    label: statusStyles[status].label,
+  })),
+] as const;
+
+type OrderFilter = (typeof filters)[number]["value"];
 
 async function fetchOrdersData(): Promise<Order[]> {
   const res = await fetch("/api/orders");
@@ -38,23 +47,34 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<OrderFilter>("all");
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [statusError, setStatusError] = useState<string | null>(null);
+  const [flashId, setFlashId] = useState<string | null>(null);
+  const { toast, show, close, pause, resume } = useToast();
+  const filterRef = useRubberBandX<HTMLDivElement>();
+  const tableRef = useRubberBandX<HTMLDivElement>();
+
+  const loadOrders = () => {
+    setLoading(true);
+    setError(null);
+    fetchOrdersData()
+      .then(setOrders)
+      .catch(() => setError("Failed to load orders"))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
     let active = true;
     fetchOrdersData()
       .then((data) => {
-        if (active) {
-          setOrders(data);
-          setError(null);
-        }
+        if (active) setOrders(data);
       })
       .catch(() => {
         if (active) setError("Failed to load orders");
       })
-      .then(() => {
+      .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
@@ -62,181 +82,312 @@ export default function OrdersPage() {
     };
   }, []);
 
-  const retryLoad = () => {
-    setLoading(true);
-    setError(null);
-    fetchOrdersData()
-      .then((data) => {
-        setOrders(data);
-        setError(null);
-      })
-      .catch(() => setError("Failed to load orders"))
-      .finally(() => setLoading(false));
-  };
+  const visibleOrders = useMemo(
+    () => orders.filter((order) => filter === "all" || order.status === filter),
+    [filter, orders]
+  );
 
-  const updateStatus = async (orderId: string, status: string) => {
+  const updateStatus = async (
+    orderId: string,
+    nextStatus: OrderStatus,
+    showUndo = true
+  ) => {
     if (updatingId) return;
-    const previous = orders.find((o) => o._id === orderId)?.status;
+    const previous = orders.find((order) => order._id === orderId)?.status;
+    if (!previous || previous === nextStatus) return;
+
     setUpdatingId(orderId);
     setStatusError(null);
-
-    // Optimistic update
-    setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, status } : o)));
-
     try {
       const res = await fetch(`/api/orders/${orderId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status: nextStatus }),
       });
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-    } catch {
-      // Roll back to the previous status on failure
-      if (previous) {
-        setOrders((prev) =>
-          prev.map((o) => (o._id === orderId ? { ...o, status: previous } : o))
-        );
+      setOrders((current) =>
+        current.map((order) =>
+          order._id === orderId ? { ...order, status: nextStatus } : order
+        )
+      );
+      if (showUndo) {
+        show(`Order marked ${statusStyles[nextStatus].label.toLowerCase()}`, {
+          undoLabel: "Undo",
+          onUndo: () => void updateStatus(orderId, previous, false),
+        });
       }
-      setStatusError("Failed to update status. Please try again.");
+      // Secondary action: sweep the row so the eye lands on what changed.
+      setFlashId(orderId);
+      window.setTimeout(() => setFlashId(null), 700);
+    } catch {
+      setStatusError("Failed to update order status. Please try again.");
     } finally {
       setUpdatingId(null);
     }
   };
 
-  const getInitials = (name: string) =>
-    name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
-  const stats = {
-    total: orders.length,
-    new: orders.filter((o) => o.status === "new").length,
-    revenue: orders.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + o.totalPrice, 0),
-  };
-
-  if (loading) {
-    return <LoadingBlock label="Loading orders..." />;
-  }
-
-  if (error) {
-    return <ErrorBlock message={error} onRetry={retryLoad} />;
-  }
+  if (loading) return <LoadingBlock label="Loading orders..." />;
+  if (error) return <ErrorBlock message={error} onRetry={loadOrders} />;
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-charcoal">Orders</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage customer orders</p>
+      <PageHeader title="Orders" subtitle="Manage customer orders" />
+
+      <div ref={filterRef} className="rb-x mb-5 overflow-x-auto">
+        <Segmented
+          options={filters.map((item) => ({ value: item.value, label: item.label }))}
+          value={filter}
+          onChange={setFilter}
+          ariaLabel="Filter orders by status"
+        />
       </div>
 
       {statusError && (
-        <div
-          className="mb-4 px-4 py-3 rounded-lg bg-red-50 text-red-700 text-sm flex items-center justify-between gap-3"
-          role="alert"
-        >
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy" role="alert">
           <span>{statusError}</span>
-          <button
-            onClick={() => setStatusError(null)}
-            className="text-red-400 hover:text-red-600 text-xs uppercase tracking-wider"
-          >
+          <button type="button" onClick={() => setStatusError(null)} className="underline underline-offset-2">
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-xl border border-border p-4">
-          <p className="text-[11px] tracking-wider uppercase text-muted-foreground mb-1">Total Orders</p>
-          <p className="text-2xl font-bold text-charcoal">{stats.total}</p>
-        </div>
-        <div className="bg-white rounded-xl border border-border p-4">
-          <p className="text-[11px] tracking-wider uppercase text-muted-foreground mb-1">New Orders</p>
-          <p className="text-2xl font-bold text-blue-600">{stats.new}</p>
-        </div>
-        <div className="bg-white rounded-xl border border-border p-4">
-          <p className="text-[11px] tracking-wider uppercase text-muted-foreground mb-1">Revenue</p>
-          <p className="text-2xl font-bold text-charcoal">{stats.revenue} DH</p>
-        </div>
-      </div>
-
-      {/* Orders list */}
-      <div className="space-y-3">
-        {orders.map((order) => {
-          const sc = statusConfig[order.status] || statusConfig.new;
-          const isExpanded = expandedOrder === order._id;
-
-          return (
-            <div key={order._id} className="bg-white rounded-xl border border-border overflow-hidden">
-              {/* Main row */}
-              <div
-                className="flex items-center gap-4 p-4 cursor-pointer hover:bg-muted/30 transition-colors"
-                onClick={() => setExpandedOrder(isExpanded ? null : order._id)}
-              >
-                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground flex-shrink-0">
-                  {getInitials(order.customerName)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium truncate">{order.customerName}</span>
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${sc.bg} ${sc.text}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
-                      {order.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{order.items.length} item(s) — {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
-                </div>
-                <span className="text-sm font-semibold text-charcoal shrink-0">{order.totalPrice} DH</span>
-                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`} />
-              </div>
-
-              {/* Expanded details */}
-              {isExpanded && (
-                <div className="border-t border-border/50 p-4 bg-muted/10">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <p className="text-[10px] tracking-wider uppercase text-muted-foreground mb-1">Contact</p>
-                      <p className="text-sm">{order.phone}</p>
-                      {order.email && <p className="text-sm text-muted-foreground">{order.email}</p>}
-                    </div>
-                    <div>
-                      <p className="text-[10px] tracking-wider uppercase text-muted-foreground mb-1">Delivery</p>
-                      <p className="text-sm">{order.deliveryLocation?.address || "Not provided"}</p>
-                    </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <p className="text-[10px] tracking-wider uppercase text-muted-foreground mb-2">Items</p>
-                    <div className="space-y-1">
-                      {order.items.map((item, i) => (
-                        <div key={i} className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">{item.name}{item.size ? ` (${item.size})` : ""} x{item.qty}</span>
-                          <span className="font-medium">{item.price * item.qty} DH</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <p className="text-[10px] tracking-wider uppercase text-muted-foreground mr-2">Status:</p>
-                    {statuses.map((s) => {
-                      const config = statusConfig[s];
-                      const isActive = order.status === s;
-                      return (
-                        <button
-                          key={s}
-                          onClick={() => updateStatus(order._id, s)}
-                          disabled={updatingId === order._id}
-                          className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all disabled:opacity-50 ${isActive ? `${config.bg} ${config.text} ring-1 ring-inset ring-current/20` : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
-                        >
-                          {s}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+      <Card className="overflow-hidden p-0">
+        {visibleOrders.length === 0 ? (
+          <p className="px-6 py-12 text-center text-sm text-admin-muted">No orders yet</p>
+        ) : (
+          <>
+            <div ref={tableRef} className="rb-x hidden overflow-x-auto md:block">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border">
+                    {["Customer", "Items", "Total", "Status", "Date", "Details"].map((heading) => (
+                      <th key={heading} className="px-4 py-3 text-start text-[11px] tracking-[0.15em] uppercase text-brass-dark">
+                        {heading}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleOrders.map((order, index) => {
+                    const status = order.status as OrderStatus;
+                    const expanded = expandedOrder === order._id;
+                    return (
+                      <OrderRow
+                        key={order._id}
+                        index={index}
+                        order={order}
+                        status={status}
+                        expanded={expanded}
+                        updating={updatingId === order._id}
+                        flash={flashId === order._id}
+                        onToggle={() => setExpandedOrder(expanded ? null : order._id)}
+                        onStatusChange={(next) => void updateStatus(order._id, next)}
+                      />
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
+            <div className="space-y-3 p-3 md:hidden">
+              {visibleOrders.map((order, index) => {
+                const status = order.status as OrderStatus;
+                const expanded = expandedOrder === order._id;
+                return (
+                  <div
+                    key={order._id}
+                    className="admin-rise rounded-2xl border border-border p-4"
+                    style={{
+                      ...staggerDelay(index),
+                      transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
+                      backgroundColor:
+                        flashId === order._id ? "rgba(201,168,118,0.35)" : undefined,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      onClick={() => setExpandedOrder(expanded ? null : order._id)}
+                      className="flex w-full items-start justify-between gap-3 text-start"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-charcoal">{order.customerName}</span>
+                        <span className="mt-1 block text-xs text-admin-muted">
+                          {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-sm font-medium text-charcoal">{order.totalPrice} DH</span>
+                    </button>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <StatusPill status={status} />
+                      <button
+                        type="button"
+                        aria-label={`${expanded ? "Hide" : "Show"} details for ${order.customerName}`}
+                        aria-expanded={expanded}
+                        onClick={() => setExpandedOrder(expanded ? null : order._id)}
+                        className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-admin-muted hover:bg-charcoal/5"
+                      >
+                        <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+                      </button>
+                    </div>
+                    {expanded && (
+                      <OrderDetails
+                        order={order}
+                        status={status}
+                        updating={updatingId === order._id}
+                        onStatusChange={(next) => void updateStatus(order._id, next)}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </Card>
+      <Toast toast={toast} onClose={close} onPause={pause} onResume={resume} />
+    </div>
+  );
+}
+
+function StatusPill({ status }: { status: OrderStatus }) {
+  const style = statusStyles[status];
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium"
+      style={{ color: style.text, backgroundColor: style.bg }}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
+      {style.label}
+    </span>
+  );
+}
+
+function StatusSelect({
+  status,
+  updating,
+  onChange,
+}: {
+  status: OrderStatus;
+  updating: boolean;
+  onChange: (status: OrderStatus) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-xs text-admin-muted">
+      Status
+      <select
+        value={status}
+        disabled={updating}
+        onChange={(event) => onChange(event.target.value as OrderStatus)}
+        className="min-h-11 rounded-xl border border-border bg-admin-card px-3 text-sm focus-visible:outline-none"
+      >
+        {ORDER_STATUSES.map((item) => {
+          const style = statusStyles[item];
+          return (
+            <option
+              key={item}
+              value={item}
+              style={{ color: style.text, backgroundColor: style.bg }}
+            >
+              {style.label}
+            </option>
           );
         })}
+      </select>
+    </label>
+  );
+}
+
+function OrderRow({
+  order,
+  status,
+  expanded,
+  updating,
+  index,
+  flash,
+  onToggle,
+  onStatusChange,
+}: {
+  order: Order;
+  status: OrderStatus;
+  expanded: boolean;
+  updating: boolean;
+  index: number;
+  flash: boolean;
+  onToggle: () => void;
+  onStatusChange: (status: OrderStatus) => void;
+}) {
+  return (
+    <>
+      <tr
+        className="admin-rise border-b border-border/50 hover:bg-muted/20"
+        style={{
+          ...staggerDelay(index),
+          transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
+          backgroundColor: flash ? "rgba(201,168,118,0.35)" : undefined,
+        }}
+      >
+        <td className="px-4 py-3 text-sm font-medium text-charcoal">{order.customerName}</td>
+        <td className="px-4 py-3 text-sm text-admin-muted">{order.items.length} item(s)</td>
+        <td className="px-4 py-3 text-sm font-medium text-charcoal">{order.totalPrice} DH</td>
+        <td className="px-4 py-3"><StatusPill status={status} /></td>
+        <td className="px-4 py-3 text-sm text-admin-muted">
+          {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+        </td>
+        <td className="px-4 py-3">
+          <button type="button" onClick={onToggle} aria-expanded={expanded} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-admin-muted hover:bg-charcoal/5" aria-label={`${expanded ? "Hide" : "Show"} details for ${order.customerName}`}>
+            <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+        </td>
+      </tr>
+      {expanded && (
+        <tr className="border-b border-border/50">
+          <td colSpan={6} className="bg-muted/10 px-4 py-4">
+            <OrderDetails order={order} status={status} updating={updating} onStatusChange={onStatusChange} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+function OrderDetails({
+  order,
+  status,
+  updating,
+  onStatusChange,
+}: {
+  order: Order;
+  status: OrderStatus;
+  updating: boolean;
+  onStatusChange: (status: OrderStatus) => void;
+}) {
+  return (
+    <div className="mt-4 space-y-4 border-t border-border/60 pt-4 text-sm">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-[11px] tracking-[0.15em] uppercase text-brass-dark">Contact</p>
+          <p>{order.phone}</p>
+          {order.email && <p className="text-admin-muted">{order.email}</p>}
+        </div>
+        <div>
+          <p className="text-[11px] tracking-[0.15em] uppercase text-brass-dark">Delivery</p>
+          <p>{order.deliveryLocation?.address || "Not provided"}</p>
+        </div>
+      </div>
+      <div>
+        <p className="mb-2 text-[11px] tracking-[0.15em] uppercase text-brass-dark">Items</p>
+        <ul className="space-y-1">
+          {order.items.map((item, index) => (
+            <li key={`${item.name}-${index}`} className="flex justify-between gap-3">
+              <span className="text-admin-muted">{item.name}{item.size ? ` (${item.size})` : ""} x{item.qty}</span>
+              <span className="shrink-0 font-medium">{item.price * item.qty} DH</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <StatusPill status={status} />
+        <StatusSelect status={status} updating={updating} onChange={onStatusChange} />
       </div>
     </div>
   );

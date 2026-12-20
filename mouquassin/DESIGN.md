@@ -22,7 +22,7 @@ Version 1.0 · Source of truth: `mouquassin/` codebase (Next.js 16 · React 19 �
 5. **Motion = confident, unhurried.** Entrances drift up ~20–40px over 0.8–1.2s with soft easing; hovers snap at 300–500ms. Nothing bounces, nothing spins for attention. Luxury moves slowly and lands precisely.
 6. **Three languages, one design.** EN (LTR), AR (RTL, Morocco), FR (LTR). Any layout you propose must survive `dir="rtl"` without redesign — mirrored, not reinterpreted.
 7. **Mobile is the primary storefront.** Breakpoint thinking starts at 360px and grows. Desktop is the *expansion*, not the reference.
-
+-l
 ### 1.3 Voice & copy conventions
 
 - Headlines: short, declarative, sentence case in serif ("The Collection", "Thank you for your order!").
@@ -55,26 +55,30 @@ All tokens live in `src/app/globals.css` under `@theme inline` (Tailwind v4 — 
 | `--background` / `--foreground` | `#f2ede6` / `#1a1a1a` | Body |
 | `--primary` / `--primary-foreground` | `#0d0c0a` / `#f2ede6` | Solid CTAs |
 | `--accent` / `--accent-foreground` | `#722f37` / `#f2ede6` | Burgundy accent |
-| `--muted` / `--muted-foreground` | `#ebebeb` / `#6b6b6b` | Skeletons, secondary text |
+| `--muted` / `--muted-foreground` | `#e9e3da` / `#5c574f` | Warm skeletons & secondary text (never cool gray) |
 | `--border` / `--input` | `#d8d0c4` | Warm hairline — *not* gray-200 |
 | `--ring` | `#c9a876` | Focus ring = brass |
 | `--destructive` | `#dc2626` | Errors only |
+| `--color-admin-card` | `#f7f2ea` | Admin card surface — warm paper, never pure white |
+| `--color-admin-muted` | `#5c574f` | Admin secondary text |
 | `--radius` | `0.5rem` | Base radius; scale = ×0.6 / ×0.8 / ×1 / ×1.4 … (Tailwind `rounded-lg` ≈ default) |
 
 #### Status palette (orders, admin)
 
-| Status | Classes |
-|---|---|
-| New | `text-blue-700 bg-blue-50` |
-| Contacted | `text-amber-700 bg-amber-50` |
-| Confirmed | `text-emerald-700 bg-emerald-50` |
-| Shipped | `text-indigo-700 bg-indigo-50` |
-| Cancelled | `text-red-700 bg-red-50` |
-| Product Active | `bg-green-50 text-green-700` + `w-1.5 h-1.5 bg-green-500` dot |
-| Product Archived | `bg-muted text-muted-foreground` + grey dot |
-| Success feedback (Added) | `bg-green-700 text-white` |
+Pills are inline styles (`color` + `backgroundColor`) so Tailwind never has to generate them from runtime strings:
 
-Charts (admin analytics): `chart-1` burgundy, `chart-2` brass, `chart-3` charcoal, `chart-4` `#6b6b6b`, `chart-5` cream.
+| Status | Dot | Background | Text |
+|---|---|---|---|
+| New | `bg-charcoal` | `rgba(13,12,10,0.06)` | `#0d0c0a` |
+| Contacted | `bg-brass` | `rgba(201,168,118,0.20)` | `#7d6238` |
+| Confirmed | `bg-burgundy` | `rgba(114,47,55,0.12)` | `#722f37` |
+| Shipped | `bg-cream` | `#0d0c0a` (inverted) | `#f2ede6` |
+| Cancelled | `bg-destructive` | `rgba(220,38,38,0.10)` | `#dc2626` — the only red in the admin, semantic (`--destructive`) |
+| Product Active | `bg-charcoal` | `rgba(13,12,10,0.06)` | `#0d0c0a` |
+| Product Archived | `bg-brass` | `rgba(201,168,118,0.20)` | `#7d6238` |
+| Success feedback | — | `bg-charcoal` toast, `text-cream` | — |
+
+Charts (admin analytics): `chart-1` burgundy = current line + `rgba(114,47,55,0.10)` area fill, `chart-2` brass = dashed previous period, `chart-3` charcoal, `chart-4` `#6b6b6b`, `chart-5` cream.
 
 #### Opacity recipes (use these, don't improvise)
 
@@ -239,11 +243,36 @@ Validation: **zod** schemas, RHF `mode: "onBlur"`, per-step `trigger()` in the a
 
 ### 4.3 Interaction rules
 
-- Hover everywhere: links go `text-cream`/`text-charcoal` → focus color; cards zoom media only (never lift the card — no `hover:-translate-y` on product cards).
+- Hover everywhere: links go `text-cream`/`text-charcoal` → focus color; storefront cards zoom media only (never lift the card — no `hover:-translate-y` on product cards). *Admin* panels are the sanctioned exception: they use `.lift` (-3px) because they are controls, not content.
 - Arrows and icons inside `group` buttons translate `x: ±1` on hover — the only "playful" motion allowed.
 - Carousels: gallery arrows are always-visible round glass buttons (`bg-white/80 backdrop-blur`); counter pill bottom-center; thumbnails in a strip with `border-charcoal` active state.
 - Video: `autoPlay loop muted playsInline`, `object-cover`, scrim mandatory for text legibility. A global `VideoAutoplay` MutationObserver re-plays videos after client navigations — design assumes videos *always* run.
 - Focus: base layer applies `outline-ring/50`; forms use brass/burgundy rings per context. **Landing buttons currently lack `focus-visible` styles — treat adding them as sanctioned cleanup, not deviation.**
+
+### 4.4 Admin motion grammar (animation principles)
+
+The admin shell is where every principle is made explicit. Tokens live in `src/components/admin/animation.ts`; the CSS keyframes in `globals.css` (`.admin-rise`, `.admin-arc`, `.admin-late`, `.press`, `.lift`, `.admin-draw`); the rubber-band hook in `src/hooks/useRubberBandX.ts`.
+
+| Principle | How it shows up | Where |
+|---|---|---|
+| **Slow in / slow out** | `EASE_OUT` `[0.16,1,0.3,1]` on entrances, `EASE_IN` on exits, symmetric `EASE_IN_OUT` on travel | `animation.ts` |
+| **Anticipation** | `.press:active` compresses (`scale(1.05, 0.94)`) *before* the release | every button, nav item, tab |
+| **Squash & stretch** | volume-preserving press + `pressSpring` overshoot on release | `.press`, `pressSpring` |
+| **Rubber banding** | overscroll past a table's edge drags the container (0.32 resistance, 26px cap) then springs back | `useRubberBandX` on orders/products tables |
+| **Follow through** | `arcRise` / `admin-arc` overshoot their resting point then settle; toast lands with a `-5px` bounce-back | route template, KPI values, toast |
+| **Arcs** | `x` and `y` keyframed independently → the path curves instead of sliding straight | `arcRise`, `admin-arc` |
+| **Exaggeration** | `POP_SCALE` (0.9 → 1.06 → 1) on KPI numbers, `BADGE_BOUNCE` on the unread badge | `popIn`, badge |
+| **Staggering** | `staggerDelay(index, 45ms, cap 12)` — capped so long lists never take seconds | tables, cards, rows |
+| **Origin awareness** | `transformOrigin` set per element: menus `top end`, toast `bottom center`, numbers `left bottom` | `ORIGIN_*` tokens |
+| **Fitt's law** | every interactive target ≥ 44×44px (`min-h-11 min-w-11`), even icon-only chevrons | buttons, tabs, inputs |
+| **Secondary action** | brass wash sweeps the row that just changed + undo toast tells you where to look | inline `transition: background-color` on the row (see note in `globals.css`) |
+| **Principles of UX** | nothing animates that isn't feedback; entrances are capped, exits are 180ms, hover = affordance only | whole shell |
+
+Rules that hold everywhere:
+
+1. **Compositor only.** Animate `opacity` / `transform` / `translate3d` (or SVG `stroke-dashoffset`). Never animate layout properties — that is what keeps worst-case frames well under 41.7ms (24fps floor).
+2. **Reduced motion is a hard gate.** `MotionConfig reducedMotion="user"` in `AdminShell`, `useReducedMotion()` for JS paths, and the `@media (prefers-reduced-motion: reduce)` block **last** in `globals.css` so it wins the cascade over `.admin-chart-bar` / `.admin-draw`.
+3. **Deliberate overshoot only.** Springs are under-damped (`pillSpring` damping 36) for things that travel; everything else uses `EASE`.
 
 ---
 
@@ -276,9 +305,9 @@ Composition order — treat this narrative arc as fixed:
 1. **IntroReveal** — full-screen `bg-charcoal` curtain, 1200ms hold, exits `y:-100%` 1.2s. Mobile: centered logo+wordmark with `fadeInUp`. Desktop: full-bleed campaign image with slow scale 1.1→1 under a top-down charcoal gradient (30%→50%).
 2. **Navbar** — transparent over hero, flips to solid charcoal after `scrollY > 100` (`transition-all duration-500`).
 3. **HeroCarousel** (actually a *single parallax video*, `h-[100dvh]`) — video zooms with scroll; left-weighted scrim `linear-gradient(90deg, rgba(13,12,10,0.75) 0%, 0.2 50%, transparent 80%)`; centered wordmark image (`h-10 md:h-20 lg:h-[120px]`, `fetchPriority high`); outline-gold CTA; sr-only `<h1>` for a11y (visual H1 is the logo image).
-4. **ArtOfShoe** (`#philosophy`, cream) — desktop: absolute 50/50 split inside `h-[65vh] lg:h-[60vh]`; ghost numeral **01** at `text-[90px]` `rgba(13,12,10,0.04)`; text left with eyebrow/H2/body/CTA; image right built from **5 layers** (ambient radial shadow → product `object-contain` → floor shadow → cream gradient bridge → two **brass hairline corner brackets** `18×18px, rgba(201,168,118,0.5)` at opposite corners) + italic caption *"Atelier — Fez, Morocco"*. Mobile: stacked, numeral `text-[60px]`, image `h-[55vh] object-bottom`.
+4. **ArtOfShoe** (`#philosophy`, cream) — two columns inside `max-w-7xl px-6 md:px-16 lg:px-24 py-16 md:py-24`, `gap-24`, vertically centered: text `max-w-[420px]` (eyebrow `text-[11px] tracking-[0.3em] text-brass-dark` → H2 `text-4xl md:text-6xl` → one-sentence body → outline-dark CTA) and one static image `aspect-[4/3]` → `lg:aspect-[16/11]` (local `/images/artoftheshoe.jpeg`, `object-cover`, `bg-[#e3dbcd]` placeholder, centered **M** monogram on load error). No ghost numeral, no brackets, no shadow layers, no caption. Fade-up entrance `y:30 → 0`, 1s, once. Stacks text-first below `lg`. RTL: flex mirrors, arrow flips.
 5. **BrandGrid** (charcoal) — 4 edge-to-edge `aspect-[3/4]` tiles, `bg-black/50` scrim deepening to `/60` on hover, media `group-hover:scale-105` 700ms; overlay anchored bottom-left: brass index `01–04`, serif uppercase title, `cream/60` description. Staggered reveal.
-6. **SplitFeature** (numeral **02**) — `min-h-[80vh]`, image/text halves swap sides via `imageSide`; product image uses **`mix-blend-multiply`** on cream (signature treatment); optional `flushEdge` ratio (35/65); ghost numeral flips corners accordingly; dark variant available (`bg-charcoal`, numeral `cream/5`).
+6. **SplitFeature** — used here as `variant="statement"`: full-width `bg-charcoal`, `min-h-[560px]`, **full-bleed background photo** `/images/builtformoment.jpeg` (`fill object-cover`, `aria-hidden`) under a `bg-charcoal/60` scrim; content centered (`text-center`, `max-w-[760px]`, `relative z-10`) as a stack of brass hairline `w-12 h-px` → H2 `text-4xl md:text-6xl text-cream` → occasions line `text-xs tracking-[0.3em] text-cream/60` → outline-gold CTA. No ghost numeral, no eyebrow. Motion: one group fade-up 1s + hairline `scaleX 0 → 1` over 1.2s `[0.76,0,0.24,1]`, once; the photo is static. The light/dark split variants (`imageSide`, `mix-blend-multiply`, `flushEdge`, numeral) remain unchanged for other usages.
 7. **CraftSection** (`#craft`, numeral **03**) — full-bleed autoplay video, `bg-charcoal/60` scrim, left-aligned content in `max-w-md` inside `max-w-7xl px-6 md:px-16 lg:px-24`.
 8. **Footer** — see §5.4.
 9. **CustomerChat** — fixed bottom-right stack.
@@ -344,10 +373,13 @@ Fixed `bottom-6 right-6`: WhatsApp FAB (`#25D366`) above charcoal chat FAB. Name
 
 ### 5.11 Admin
 
-- **Shell:** charcoal sidebar `w-64` (mobile: off-canvas `-translate-x-full` + hamburger `fixed top-4 left-4`) + `main flex-1 bg-[#faf9f7] p-4 md:p-8`.
-- **Sidebar:** `.font-brand` "Lyzane" + brass "Manager portal"; nav items `border-l-2` — active `border-brass bg-brass/10 text-cream`, inactive `text-cream/45 hover:text-cream hover:bg-cream/5`; icons `w-4 h-4`; Sign Out footer.
-- **Dashboard:** 3 KPI cards (Orders/burgundy tint, Most Liked/brass, Live Products/charcoal) `grid sm:grid-cols-3`.
-- **Products list:** desktop table (`th text-[11px] tracking-wider uppercase`, row hover `bg-muted/20`, status pills, pencil + archive actions) / mobile card stack; header with count + Solid-dark "Add Product".
+- **Shell:** cream page (`bg-background` #f2ede6) + top header grid — `.font-brand` "Lyzane" · `PillNav` · `TopActions`. No sidebar; mobile nav is an off-canvas drawer.
+- **Nav:** pill bar `bg-admin-card shadow-admin p-1.5 rounded-admin-pill`. Active item = **brass** pill (`bg-brass text-charcoal`) animated between items with `layoutId` + spring; inactive `text-charcoal/70 hover:bg-charcoal/5`; unread badge burgundy.
+- **Primary actions:** **burgundy** `bg-burgundy text-cream hover:bg-charcoal` (Add Product, login submit, product-form submit); account avatar stays charcoal.
+- **Surfaces:** card `#f7f2ea` (`--color-admin-card`) on cream `#f2ede6`; eyebrows + table headers `text-brass-dark` (#7d6238); "view all" links `hover:text-brass-dark`. Ink stat card = `bg-charcoal` with **brass** label + value.
+- **Filters:** `Segmented`, selected = `bg-brass text-charcoal`.
+- **Dashboard:** 4 KPI cards (`grid sm:grid-cols-2 lg:grid-cols-4`), first is the ink card; then Recent orders + Messages panels.
+- **Products list:** desktop table (`th text-[11px] tracking-[0.15em] uppercase text-brass-dark`, row hover `bg-muted/20`, status pills, pencil + archive actions) / mobile card stack; header with count + burgundy "Add Product".
 - **Product wizard:** `max-w-2xl`, 4 steps (Details → Pricing → Colors → Review) with burgundy completed circles, charcoal current, `h-px` burgundy connectors; color tabs with swatch + embedded remove; dashed dropzone (uploading state = burgundy tint + pulsing `CloudUpload`); image grid `grid-cols-4 md:grid-cols-5` with hover delete + **"Cover" badge** on first; size chips; per-size stock inputs (default 10, helper: *"0 marks a size sold out; when every size is 0 the product is hidden from the shop"*); Review tiles `bg-muted/50 rounded-lg`.
 
 ---
@@ -358,13 +390,14 @@ Fixed `bottom-6 right-6`: WhatsApp FAB (`#25D366`) above charcoal chat FAB. Name
 |---|---|---|
 | Navbar | `h-16`, hamburger → full-height charcoal menu, wordmark hidden `<sm` | `h-20`, centered link row `gap-8`, transparent→solid on scroll |
 | Footer | charcoal theme | cream theme (dual `md:` overrides) |
-| Landing splits | stacked (text → image), smaller ghost numerals, `y` entrances | absolute 50/50, `x` entrances, corner brackets |
+| Landing (ArtOfShoe) | stacked (text → image) until `lg`, `y` entrances, no numeral/brackets | two cols `gap-24`, image `aspect-[16/11]` |
+| Landing (statement) | centered stack, `py-20` | centered stack, `py-24`, `min-h-[560px]` |
 | BrandGrid | 2 cols | 4 cols |
 | Shop grid | 2 cols, `gap-3` | 3 cols (`md`) → 4 cols (`lg`), `gap-5` |
 | ProductCard heart | always visible | reveal on `group-hover` |
 | PDP | stacked: media `45vh` → info; CTA row wraps (`gap-2`) | `1fr / 0.85fr` split, media `55vh` self-centered |
 | Gallery | same controls (thumb strip may overflow on narrow) | same |
-| Admin | off-canvas sidebar, card list, hamburger | static sidebar, table |
+| Admin | pill nav collapses to hamburger → off-canvas drawer, card list | inline pill nav, table |
 | Product form | single column, `p-4` panels | same (stays `max-w-2xl`), `md:p-6` |
 | Type | eyebrow `10px`, H2 `26px` | eyebrow `11px`, H2 up to `48–60px` |
 

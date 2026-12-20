@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useCartStore } from "@/stores/cart";
 import { useWishlistStore, useWishlistHydrated } from "@/stores/wishlist";
 import { useLocale } from "@/i18n/context";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 interface ProductCardProps {
   _id: string;
@@ -79,6 +80,15 @@ export function ProductCard({
       price,
       size: selectedSize || "One Size",
       image: images[0] || "",
+    });
+
+    trackMetaEvent("AddToCart", {
+      content_ids: [_id],
+      content_type: "product",
+      content_name: name,
+      num_items: 1,
+      value: price,
+      currency: "MAD",
     });
 
     setAdded(true);

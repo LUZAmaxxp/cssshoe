@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useSocket, type MessageEvent } from "@/hooks/useSocket";
 
 export interface ChatMessage {
@@ -17,19 +17,29 @@ interface Options {
   conversationId: string | null;
   currentUserId: string;
   currentUserName: string;
+  scrollBehavior?: ScrollBehavior;
 }
 
 export function useChatMessages({
   conversationId,
   currentUserId,
   currentUserName,
+  scrollBehavior = "smooth",
 }: Options) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(Boolean(conversationId));
   const [sending, setSending] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const retryLoad = useCallback(() => {
+    setLoading(true);
+    setLoadError(null);
+    setLoadAttempt((attempt) => attempt + 1);
+  }, []);
 
   // Reset messages/loading when the conversation changes (adjust state during render)
   const [prevConversationId, setPrevConversationId] = useState(conversationId);
@@ -37,6 +47,8 @@ export function useChatMessages({
     setPrevConversationId(conversationId);
     setMessages([]);
     setLoading(Boolean(conversationId));
+    setLoadError(null);
+    setSendError(null);
   }
 
   const { on, connectionState } = useSocket(conversationId);
@@ -50,13 +62,12 @@ export function useChatMessages({
         const res = await fetch(
           `/api/messages?conversationId=${conversationId}`
         );
-        if (cancelled) return;
-        if (res.ok) {
-          const data: ChatMessage[] = await res.json();
-          setMessages(data);
-        }
-      } catch (err) {
-        if (!cancelled) console.error("Failed to fetch messages:", err);
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const data: ChatMessage[] = await res.json();
+        if (!Array.isArray(data)) throw new Error("Invalid messages response");
+        if (!cancelled) setMessages(data);
+      } catch {
+        if (!cancelled) setLoadError("Failed to load messages");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -64,12 +75,12 @@ export function useChatMessages({
     return () => {
       cancelled = true;
     };
-  }, [conversationId]);
+  }, [conversationId, loadAttempt]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    messagesEndRef.current?.scrollIntoView({ behavior: scrollBehavior });
+  }, [messages, scrollBehavior]);
 
   // Listen for incoming messages
   useEffect(() => {
@@ -126,9 +137,12 @@ export function useChatMessages({
         setMessages((prev) =>
           prev.some((m) => m.id === saved.id) ? prev : [...prev, saved]
         );
+        setSendError(null);
+      } else {
+        throw new Error(`Request failed: ${res.status}`);
       }
-    } catch (err) {
-      console.error("Failed to send message:", err);
+    } catch {
+      setSendError("Failed to send message. Please try again.");
     } finally {
       setSending(false);
       inputRef.current?.focus();
@@ -146,6 +160,9 @@ export function useChatMessages({
     messages,
     loading,
     sending,
+    loadError,
+    sendError,
+    retryLoad,
     input,
     setInput,
     sendMessage,

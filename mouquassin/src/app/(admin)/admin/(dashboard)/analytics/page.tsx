@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Eye, Heart, TrendingUp, Package } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Eye, Heart, Package, TrendingUp } from "lucide-react";
 import { LoadingBlock, ErrorBlock } from "@/components/admin/AdminStates";
+import { Card } from "@/components/admin/ui/Card";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { Segmented } from "@/components/admin/ui/Segmented";
+import { staggerDelay } from "@/components/admin/animation";
 
 interface Product {
   _id: string;
   name: string;
   viewCount: number;
   likeCount: number;
-  price: number;
 }
 
 interface Order {
@@ -17,7 +20,6 @@ interface Order {
   totalPrice: number;
   status: string;
   createdAt: string;
-  items: { name: string; qty: number }[];
 }
 
 interface EventStats {
@@ -26,19 +28,17 @@ interface EventStats {
   days: number;
 }
 
-/** Zero-fill the last N days (UTC, matching the API's $dateToString). */
-function buildDailySeries(
-  daily: { date: string; count: number }[],
-  days: number
-): { date: string; count: number }[] {
-  const byDate = new Map(daily.map((d) => [d.date, d.count]));
-  const out: { date: string; count: number }[] = [];
-  const now = Date.now();
-  for (let i = days - 1; i >= 0; i--) {
-    const key = new Date(now - i * 86_400_000).toISOString().slice(0, 10);
-    out.push({ date: key, count: byDate.get(key) ?? 0 });
-  }
-  return out;
+type Metric = "views" | "likes";
+type Range = "14" | "28";
+
+function buildDailySeries(daily: EventStats["dailyViews"], days: number) {
+  const byDate = new Map(daily.map((item) => [item.date, item.count]));
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date(Date.now() - (days - index - 1) * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    return { date, count: byDate.get(date) ?? 0 };
+  });
 }
 
 async function fetchAnalyticsData(): Promise<{
@@ -78,22 +78,35 @@ export default function AnalyticsPage() {
   const [events, setEvents] = useState<EventStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [metric, setMetric] = useState<Metric>("views");
+  const [range, setRange] = useState<Range>("14");
+
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    fetchAnalyticsData()
+      .then(({ products: nextProducts, orders: nextOrders, events: nextEvents }) => {
+        setProducts(nextProducts);
+        setOrders(nextOrders);
+        setEvents(nextEvents);
+      })
+      .catch(() => setError("Failed to load analytics"))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
     let active = true;
     fetchAnalyticsData()
-      .then((data) => {
-        if (active) {
-          setProducts(data.products);
-          setOrders(data.orders);
-          setEvents(data.events);
-          setError(null);
-        }
+      .then(({ products: nextProducts, orders: nextOrders, events: nextEvents }) => {
+        if (!active) return;
+        setProducts(nextProducts);
+        setOrders(nextOrders);
+        setEvents(nextEvents);
       })
       .catch(() => {
         if (active) setError("Failed to load analytics");
       })
-      .then(() => {
+      .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
@@ -101,208 +114,203 @@ export default function AnalyticsPage() {
     };
   }, []);
 
-  const retryLoad = () => {
-    setLoading(true);
-    setError(null);
-    fetchAnalyticsData()
-      .then((data) => {
-        setProducts(data.products);
-        setOrders(data.orders);
-        setEvents(data.events);
-        setError(null);
-      })
-      .catch(() => setError("Failed to load analytics"))
-      .finally(() => setLoading(false));
-  };
+  const days = Number(range);
+  const dailyViews = useMemo(
+    () => (events ? buildDailySeries(events.dailyViews, days) : []),
+    [days, events]
+  );
+  const previousViews = useMemo(
+    () => (events && days === 14 ? buildDailySeries(events.dailyViews, 28).slice(0, 14) : []),
+    [days, events]
+  );
+  const topProducts = useMemo(
+    () =>
+      [...products]
+        .sort((a, b) =>
+          metric === "views"
+            ? (b.viewCount || 0) - (a.viewCount || 0)
+            : (b.likeCount || 0) - (a.likeCount || 0)
+        )
+        .slice(0, 6),
+    [metric, products]
+  );
 
-  if (loading) {
-    return <LoadingBlock label="Loading analytics..." />;
+  if (loading) return <LoadingBlock label="Loading analytics..." />;
+  if (error || !events) {
+    return <ErrorBlock message={error || "Analytics data is unavailable"} onRetry={load} />;
   }
 
-  if (error) {
-    return <ErrorBlock message={error} onRetry={retryLoad} />;
-  }
+  const totalViews = products.reduce((sum, product) => sum + (product.viewCount || 0), 0);
+  const totalLikes = products.reduce((sum, product) => sum + (product.likeCount || 0), 0);
+  const totalRevenue = orders
+    .filter((order) => order.status !== "cancelled")
+    .reduce((sum, order) => sum + (order.totalPrice || 0), 0);
+  const currentMax = Math.max(...dailyViews.map((item) => item.count), 1);
+  const comparisonMax = Math.max(
+    currentMax,
+    ...previousViews.map((item) => item.count),
+    1
+  );
+  const barMax = Math.max(
+    ...topProducts.map((product) =>
+      metric === "views" ? product.viewCount || 0 : product.likeCount || 0
+    ),
+    1
+  );
 
-  const topViewed = [...products].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0)).slice(0, 5);
-  const topLiked = [...products].sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0)).slice(0, 5);
-  const maxViews = Math.max(...topViewed.map((p) => p.viewCount || 0), 1);
-  const maxLikes = Math.max(...topLiked.map((p) => p.likeCount || 0), 1);
-
-  const totalViews = products.reduce((sum, p) => sum + (p.viewCount || 0), 0);
-  const totalLikes = products.reduce((sum, p) => sum + (p.likeCount || 0), 0);
-  const totalRevenue = orders.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + (o.totalPrice || 0), 0);
-  const totalOrders = orders.length;
-
-  const recentOrders = [...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5);
-
-  const viewSeries = events ? buildDailySeries(events.dailyViews, events.days) : [];
-  const maxDailyViews = Math.max(...viewSeries.map((d) => d.count), 1);
+  const currentPath = linePath(dailyViews.map((item) => item.count), comparisonMax);
+  const previousPath = linePath(previousViews.map((item) => item.count), comparisonMax);
+  const areaPath = `${currentPath} L 1000 220 L 0 220 Z`;
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-charcoal">Analytics</h1>
-        <p className="text-sm text-muted-foreground mt-1">Overview of your store performance</p>
+      <PageHeader title="Analytics" subtitle="Overview of your store performance" />
+
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Segmented
+          options={[
+            { value: "views", label: "Most Viewed" },
+            { value: "likes", label: "Most Liked" },
+          ]}
+          value={metric}
+          onChange={setMetric}
+          ariaLabel="Select product metric"
+        />
+        <Segmented
+          options={[
+            { value: "14", label: "2 weeks" },
+            { value: "28", label: "4 weeks" },
+          ]}
+          value={range}
+          onChange={setRange}
+          ariaLabel="Select chart range"
+        />
       </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total Views", value: totalViews, icon: Eye, color: "text-blue-600", bg: "bg-blue-50" },
-          { label: "Total Likes", value: totalLikes, icon: Heart, color: "text-rose-600", bg: "bg-rose-50" },
-          { label: "Revenue", value: `${totalRevenue} DH`, icon: TrendingUp, color: "text-green-600", bg: "bg-green-50" },
-          { label: "Orders", value: totalOrders, icon: Package, color: "text-purple-600", bg: "bg-purple-50" },
-        ].map((stat) => (
-          <div key={stat.label} className="bg-white rounded-xl border border-border p-4">
-            <div className={`w-8 h-8 rounded-lg ${stat.bg} flex items-center justify-center mb-3`}>
-              <stat.icon className={`w-4 h-4 ${stat.color}`} />
-            </div>
-            <p className="text-[11px] tracking-wider uppercase text-muted-foreground mb-1">{stat.label}</p>
-            <p className="text-2xl font-bold text-charcoal">{stat.value}</p>
-          </div>
+          { label: "Total Views", value: totalViews, icon: Eye },
+          { label: "Total Likes", value: totalLikes, icon: Heart },
+          { label: "Revenue", value: `${totalRevenue} DH`, icon: TrendingUp },
+          { label: "Orders", value: orders.length, icon: Package },
+        ].map((stat, index) => (
+          <Card
+            key={stat.label}
+            className={`admin-arc lift p-5 ${index === 0 ? "bg-charcoal text-cream" : ""}`}
+            style={staggerDelay(index)}
+          >
+            <stat.icon className={`mb-4 h-4 w-4 ${index === 0 ? "text-brass" : "text-brass-dark"}`} aria-hidden="true" />
+            <p className={`text-[11px] tracking-[0.15em] uppercase ${index === 0 ? "text-brass" : "text-brass-dark"}`}>
+              {stat.label}
+            </p>
+            <p className={`mt-2 text-3xl font-medium ${index === 0 ? "text-brass" : "text-charcoal"}`}>
+              {stat.value}
+            </p>
+          </Card>
         ))}
       </div>
 
-      {/* Daily product views (from AnalyticsEvent) */}
-      {events && (
-        <div className="bg-white rounded-xl border border-border p-6 mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <h2 className="text-sm font-semibold text-charcoal">
-              Product Views — Last {events.days} Days
-            </h2>
-            <div className="flex gap-3 text-[11px] text-muted-foreground">
-              <span>{events.totals.product_view} views</span>
-              <span>{events.totals.wishlist_add} wishlist adds</span>
-              <span>{events.totals.order_placed} orders tracked</span>
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(4, 45)}>
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-medium text-charcoal">Daily product views</h2>
+              <p className="mt-1 text-xs text-admin-muted">Last {days} days</p>
             </div>
+            <p className="text-xs text-admin-muted">{events.totals.product_view} tracked views</p>
           </div>
-          <div className="flex items-end gap-[3px] h-32" role="img" aria-label="Daily product views chart">
-            {viewSeries.map((day) => (
-              <div
-                key={day.date}
-                title={`${day.date}: ${day.count} view${day.count === 1 ? "" : "s"}`}
-                className={`flex-1 rounded-t transition-all duration-500 ${
-                  day.count > 0 ? "bg-charcoal" : "bg-muted"
-                }`}
-                style={{
-                  height: `${Math.max((day.count / maxDailyViews) * 100, day.count > 0 ? 6 : 2)}%`,
-                }}
+          <div
+            role="img"
+            aria-label={`Daily product views over the last ${days} days, peaking at ${currentMax} views per day`}
+            className="w-full"
+          >
+            <svg viewBox="0 0 1000 220" preserveAspectRatio="none" className="h-52 w-full overflow-visible">
+              <path d={areaPath} fill="rgba(114,47,55,0.10)" className="admin-late" />
+              {previousPath && (
+                <path
+                  d={previousPath}
+                  fill="none"
+                  stroke="var(--chart-2)"
+                  strokeWidth="3"
+                  strokeDasharray="9 8"
+                  vectorEffect="non-scaling-stroke"
+                  opacity="0.7"
+                />
+              )}
+              <path
+                d={currentPath}
+                fill="none"
+                stroke="var(--chart-1)"
+                strokeWidth="3"
+                vectorEffect="non-scaling-stroke"
+                pathLength={1}
+                className="admin-draw"
               />
-            ))}
+            </svg>
           </div>
-          <div className="flex justify-between mt-2 text-[10px] text-muted-foreground tabular-nums">
-            <span>{viewSeries[0]?.date ?? ""}</span>
-            <span>{viewSeries[viewSeries.length - 1]?.date ?? ""}</span>
+          <div className="mt-2 flex justify-between text-[10px] text-admin-muted tabular-nums">
+            <span>{dailyViews[0]?.date}</span>
+            <span>{dailyViews[dailyViews.length - 1]?.date}</span>
           </div>
-        </div>
-      )}
+          {previousPath && <p className="mt-3 text-xs text-admin-muted">Dashed line: previous 2 weeks</p>}
+        </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Most Viewed */}
-        <div className="bg-white rounded-xl border border-border p-6">
-          <h2 className="text-sm font-semibold text-charcoal mb-4">Most Viewed Products</h2>
-          {topViewed.length > 0 ? (
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(5, 45)}>
+          <div className="mb-5">
+            <h2 className="text-sm font-medium text-charcoal">
+              {metric === "views" ? "Most viewed products" : "Most liked products"}
+            </h2>
+            <p className="mt-1 text-xs text-admin-muted">Top products by lifetime total</p>
+          </div>
+          {topProducts.length === 0 ? (
+            <p className="py-8 text-center text-sm text-admin-muted">No data yet</p>
+          ) : (
             <div className="space-y-4">
-              {topViewed.map((p, i) => (
-                <div key={p._id}>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[10px] font-medium text-muted-foreground w-4">{i + 1}</span>
-                      <span className="text-sm truncate">{p.name}</span>
+              {topProducts.map((product, index) => {
+                const value = metric === "views" ? product.viewCount || 0 : product.likeCount || 0;
+                return (
+                  <div key={product._id}>
+                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm text-charcoal">{product.name}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{value}</span>
                     </div>
-                    <span className="text-sm font-medium tabular-nums shrink-0 ml-2">{p.viewCount}</span>
-                  </div>
-                  <div className="w-full bg-muted/50 rounded-full h-1.5 ml-6">
                     <div
-                      className="bg-charcoal h-1.5 rounded-full transition-all duration-500"
-                      style={{ width: `${(p.viewCount / maxViews) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground text-center py-8">No data yet</p>
-          )}
-        </div>
-
-        {/* Most Liked */}
-        <div className="bg-white rounded-xl border border-border p-6">
-          <h2 className="text-sm font-semibold text-charcoal mb-4">Most Liked Products</h2>
-          {topLiked.length > 0 ? (
-            <div className="space-y-4">
-              {topLiked.map((p, i) => (
-                <div key={p._id}>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[10px] font-medium text-muted-foreground w-4">{i + 1}</span>
-                      <span className="text-sm truncate">{p.name}</span>
+                      role="img"
+                      tabIndex={0}
+                      aria-label={`${product.name}: ${value} ${metric}`}
+                      className="h-2 overflow-hidden rounded-full bg-muted"
+                      title={`${product.name}: ${value} ${metric}`}
+                    >
+                      <div
+                        className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"} admin-chart-bar`}
+                        style={{ transform: "scaleX(1)", width: `${(value / barMax) * 100}%` }}
+                      />
                     </div>
-                    <span className="text-sm font-medium tabular-nums shrink-0 ml-2">{p.likeCount}</span>
                   </div>
-                  <div className="w-full bg-muted/50 rounded-full h-1.5 ml-6">
-                    <div
-                      className="bg-brass h-1.5 rounded-full transition-all duration-500"
-                      style={{ width: `${(p.likeCount / maxLikes) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground text-center py-8">No data yet</p>
           )}
-        </div>
-
-        {/* Recent Orders */}
-        <div className="bg-white rounded-xl border border-border p-6 lg:col-span-2">
-          <h2 className="text-sm font-semibold text-charcoal mb-4">Recent Orders</h2>
-          {recentOrders.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border/50">
-                    <th className="text-left text-[10px] tracking-wider uppercase text-muted-foreground font-medium pb-2">Order</th>
-                    <th className="text-left text-[10px] tracking-wider uppercase text-muted-foreground font-medium pb-2">Items</th>
-                    <th className="text-left text-[10px] tracking-wider uppercase text-muted-foreground font-medium pb-2">Total</th>
-                    <th className="text-left text-[10px] tracking-wider uppercase text-muted-foreground font-medium pb-2">Status</th>
-                    <th className="text-left text-[10px] tracking-wider uppercase text-muted-foreground font-medium pb-2">Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentOrders.map((order) => {
-                    const sc = statusConfig[order.status] || statusConfig.new;
-                    return (
-                      <tr key={order._id} className="border-b border-border/30 last:border-0">
-                        <td className="py-3 text-sm font-medium">{order._id.slice(-6).toUpperCase()}</td>
-                        <td className="py-3 text-sm text-muted-foreground">{order.items.length} item(s)</td>
-                        <td className="py-3 text-sm font-medium">{order.totalPrice} DH</td>
-                        <td className="py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${sc.bg} ${sc.text}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="py-3 text-sm text-muted-foreground">{new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground text-center py-8">No orders yet</p>
-          )}
-        </div>
+        </Card>
       </div>
+
+      <Card className="admin-rise lift mt-5 p-5 sm:p-6" style={staggerDelay(6, 45)}>
+        <h2 className="text-sm font-medium text-charcoal">Tracked activity</h2>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-admin-muted">
+          <span>{events.totals.wishlist_add} wishlist adds</span>
+          <span>{events.totals.order_placed} orders tracked</span>
+        </div>
+      </Card>
     </div>
   );
 }
 
-const statusConfig: Record<string, { bg: string; dot: string; text: string }> = {
-  new: { bg: "bg-blue-50", dot: "bg-blue-500", text: "text-blue-700" },
-  contacted: { bg: "bg-amber-50", dot: "bg-amber-500", text: "text-amber-700" },
-  confirmed: { bg: "bg-green-50", dot: "bg-green-500", text: "text-green-700" },
-  shipped: { bg: "bg-purple-50", dot: "bg-purple-500", text: "text-purple-700" },
-  cancelled: { bg: "bg-red-50", dot: "bg-red-500", text: "text-red-700" },
-};
+function linePath(values: number[], max: number) {
+  if (values.length === 0) return "";
+  const points = values.map((value, index) => {
+    const x = values.length === 1 ? 500 : (index / (values.length - 1)) * 1000;
+    const y = 210 - (value / max) * 190;
+    return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+  });
+  return points.join(" ");
+}

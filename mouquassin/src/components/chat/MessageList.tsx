@@ -23,7 +23,7 @@ export function MessageList({
   emptyText,
   endRef,
   emptyClassName = "text-sm py-8",
-  bubbleMaxWidth = "max-w-[75%]",
+  bubbleMaxWidth = "max-w-[80%]",
 }: MessageListProps) {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
@@ -34,18 +34,19 @@ export function MessageList({
       )}
       {messages.map((msg) => {
         const isOwn = msg.senderId === currentUserId;
+        const msgKey = msg.id || `${msg.senderId}-${msg.createdAt}`;
         return (
           <div
-            key={msg.id}
+            key={msgKey}
             className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`${bubbleMaxWidth} rounded-xl px-3 py-2 ${
+              className={`${bubbleMaxWidth} rounded-2xl px-3 py-2 ${
                 isOwn ? "bg-charcoal text-cream" : "bg-muted text-foreground"
               }`}
             >
               {!isOwn && (
-                <p className="text-[10px] font-medium text-brass mb-0.5">
+                <p className="text-[10px] font-medium text-brass-dark mb-0.5">
                   {msg.senderName}
                 </p>
               )}

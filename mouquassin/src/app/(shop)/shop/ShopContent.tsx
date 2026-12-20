@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { useLocale } from "@/i18n/context";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { PackageOpen, X } from "lucide-react";
 import type { ShopProduct, Pagination } from "@/lib/types";
 
@@ -51,6 +52,13 @@ export function ShopContent({
   const { t } = useLocale();
 
   const { category, search, sort, minPrice, maxPrice, size } = filters;
+
+  // Meta: a shopper searched the catalogue. Re-fires only when the query
+  // itself changes, not on every filter/sort/pagination update.
+  useEffect(() => {
+    if (!search) return;
+    trackMetaEvent("Search", { search_string: search });
+  }, [search]);
   const hasActiveFilters = Boolean(
     category || search || sort || minPrice || maxPrice || size
   );

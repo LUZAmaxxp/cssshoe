@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useLocale } from "@/i18n/context";
 import { locales, localeMetadata, Locale } from "@/i18n/config";
 import { assets } from "@/lib/assets";
@@ -19,16 +20,22 @@ const flagEmoji: Record<Locale, string> = {
 
 export function LanguageSelector() {
   const { setLocale } = useLocale();
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
 
+  // Storefront onboarding only — the admin is English-only, so the picker
+  // must never cover the dashboard or the login form.
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
+
   useEffect(() => {
+    if (isAdmin) return;
     if (!hasLocaleCookie()) {
       // Cookie is unavailable during SSR; must flip visibility after mount
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisible(true);
     }
-  }, []);
+  }, [isAdmin]);
 
   const handleSelect = (locale: Locale) => {
     setLocale(locale);
@@ -36,7 +43,7 @@ export function LanguageSelector() {
     setTimeout(() => setVisible(false), 400);
   };
 
-  if (!visible) return null;
+  if (!visible || isAdmin) return null;
 
   return (
     <div

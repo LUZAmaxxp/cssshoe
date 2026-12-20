@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react";
 import { ConversationList } from "@/components/chat/ConversationList";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { MessageSquare } from "lucide-react";
+import { Card } from "@/components/admin/ui/Card";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
 
 export default function AdminChatPage() {
   const { data: session } = useSession();
@@ -20,12 +22,20 @@ export default function AdminChatPage() {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)]">
-      <h1 className="text-2xl font-bold text-charcoal mb-4">Messages</h1>
-      <div className="flex h-[calc(100%-3rem)] bg-white rounded-xl border border-border overflow-hidden">
-        {/* Conversation List - Sidebar */}
+    <div>
+      <div className={activeConversation && !isMobileListOpen ? "hidden md:block" : ""}>
+        <PageHeader title="Messages" subtitle="Conversations with your customers" />
+      </div>
+      <Card
+        className={`admin-rise flex h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden p-0 ${
+          activeConversation && !isMobileListOpen
+            ? "fixed inset-0 z-40 h-dvh min-h-0 rounded-none md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-13rem)] md:min-h-[28rem] md:rounded-admin-card"
+            : ""
+        }`}
+        style={{ animationDelay: "60ms" }}
+      >
         <div
-          className={`w-80 border-r border-border shrink-0 overflow-y-auto ${
+          className={`w-full border-e border-border shrink-0 overflow-y-auto md:w-80 ${
             activeConversation && !isMobileListOpen ? "hidden md:block" : "block"
           }`}
         >
@@ -35,7 +45,6 @@ export default function AdminChatPage() {
           />
         </div>
 
-        {/* Chat Panel */}
         <div
           className={`flex-1 flex flex-col min-w-0 ${
             !activeConversation || isMobileListOpen ? "hidden md:flex" : "flex"
@@ -60,7 +69,7 @@ export default function AdminChatPage() {
             </div>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -12,15 +12,11 @@ export function LandingSections() {
       <BrandGrid />
 
       <SplitFeature
-        subtitle={t("splitFeature.subtitle")}
+        variant="statement"
         title={t("splitFeature.title")}
-        body={t("splitFeature.body")}
+        occasions={t("splitFeature.occasions")}
         ctaLabel={t("splitFeature.cta")}
         ctaHref="/shop"
-        imageSrc="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804012/lyzane/logo.jpg"
-        imageSide="right"
-        variant="light"
-        numeral="02"
       />
     </>
   );

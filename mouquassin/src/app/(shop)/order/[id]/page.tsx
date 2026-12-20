@@ -6,6 +6,7 @@ import { connectToDatabase } from "@/lib/db";
 import Order from "@/models/Order";
 import { statusConfig, type OrderStatus } from "@/lib/types";
 import { getServerT, getServerLocale } from "@/i18n/server";
+import { PurchaseTracker } from "@/components/analytics/PurchaseTracker";
 
 interface OrderPageProps {
   params: Promise<{ id: string }>;
@@ -21,7 +22,7 @@ interface PublicOrder {
   status: OrderStatus;
   customerName: string;
   deliveryAddress: string;
-  items: { name: string; price: number; qty: number; size?: string }[];
+  items: { productId?: string; name: string; price: number; qty: number; size?: string }[];
   totalPrice: number;
   createdAt: Date;
 }
@@ -41,7 +42,7 @@ async function fetchPublicOrder(id: string): Promise<PublicOrder | null> {
     status: OrderStatus;
     customerName: string;
     deliveryLocation?: { address?: string };
-    items: { name: string; price: number; qty: number; size?: string }[];
+    items: { productId?: string; name: string; price: number; qty: number; size?: string }[];
     totalPrice: number;
     createdAt: Date;
   };
@@ -75,6 +76,14 @@ export default async function OrderPage({ params }: OrderPageProps) {
 
   return (
     <main className="container mx-auto px-4 py-6 pt-20 md:py-8 md:pt-24 max-w-2xl min-h-[70vh]">
+      <PurchaseTracker
+        orderId={order._id}
+        value={order.totalPrice}
+        contentIds={order.items
+          .map((item) => item.productId)
+          .filter((id): id is string => Boolean(id))}
+        numItems={order.items.reduce((sum, item) => sum + item.qty, 0)}
+      />
       <div className="text-center mb-8">
         <CheckCircle className="w-12 h-12 md:w-16 md:h-16 text-green-600 mx-auto mb-4" />
         <h1 className="text-2xl md:text-3xl font-heading text-charcoal mb-3">

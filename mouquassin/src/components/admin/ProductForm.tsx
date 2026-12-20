@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { Fragment, useEffect, useState, useRef } from "react";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -14,10 +14,10 @@ import {
   Package,
   Palette,
   Plus,
-  Loader2,
 } from "lucide-react";
 import { productFormSchema, type ProductFormValues } from "@/lib/validations/product";
 import type { Product } from "@/lib/types";
+import { ErrorBlock } from "@/components/admin/AdminStates";
 
 const steps = [
   { label: "Details", description: "Name & description" },
@@ -34,15 +34,15 @@ const stepFields: (keyof ProductFormValues)[][] = [
 ];
 
 const inputClass =
-  "w-full border border-border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/20 focus:border-burgundy transition-colors";
+  "w-full border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass transition-colors";
 
 const inputClassInvalid =
-  "w-full border border-red-500 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/20 focus:border-burgundy transition-colors";
+  "w-full border border-burgundy rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-burgundy transition-colors";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="text-xs text-red-600 mt-1" role="alert">
+    <p className="text-xs text-burgundy mt-1" role="alert">
       {message}
     </p>
   );
@@ -58,6 +58,9 @@ export function ProductForm({ productId }: ProductFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(isEdit);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadedProductId, setLoadedProductId] = useState<string | null>(null);
   const [activeColorIdx, setActiveColorIdx] = useState(0);
   const [step, setStep] = useState(0);
   const [uploading, setUploading] = useState(false);
@@ -109,7 +112,8 @@ export function ProductForm({ productId }: ProductFormProps) {
     fetch(`/api/products/${productId}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Product | null) => {
-        if (!data || controller.signal.aborted) return;
+        if (controller.signal.aborted) return;
+        if (!data) throw new Error("Product not found");
         const colors =
           data.colors && data.colors.length > 0
             ? data.colors.map((c) => ({
@@ -136,16 +140,18 @@ export function ProductForm({ productId }: ProductFormProps) {
           colors,
           stock: data.stock ?? {},
         });
+        setLoadedProductId(productId);
+        setLoadError(null);
         setActiveColorIdx(0);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setError("Failed to load product");
+        if (!controller.signal.aborted) setLoadError("Failed to load product");
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [productId, reset]);
+  }, [productId, reset, loadAttempt]);
 
   const addColor = () => {
     append({ name: "", hex: "#000000", images: [], sizes: [], sizeInput: "" });
@@ -300,10 +306,39 @@ export function ProductForm({ productId }: ProductFormProps) {
     }
   };
 
-  if (loading) {
+  if (loading || (isEdit && !loadError && loadedProductId !== productId)) {
     return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      <div className="max-w-2xl mx-auto" role="status" aria-label="Loading product">
+        <div className="animate-pulse space-y-5" aria-hidden="true">
+          <div className="h-10 w-56 rounded-xl bg-muted" />
+          <div className="flex gap-3">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="h-8 flex-1 rounded-full bg-muted" />
+            ))}
+          </div>
+          <div className="space-y-4 rounded-admin-card bg-admin-card p-6 shadow-admin">
+            <div className="h-4 w-1/3 rounded bg-muted" />
+            <div className="h-11 rounded-xl bg-muted" />
+            <div className="h-4 w-1/4 rounded bg-muted" />
+            <div className="h-24 rounded-xl bg-muted" />
+          </div>
+        </div>
+        <span className="sr-only">Loading product...</span>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <ErrorBlock
+          message={loadError}
+          onRetry={() => {
+            setLoading(true);
+            setLoadError(null);
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+        />
       </div>
     );
   }
@@ -312,8 +347,8 @@ export function ProductForm({ productId }: ProductFormProps) {
     <div className="max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 rounded-lg bg-burgundy/10 flex items-center justify-center">
-          <Package className="w-5 h-5 text-burgundy" />
+        <div className="w-10 h-10 rounded-xl bg-admin-card flex items-center justify-center">
+          <Package className="w-5 h-5 text-charcoal" />
         </div>
         <div>
           <h1 className="text-2xl font-bold text-charcoal">
@@ -335,9 +370,9 @@ export function ProductForm({ productId }: ProductFormProps) {
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
                   i < step
-                    ? "bg-burgundy text-white"
+                    ? "bg-burgundy text-cream"
                     : i === step
-                    ? "bg-charcoal text-white"
+                    ? "bg-charcoal text-cream"
                     : "bg-border text-muted-foreground"
                 }`}
               >
@@ -365,9 +400,15 @@ export function ProductForm({ productId }: ProductFormProps) {
         ))}
       </div>
 
+      {error && (
+        <p className="mb-4 rounded-xl bg-burgundy/10 p-3 text-sm text-burgundy" role="alert">
+          {error}
+        </p>
+      )}
+
       <form onSubmit={onFormSubmit} noValidate>
         {/* Step content */}
-        <div className="bg-white rounded-xl border border-border p-4 md:p-6 min-h-[320px]">
+        <div className="bg-admin-card rounded-admin-card shadow-admin p-4 md:p-6 min-h-[320px]">
           {/* Step 1: Details */}
           {step === 0 && (
             <div className="space-y-5">
@@ -465,13 +506,13 @@ export function ProductForm({ productId }: ProductFormProps) {
               {/* Color tabs */}
               <div className="flex items-center gap-2 flex-wrap">
                 {fields.map((field, i) => (
+                  <Fragment key={field.id}>
                   <button
-                    key={field.id}
                     type="button"
                     onClick={() => setActiveColorIdx(i)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-colors ${
                       activeColorIdx === i
-                        ? "border-charcoal bg-charcoal text-white"
+                        ? "border-charcoal bg-charcoal text-cream"
                         : "border-border hover:border-charcoal"
                     }`}
                   >
@@ -482,27 +523,18 @@ export function ProductForm({ productId }: ProductFormProps) {
                       }}
                     />
                     {colorsValues[i]?.name || `Color ${i + 1}`}
-                    {fields.length > 1 && (
-                      <span
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Remove color ${colorsValues[i]?.name || i + 1}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeColor(i);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.stopPropagation();
-                            removeColor(i);
-                          }
-                        }}
-                        className="ml-1 hover:text-red-400"
-                      >
-                        <X className="w-3 h-3" />
-                      </span>
-                    )}
                   </button>
+                  {fields.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`Remove color ${colorsValues[i]?.name || i + 1}`}
+                      onClick={() => removeColor(i)}
+                      className="min-h-11 min-w-11 rounded-full text-admin-muted hover:bg-muted hover:text-burgundy"
+                    >
+                      <X className="mx-auto h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                  </Fragment>
                 ))}
                 <button
                   type="button"
@@ -514,7 +546,7 @@ export function ProductForm({ productId }: ProductFormProps) {
               </div>
 
               {colorsRootError && (
-                <p className="text-sm text-red-600" role="alert">
+                <p className="text-sm text-burgundy" role="alert">
                   {colorsRootError}
                 </p>
               )}
@@ -581,27 +613,23 @@ export function ProductForm({ productId }: ProductFormProps) {
                       onChange={handleFileUpload}
                       aria-label="Upload images"
                     />
-                    <div
-                      onClick={() => !uploading && fileInputRef.current?.click()}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !uploading)
-                          fileInputRef.current?.click();
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
+                    <button
+                      type="button"
+                      disabled={uploading}
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`w-full min-h-11 border-2 border-dashed rounded-2xl p-4 text-center transition-colors disabled:cursor-wait ${
                         colorErrors?.[activeColorIdx]?.images
-                          ? "border-red-400"
+                          ? "border-burgundy"
                           : uploading
-                          ? "border-burgundy/30 bg-burgundy/5"
-                          : "border-border hover:border-burgundy/50"
+                          ? "border-brass/40 bg-brass/5"
+                          : "border-border hover:border-brass/50"
                       }`}
                     >
                       <CloudUpload
                         className={`w-8 h-8 mx-auto mb-2 ${
                           uploading
-                            ? "text-burgundy animate-pulse"
-                            : "text-muted-foreground"
+                            ? "text-admin-muted animate-pulse"
+                            : "text-admin-muted"
                         }`}
                       />
                       <p className="text-sm text-muted-foreground">
@@ -609,7 +637,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                           ? "Uploading..."
                           : "Click to upload images for this color"}
                       </p>
-                    </div>
+                    </button>
                     <FieldError
                       message={colorErrors?.[activeColorIdx]?.images?.message}
                     />
@@ -659,14 +687,14 @@ export function ProductForm({ productId }: ProductFormProps) {
                             addSizeToColor(activeColorIdx);
                           }
                         }}
-                        className="flex-1 min-w-0 border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/20 focus:border-burgundy transition-colors"
+                        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass transition-colors"
                         placeholder="e.g. 42"
                         {...register(`colors.${activeColorIdx}.sizeInput`)}
                       />
                       <button
                         type="button"
                         onClick={() => addSizeToColor(activeColorIdx)}
-                        className="px-4 py-2.5 border border-border rounded-lg text-sm font-medium hover:bg-muted transition-colors flex-shrink-0"
+                        className="min-h-11 px-4 py-2.5 border border-border rounded-xl text-sm font-medium hover:bg-muted transition-colors flex-shrink-0"
                       >
                         Add
                       </button>
@@ -683,7 +711,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                               type="button"
                               aria-label={`Remove size ${s}`}
                               onClick={() => removeSizeFromColor(activeColorIdx, s)}
-                              className="text-muted-foreground hover:text-charcoal"
+                              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-admin-muted hover:text-charcoal"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -786,11 +814,6 @@ export function ProductForm({ productId }: ProductFormProps) {
                 <p className="text-sm text-charcoal">{formValues.description || "—"}</p>
               </div>
 
-              {error && (
-                <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg" role="alert">
-                  {error}
-                </p>
-              )}
             </div>
           )}
         </div>
@@ -809,7 +832,7 @@ export function ProductForm({ productId }: ProductFormProps) {
           {step < steps.length - 1 ? (
             <button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2.5 bg-charcoal text-white text-sm font-medium rounded-lg hover:bg-charcoal/90 transition-colors"
+              className="flex min-h-11 items-center gap-2 px-6 py-2.5 bg-burgundy text-cream text-sm font-medium rounded-full hover:bg-charcoal transition-colors"
             >
               Continue
               <ChevronRight className="w-4 h-4" />
@@ -818,7 +841,7 @@ export function ProductForm({ productId }: ProductFormProps) {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-burgundy text-white text-sm font-medium rounded-lg hover:bg-burgundy/90 transition-colors disabled:opacity-50"
+              className="flex min-h-11 items-center gap-2 px-6 py-2.5 bg-burgundy text-cream text-sm font-medium rounded-full hover:bg-charcoal transition-colors disabled:opacity-50"
             >
               {saving ? (
                 <>

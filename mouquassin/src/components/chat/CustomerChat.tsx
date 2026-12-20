@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { MessageSquare, Send, X, Minus } from "lucide-react";
 import { useChatMessages } from "@/hooks/useChatMessages";
 import { MessageList } from "./MessageList";
@@ -52,6 +53,7 @@ function getConversationId(customerId: string): string {
 }
 
 export function CustomerChat() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [customerId] = useState(() => generateCustomerId());
@@ -105,6 +107,12 @@ export function CustomerChat() {
       setNameSet(true);
     }
   };
+
+  // The customer widget (chat bubble + WhatsApp) belongs to the storefront
+  // only — never inside the admin app.
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   // Floating chat + WhatsApp buttons
   if (!isOpen) {
@@ -190,7 +198,7 @@ export function CustomerChat() {
           <h3 className="text-sm font-medium">Chat with us</h3>
           <div
             className={`w-2 h-2 rounded-full ${
-              connectionState === "connected" ? "bg-green-400" : "bg-yellow-400"
+              connectionState === "connected" ? "bg-burgundy" : "bg-brass/80"
             }`}
           />
         </div>

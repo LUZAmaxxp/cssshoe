@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -9,14 +9,17 @@ interface SplitFeatureProps {
   id?: string;
   subtitle?: string;
   title: string;
-  body: string;
+  /** Optional: the statement variant carries no body copy. */
+  body?: string;
   ctaLabel?: string;
   ctaHref?: string;
   imageSrc?: string;
   imageSide?: "left" | "right";
-  variant?: "light" | "dark";
+  variant?: "light" | "dark" | "statement";
   flushEdge?: boolean;
   numeral?: string;
+  /** statement variant only: the tracked occasions line under the heading. */
+  occasions?: string;
 }
 
 export function SplitFeature({
@@ -31,13 +34,80 @@ export function SplitFeature({
   variant = "light",
   flushEdge = false,
   numeral,
+  occasions,
 }: SplitFeatureProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const reduce = useReducedMotion();
 
   const isDark = variant === "dark";
   const imageOnLeft = imageSide === "left";
   const hasImage = !!imageSrc;
+
+  /* ---------------------------------------------------------------------
+   * statement — a centered dark section: hairline, heading, occasions,
+   * one button. No image, no numeral, no eyebrow (the heading carries the
+   * message on its own). Light/dark split behavior above is untouched.
+   * ------------------------------------------------------------------- */
+  if (variant === "statement") {
+    return (
+      <section
+        id={id}
+        ref={ref}
+        className="relative flex min-h-[560px] flex-col items-center justify-center overflow-hidden bg-charcoal px-6 py-20 text-center md:py-24"
+      >
+        {/* Full-bleed photo + charcoal scrim. Decorative: aria-hidden, static
+            (images stay static architecture). */}
+        <div aria-hidden="true" className="absolute inset-0">
+          <Image
+            src="/images/builtformoment.jpeg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            quality={85}
+          />
+          <div className="absolute inset-0 bg-charcoal/60" />
+        </div>
+
+        <motion.div
+          initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: reduce ? 0 : 1, ease: [0.25, 0.1, 0.25, 1] }}
+          className="relative z-10 flex w-full max-w-[760px] flex-col items-center"
+        >
+          <motion.span
+            aria-hidden="true"
+            initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+            animate={isInView ? { scaleX: 1 } : {}}
+            transition={{ duration: reduce ? 0 : 1.2, ease: [0.76, 0, 0.24, 1] }}
+            className="block h-px w-12 bg-brass"
+          />
+
+          <h2 className="mt-8 font-heading text-4xl leading-[1.05] text-cream md:text-6xl">
+            {title}
+          </h2>
+
+          {occasions && (
+            <p className="mt-8 text-xs uppercase tracking-[0.3em] text-cream/60">
+              {occasions}
+            </p>
+          )}
+
+          <a
+            href={ctaHref}
+            className="group mt-10 inline-flex items-center gap-2 border border-brass px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-brass transition-all duration-300 hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+          >
+            {ctaLabel}
+            <ArrowRight
+              aria-hidden="true"
+              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+            />
+          </a>
+        </motion.div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -105,14 +175,16 @@ export function SplitFeature({
             {title}
           </h2>
 
-          <p
-            className={`text-sm md:text-base leading-relaxed mb-8 ${
-              isDark ? "" : "text-muted-foreground"
-            }`}
-            style={isDark ? { color: "rgba(242,237,230,0.55)" } : undefined}
-          >
-            {body}
-          </p>
+          {body && (
+            <p
+              className={`text-sm md:text-base leading-relaxed mb-8 ${
+                isDark ? "" : "text-muted-foreground"
+              }`}
+              style={isDark ? { color: "rgba(242,237,230,0.55)" } : undefined}
+            >
+              {body}
+            </p>
+          )}
 
           <a
             href={ctaHref}

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useCartStore } from "@/stores/cart";
 import { useLocale } from "@/i18n/context";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { checkoutSchema, type CheckoutFormValues } from "@/lib/validations/checkout";
 import { MapPin, Phone, User, Mail, Loader2 } from "lucide-react";
 import type { LatLng } from "@/components/shop/DeliveryMap";
@@ -47,6 +48,23 @@ export default function CheckoutPage() {
     resolver: zodResolver(checkoutSchema),
     defaultValues: { name: "", email: "", phone: "", address: "" },
   });
+
+  // Meta: checkout started. Fires once per visit to a non-empty cart — a
+  // ref guard keeps React StrictMode's double-invoked effects (and any
+  // re-render) from counting the same checkout twice.
+  const checkoutTracked = useRef(false);
+  const itemQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    if (checkoutTracked.current || items.length === 0) return;
+    checkoutTracked.current = true;
+    trackMetaEvent("InitiateCheckout", {
+      content_ids: items.map((item) => item.productId),
+      num_items: itemQuantity,
+      value: totalPrice(),
+      currency: "MAD",
+    });
+  }, [items, itemQuantity, totalPrice]);
 
   const onSubmit = async (values: CheckoutFormValues) => {
     if (items.length === 0) return;

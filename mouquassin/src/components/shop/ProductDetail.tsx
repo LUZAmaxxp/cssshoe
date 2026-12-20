@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -8,6 +8,7 @@ import { ProductGallery } from "@/components/shop/ProductGallery";
 import { useCartStore } from "@/stores/cart";
 import { useWishlistStore, useWishlistHydrated } from "@/stores/wishlist";
 import { useLocale } from "@/i18n/context";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { ShoppingBag, Heart, ChevronDown, Truck, Info, RefreshCw } from "lucide-react";
 import type { Product, ShopProduct } from "@/lib/types";
 
@@ -31,6 +32,18 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const wishlistHydrated = useWishlistHydrated();
   const heartFilled = wishlistHydrated && liked;
+
+  // Meta: product viewed. Fires once per mounted product (a client-side
+  // navigation to another slug remounts the component with a new id).
+  useEffect(() => {
+    trackMetaEvent("ViewContent", {
+      content_ids: [product._id],
+      content_type: "product",
+      content_name: product.name,
+      value: product.price,
+      currency: "MAD",
+    });
+  }, [product._id, product.name, product.price]);
 
   const handleToggleWishlist = async () => {
     const willLike = toggleWishlist(product._id);
@@ -89,6 +102,15 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
       image: displayImages[0] || "",
     });
 
+    trackMetaEvent("AddToCart", {
+      content_ids: [product._id],
+      content_type: "product",
+      content_name: product.name,
+      num_items: 1,
+      value: product.price,
+      currency: "MAD",
+    });
+
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
@@ -106,6 +128,15 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
       price: product.price,
       size: selectedSize || "One Size",
       image: displayImages[0] || "",
+    });
+
+    trackMetaEvent("AddToCart", {
+      content_ids: [product._id],
+      content_type: "product",
+      content_name: product.name,
+      num_items: 1,
+      value: product.price,
+      currency: "MAD",
     });
 
     router.push("/checkout");
