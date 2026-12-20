@@ -83,7 +83,7 @@ export function Footer() {
             </div>
             <div className="flex gap-4">
               <a
-                href="https://www.instagram.com/lyzane.co?igsh=Y3l1dHFweXY0MGJz&utm_source=qr"
+                href="https://www.instagram.com/lyzane.ma?igsh=Y3l1dHFweXY0MGJz&utm_source=qr"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
