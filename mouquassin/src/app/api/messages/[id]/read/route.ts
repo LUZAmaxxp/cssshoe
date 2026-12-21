@@ -2,15 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Message from "@/models/Message";
 import { ablyPublish } from "@/lib/ably-server";
-import { requireAdmin, ownsConversation } from "@/lib/api-auth";
+import { requireAdmin, ownsConversationVerified } from "@/lib/api-auth";
+import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const ip = getClientIp(request);
+  const rl = await rateLimiters.api(ip);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: getRateLimitHeaders(rl, 60) });
+  }
   try {
     await connectToDatabase();
     const { id } = await params;
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return NextResponse.json({ error: "Message not found" }, { status: 404 });
+    }
 
     const existing = await Message.findById(id).lean();
     if (!existing) {
@@ -19,7 +28,7 @@ export async function PATCH(
 
     // Admins can mark any message read; customers only messages in their conversation
     const adminError = await requireAdmin();
-    if (adminError && !ownsConversation(request, existing.conversationId)) {
+    if (adminError && !await ownsConversationVerified(request, existing.conversationId)) {
       return NextResponse.json(
         { error: "Authentication required" },
         { status: 401 }

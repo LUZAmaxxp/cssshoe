@@ -45,12 +45,36 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.role = (user as unknown as { role: string }).role;
+        token.roleCheckedAt = Date.now();
+        token.sub = user.id;
+      }
+
+      // Periodically revalidate admin role from DB to revoke demoted/deleted users.
+      const checkedAt = typeof token.roleCheckedAt === "number" ? token.roleCheckedAt : 0;
+      const shouldRecheck = !user && token.sub && Date.now() - checkedAt > 10 * 60 * 1000;
+      if (shouldRecheck) {
+        try {
+          const db = await connectToDatabase();
+          const mongoose = (await import("mongoose")).default;
+          const dbUser = await db.connection.db!.collection("users").findOne(
+            { _id: new mongoose.Types.ObjectId(token.sub as string) },
+            { projection: { role: 1 } }
+          );
+          if (!dbUser || (dbUser.role !== "owner" && dbUser.role !== "staff")) {
+            token.role = undefined;
+          } else {
+            token.role = dbUser.role as string;
+          }
+          token.roleCheckedAt = Date.now();
+        } catch {
+          // On transient DB errors, keep existing token but retry on next check window.
+        }
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as { role?: string }).role = token.role as string;
+        (session.user as { role?: string }).role = token.role as string | undefined;
         (session.user as { id?: string }).id = token.sub as string;
       }
       return session;

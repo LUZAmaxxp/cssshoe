@@ -36,6 +36,48 @@
     "occasions": "Black-tie · Weddings · Boardrooms",
     "cta": "Shop Collection +"
   },
+  "newArrivals": {
+    "eyebrow": "This season",
+    "title": "The new arrivals",
+    "cta": "Explore the collection"
+  },
+  "theLook": {
+    "eyebrow": "The look",
+    "title": "Worn like this.",
+    "cta": "Shop the look",
+    "alt": "Model wearing Lyzane shoes in a staged studio look"
+  },
+  "categories": {
+    "title": "Categories",
+    "tuxedo": "Tuxedo",
+    "moccasin": "Moccasin",
+    "accessories": "Accessories",
+    "tuxedoAlt": "Tuxedo shoe on a plain studio backdrop",
+    "moccasinAlt": "Moccasin shoe on a plain studio backdrop",
+    "accessoriesAlt": "Leather accessories on a plain studio backdrop"
+  },
+  "promise": {
+    "title": "The Lyzane promise",
+    "alt": "Artisan stitching leather in the Lyzane atelier in Fez",
+    "benefits": {
+      "delivery": {
+        "title": "Free delivery",
+        "body": "On every order over 1000 DH."
+      },
+      "returns": {
+        "title": "14-day returns",
+        "body": "Changed your mind? Send them back."
+      },
+      "handStitched": {
+        "title": "Hand-stitched",
+        "body": "Each pair made by one artisan."
+      },
+      "whatsapp": {
+        "title": "WhatsApp support",
+        "body": "Talk to the atelier directly."
+      }
+    }
+  },
   "shop": {
     "title": "Shop",
     "collectionTitle": "The Collection",

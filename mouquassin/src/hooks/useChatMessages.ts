@@ -59,13 +59,28 @@ export function useChatMessages({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(
-          `/api/messages?conversationId=${conversationId}`
-        );
+        const res = await fetch(`/api/messages?conversationId=${conversationId}`);
         if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-        const data: ChatMessage[] = await res.json();
-        if (!Array.isArray(data)) throw new Error("Invalid messages response");
-        if (!cancelled) setMessages(data);
+        const raw = (await res.json()) as Array<ChatMessage & { _id?: string }>;
+        if (!Array.isArray(raw)) throw new Error("Invalid messages response");
+        if (cancelled) return;
+        const data: ChatMessage[] = raw.map((m) => ({ ...m, id: m.id || m._id || "" }));
+        setMessages(data);
+        const unread = data.filter(
+          (m) => m.id && m.status === "delivered" && m.senderId !== currentUserId
+        );
+        if (unread.length > 0) {
+          void Promise.all(
+            unread.map((m) => fetch(`/api/messages/${m.id}/read`, { method: "PATCH" }))
+          );
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.status === "delivered" && m.senderId !== currentUserId
+                ? { ...m, status: "read" as const }
+                : m
+            )
+          );
+        }
       } catch {
         if (!cancelled) setLoadError("Failed to load messages");
       } finally {
@@ -75,7 +90,7 @@ export function useChatMessages({
     return () => {
       cancelled = true;
     };
-  }, [conversationId, loadAttempt]);
+  }, [conversationId, currentUserId, loadAttempt]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -104,7 +119,6 @@ export function useChatMessages({
         ];
       });
 
-      // Auto-mark as read if we're the receiver
       if (msg.senderId !== currentUserId) {
         void fetch(`/api/messages/${msg.id}/read`, { method: "PATCH" });
       }
@@ -112,6 +126,18 @@ export function useChatMessages({
 
     return () => unsub();
   }, [on, conversationId, currentUserId]);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    const unsub = on("message_read", (data) => {
+      const read = data as { messageId?: string; conversationId?: string };
+      if (read.conversationId !== conversationId || !read.messageId) return;
+      setMessages((prev) =>
+        prev.map((m) => (m.id === read.messageId ? { ...m, status: "read" as const } : m))
+      );
+    });
+    return () => unsub();
+  }, [on, conversationId]);
 
   const sendMessage = async () => {
     if (!input.trim() || sending || !conversationId) return;
@@ -134,9 +160,7 @@ export function useChatMessages({
 
       if (res.ok) {
         const saved: ChatMessage = await res.json();
-        setMessages((prev) =>
-          prev.some((m) => m.id === saved.id) ? prev : [...prev, saved]
-        );
+        setMessages((prev) => (prev.some((m) => m.id === saved.id) ? prev : [...prev, saved]));
         setSendError(null);
       } else {
         throw new Error(`Request failed: ${res.status}`);

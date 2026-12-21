@@ -58,10 +58,7 @@ export function useToast() {
   const pause = useCallback(() => {
     if (!timerRef.current) return;
     clearTimer();
-    remainingRef.current = Math.max(
-      0,
-      remainingRef.current - (Date.now() - startedRef.current)
-    );
+    remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedRef.current));
   }, [clearTimer]);
 
   const resume = useCallback(() => {
@@ -104,16 +101,17 @@ export function Toast({ toast, onClose, onPause, onResume }: ToastProps) {
               : { opacity: 0, y: 10, x: "-50%", transition: { duration: 0.18, ease: EASE_IN } }
           }
           transition={
-            reducedMotion
-              ? { duration: 0 }
-              : { duration: 0.5, ease: EASE, times: [0, 0.65, 1] }
+            reducedMotion ? { duration: 0 } : { duration: 0.5, ease: EASE, times: [0, 0.65, 1] }
           }
           onMouseEnter={onPause}
           onMouseLeave={onResume}
           onFocus={onPause}
           onBlur={onResume}
-          className="fixed bottom-6 left-1/2 z-50 flex items-center gap-3 rounded-admin-pill bg-charcoal text-cream ps-5 pe-3 py-3 shadow-admin"
-          style={{ transformOrigin: ORIGIN_BOTTOM }}
+          className="glass fixed left-1/2 z-50 flex items-center gap-3 rounded-admin-pill px-5 py-3 text-charcoal"
+          style={{
+            transformOrigin: ORIGIN_BOTTOM,
+            bottom: "calc(6rem + env(safe-area-inset-bottom, 0px))",
+          }}
         >
           <span className="text-sm">{toast.message}</span>
           {toast.undoLabel && toast.onUndo && (
@@ -123,7 +121,7 @@ export function Toast({ toast, onClose, onPause, onResume }: ToastProps) {
                 toast.onUndo?.();
                 onClose();
               }}
-              className="press min-h-11 px-2 rounded-full text-sm font-medium text-brass hover:text-cream"
+              className="press min-h-11 rounded-full px-2 text-sm font-medium text-burgundy hover:text-charcoal"
             >
               {toast.undoLabel}
             </button>
@@ -132,9 +130,9 @@ export function Toast({ toast, onClose, onPause, onResume }: ToastProps) {
             type="button"
             aria-label="Dismiss notification"
             onClick={onClose}
-            className="press min-h-11 min-w-11 rounded-full text-cream/60 hover:text-cream flex items-center justify-center"
+            className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-charcoal/55 hover:text-charcoal"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </motion.div>
       )}

@@ -11,7 +11,7 @@ import {
 } from "./product-filter";
 import type { Product as ProductDTO, ShopProduct, Pagination } from "./types";
 
-const SHOP_FIELDS = "_id name slug price images category sizes likeCount";
+const SHOP_FIELDS = "_id name slug coverImage price images category sizes likeCount";
 
 interface LeanColor {
   name: string;
@@ -25,6 +25,7 @@ interface LeanProduct {
   name: string;
   description: string;
   price: number;
+  coverImage?: string;
   images?: string[];
   sizes?: string[];
   colors?: LeanColor[];
@@ -34,7 +35,7 @@ interface LeanProduct {
   likeCount?: number;
   createdAt?: Date | string;
   slug?: string;
-  stock?: Record<string, number>;
+  stock?: Record<string, number> | Map<string, number>;
 }
 
 function normalizeStock(
@@ -50,6 +51,7 @@ function serializeShopProduct(p: LeanProduct): ShopProduct {
     _id: String(p._id),
     name: p.name,
     price: p.price,
+    ...(p.coverImage ? { coverImage: p.coverImage } : {}),
     images: p.images ?? [],
     category: p.category,
     sizes: p.sizes ?? [],
@@ -65,6 +67,7 @@ function serializeProduct(p: LeanProduct): ProductDTO {
     name: p.name,
     description: p.description,
     price: p.price,
+    ...(p.coverImage ? { coverImage: p.coverImage } : {}),
     images: p.images ?? [],
     sizes: p.sizes ?? [],
     colors: (p.colors ?? []).map((c) => ({

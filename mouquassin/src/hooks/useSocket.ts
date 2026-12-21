@@ -56,7 +56,6 @@ export function useSocket(conversationId: string | null) {
     const ably = new Ably.Realtime({
       authUrl: `/api/auth/ably-token?conversationId=${conversationId}`,
       authMethod: "GET",
-      clientId: `client:${conversationId}`,
     });
 
     ablyRef.current = ably;

@@ -9,11 +9,11 @@ import { buildProductFilter, resolveSort } from "@/lib/product-filter";
 import { cached, invalidate } from "@/lib/cache";
 
 // Fields needed for shop grid (no description, no timestamps)
-const SHOP_FIELDS = "_id name slug price images category sizes likeCount";
+const SHOP_FIELDS = "_id name slug coverImage price images category sizes likeCount";
 
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
-  const result = rateLimiters.api(ip);
+  const result = await rateLimiters.api(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },
@@ -25,9 +25,17 @@ export async function GET(request: NextRequest) {
     await connectToDatabase();
 
     const { searchParams } = new URL(request.url);
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "24")));
+    const pageRaw = Number.parseInt(searchParams.get("page") || "1", 10);
+    const limitRaw = Number.parseInt(searchParams.get("limit") || "24", 10);
+    const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+    const limit = Math.min(50, Math.max(1, Number.isFinite(limitRaw) ? limitRaw : 24));
     const skip = (page - 1) * limit;
+
+    const includeArchived = searchParams.get("includeArchived") === "1";
+    if (includeArchived) {
+      const adminError = await requireAdmin();
+      if (adminError) return adminError;
+    }
 
     const filter = buildProductFilter({
       category: searchParams.get("category"),
@@ -36,6 +44,7 @@ export async function GET(request: NextRequest) {
       maxPrice: searchParams.get("maxPrice"),
       size: searchParams.get("size"),
       hideOos: searchParams.get("hideOos") === "1",
+      includeArchived,
     });
     const sort = resolveSort(searchParams.get("sort"));
 
@@ -101,7 +110,7 @@ export async function POST(request: NextRequest) {
   if (adminError) return adminError;
 
   const ip = getClientIp(request);
-  const result = rateLimiters.api(ip);
+  const result = await rateLimiters.api(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },
@@ -111,7 +120,10 @@ export async function POST(request: NextRequest) {
 
   try {
     await connectToDatabase();
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid product data" }, { status: 400 });
+    }
 
     const parsed = productSchema.safeParse(body);
     if (!parsed.success) {

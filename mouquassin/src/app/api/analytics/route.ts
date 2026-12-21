@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   if (adminError) return adminError;
 
   const ip = getClientIp(request);
-  const result = rateLimiters.api(ip);
+  const result = await rateLimiters.api(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },

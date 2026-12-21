@@ -36,6 +36,48 @@
     "occasions": "Tenues de soirée · Mariages · Salles de réunion",
     "cta": "Découvrir la Collection +"
   },
+  "newArrivals": {
+    "eyebrow": "Cette saison",
+    "title": "Les nouveautés",
+    "cta": "Découvrir la collection"
+  },
+  "theLook": {
+    "eyebrow": "Le look",
+    "title": "Porté ainsi.",
+    "cta": "Découvrir le look",
+    "alt": "Mannequin portant des chaussures Lyzane dans une mise en scène studio"
+  },
+  "categories": {
+    "title": "Catégories",
+    "tuxedo": "Smoking",
+    "moccasin": "Mocassins",
+    "accessories": "Accessoires",
+    "tuxedoAlt": "Chaussure de smoking sur fond studio neutre",
+    "moccasinAlt": "Mocassin sur fond studio neutre",
+    "accessoriesAlt": "Accessoires en cuir sur fond studio neutre"
+  },
+  "promise": {
+    "title": "La promesse Lyzane",
+    "alt": "Artisan cousant le cuir dans l'atelier Lyzane à Fès",
+    "benefits": {
+      "delivery": {
+        "title": "Livraison gratuite",
+        "body": "Pour toute commande de plus de 1000 DH."
+      },
+      "returns": {
+        "title": "Retours sous 14 jours",
+        "body": "Vous avez changé d'avis ? Renvoyez-les-nous."
+      },
+      "handStitched": {
+        "title": "Cousu main",
+        "body": "Chaque paire est réalisée par un seul artisan."
+      },
+      "whatsapp": {
+        "title": "Assistance WhatsApp",
+        "body": "Parlez directement à l'atelier."
+      }
+    }
+  },
   "shop": {
     "title": "Boutique",
     "collectionTitle": "La Collection",

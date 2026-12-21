@@ -23,10 +23,7 @@ interface ConversationListProps {
   onSelect: (conversationId: string) => void;
 }
 
-export function ConversationList({
-  activeConversationId,
-  onSelect,
-}: ConversationListProps) {
+export function ConversationList({ activeConversationId, onSelect }: ConversationListProps) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +85,9 @@ export function ConversationList({
   if (loading) {
     return (
       <div className="space-y-3 p-4" role="status" aria-label="Loading conversations">
-        {[0, 1, 2, 3].map((item) => <div key={item} className="h-14 rounded-xl bg-muted animate-pulse" />)}
+        {[0, 1, 2, 3].map((item) => (
+          <div key={item} className="h-14 rounded-xl bg-muted animate-pulse" />
+        ))}
       </div>
     );
   }
@@ -97,7 +96,11 @@ export function ConversationList({
     return (
       <div className="p-4 text-center" role="alert">
         <p className="text-sm text-admin-muted">{error}</p>
-        <button type="button" onClick={handleRefresh} className="mt-3 min-h-11 rounded-full bg-charcoal px-4 text-sm text-cream">
+        <button
+          type="button"
+          onClick={handleRefresh}
+          className="mt-3 min-h-11 rounded-full bg-charcoal px-4 text-sm text-cream"
+        >
           Retry
         </button>
       </div>
@@ -113,57 +116,78 @@ export function ConversationList({
     );
   }
 
+  const unread = conversations.filter((c) => c.unreadCount > 0);
+  const earlier = conversations.filter((c) => c.unreadCount === 0);
+
+  const renderItem = (conv: Conversation, index: number) => {
+    const isActive = conv.conversationId === activeConversationId;
+    return (
+      <button
+        type="button"
+        key={conv.conversationId}
+        onClick={() => {
+          setConversations((prev) =>
+            prev.map((c) => (c.conversationId === conv.conversationId ? { ...c, unreadCount: 0 } : c))
+          );
+          onSelect(conv.conversationId);
+        }}
+        style={staggerDelay(index, 35)}
+        className={`admin-rise w-full min-h-16 text-start px-4 py-3 border-b border-border transition-[background-color,transform] duration-300 ease-out hover:translate-x-0.5 ${
+          isActive ? "bg-muted" : ""
+        }`}
+      >
+        <div className="mb-1 flex items-center justify-between">
+          <span className="truncate text-sm font-medium text-charcoal">{conv.customerName}</span>
+          <span className="ms-2 shrink-0 text-[10px] text-admin-muted">
+            {formatTime(conv.latestMessage.createdAt)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <p className="truncate text-xs text-admin-muted">
+            {conv.latestMessage.senderId.startsWith("admin:") ? "You: " : ""}
+            {conv.latestMessage.content}
+          </p>
+          {conv.unreadCount > 0 && (
+            <span className="ms-2 shrink-0 rounded-full bg-burgundy px-1.5 py-0.5 text-[10px] font-medium text-cream">
+              {conv.unreadCount}
+            </span>
+          )}
+        </div>
+      </button>
+    );
+  };
+
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-        <h3 className="text-sm font-medium">Conversations</h3>
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <h3 className="text-sm font-medium text-charcoal">Inbox</h3>
         <button
           type="button"
           onClick={handleRefresh}
           aria-label="Refresh conversations"
-          className="min-h-11 min-w-11 inline-flex items-center justify-center hover:bg-muted rounded-full transition-colors"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-muted transition-colors"
         >
-          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
-      {error && <p className="px-4 py-2 text-xs text-burgundy" role="alert">{error}</p>}
+      {error && (
+        <p className="px-4 py-2 text-xs text-burgundy" role="alert">
+          {error}
+        </p>
+      )}
       <div className="overflow-y-auto">
-        {conversations.map((conv, index) => {
-          const isActive = conv.conversationId === activeConversationId;
-          return (
-            <button
-              type="button"
-              key={conv.conversationId}
-              onClick={() => onSelect(conv.conversationId)}
-              style={staggerDelay(index, 35)}
-              className={`admin-rise w-full min-h-16 text-start px-4 py-3 border-b border-border transition-[background-color,transform] duration-300 ease-out hover:translate-x-0.5 ${
-                isActive ? "bg-muted" : ""
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-medium truncate">
-                  {conv.customerName}
-                </span>
-                <span className="text-[10px] text-muted-foreground ms-2 shrink-0">
-                  {formatTime(conv.latestMessage.createdAt)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground truncate">
-                  {conv.latestMessage.senderId.startsWith("admin:")
-                    ? "You: "
-                    : ""}
-                  {conv.latestMessage.content}
-                </p>
-                {conv.unreadCount > 0 && (
-                  <span className="ms-2 shrink-0 bg-burgundy text-cream text-[10px] font-medium px-1.5 py-0.5 rounded-full">
-                    {conv.unreadCount}
-                  </span>
-                )}
-              </div>
-            </button>
-          );
-        })}
+        {unread.length > 0 && (
+          <>
+            <p className="px-4 pb-2 pt-3 text-xs text-admin-muted">Unread</p>
+            {unread.map((conv, index) => renderItem(conv, index))}
+          </>
+        )}
+        {earlier.length > 0 && (
+          <>
+            <p className="px-4 pb-2 pt-3 text-xs text-admin-muted">Earlier</p>
+            {earlier.map((conv, index) => renderItem(conv, unread.length + index))}
+          </>
+        )}
       </div>
     </div>
   );

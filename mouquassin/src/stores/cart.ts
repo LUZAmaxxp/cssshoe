@@ -10,6 +10,8 @@ export interface CartItem {
   image: string;
 }
 
+const MAX_QTY_PER_ITEM = 50;
+
 interface CartState {
   items: CartItem[];
   /** Idempotent add: ensures the variant is in the cart with qty 1, never
@@ -17,6 +19,7 @@ interface CartState {
   ensureItem: (item: Omit<CartItem, "quantity">) => void;
   removeItem: (productId: string, size: string) => void;
   updateQuantity: (productId: string, size: string, quantity: number) => void;
+  syncPrices: (updates: Record<string, { price: number; name?: string; image?: string }>) => void;
   clearCart: () => void;
   totalItems: () => number;
   totalPrice: () => number;
@@ -51,12 +54,22 @@ export const useCartStore = create<CartState>()(
           get().removeItem(productId, size);
           return;
         }
+        const safeQty = Math.min(MAX_QTY_PER_ITEM, Math.floor(quantity));
         set((state) => ({
           items: state.items.map((i) =>
-            i.productId === productId && i.size === size
-              ? { ...i, quantity }
-              : i
+            i.productId === productId && i.size === size ? { ...i, quantity: safeQty } : i
           ),
+        }));
+      },
+
+      syncPrices: (updates) => {
+        set((state) => ({
+          items: state.items.map((item) => {
+            const u = updates[item.productId];
+            if (!u) return item;
+            if (u.price === item.price && (!u.name || u.name === item.name) && (!u.image || u.image === item.image)) return item;
+            return { ...item, price: u.price, name: u.name || item.name, image: u.image || item.image };
+          }),
         }));
       },
 

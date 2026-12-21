@@ -1,19 +1,45 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/i18n/context";
+import { useLandingText } from "@/lib/useLandingText";
 
 interface CraftSectionProps {
   id?: string;
 }
 
+type CraftMedia = { url: string; mediaType: "image" | "video" };
+const DEFAULT_CRAFT: CraftMedia = {
+  url: "https://res.cloudinary.com/dzrsbjdma/video/upload/craft-video.mp4",
+  mediaType: "video",
+};
+
 export function CraftSection({ id }: CraftSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const { t } = useLocale();
+  const lt = useLandingText();
+  const [media, setMedia] = useState<CraftMedia>(DEFAULT_CRAFT);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/landing-media", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { media?: Record<string, CraftMedia> };
+        const craft = data.media?.["craft-poster"];
+        if (!cancelled && craft?.url) setMedia(craft);
+      } catch {
+        // keep default
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <section
@@ -29,18 +55,29 @@ export function CraftSection({ id }: CraftSectionProps) {
         03
       </span>
 
-      {/* Video background */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        controls={false}
-        preload="auto"
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-      >
-        <source src="https://res.cloudinary.com/dzrsbjdma/video/upload/craft-video.mp4" type="video/mp4" />
-      </video>
+      {/* Background media */}
+      {media.mediaType === "image" ? (
+        <Image
+          src={media.url}
+          alt={lt("craft.title") || "Craftsmanship"}
+          fill
+          sizes="100vw"
+          className="object-cover"
+          onError={() => setMedia(DEFAULT_CRAFT)}
+        />
+      ) : (
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          controls={false}
+          preload="auto"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        >
+          <source src={media.url} />
+        </video>
+      )}
 
       {/* Dark overlay for text legibility */}
       <div className="absolute inset-0 bg-charcoal/60" />
@@ -54,21 +91,21 @@ export function CraftSection({ id }: CraftSectionProps) {
           className="max-w-md"
         >
           <h2 className="text-2xl md:text-4xl lg:text-5xl font-heading text-cream leading-[1.1] mb-4 md:mb-6">
-            {t("craft.title")}
+            {lt("craft.title")}
           </h2>
 
           <p
             className="text-sm md:text-base leading-relaxed mb-6 md:mb-8"
             style={{ color: "rgba(242,237,230,0.55)" }}
           >
-            {t("craft.body")}
+            {lt("craft.body")}
           </p>
 
           <Link
             href="/shop"
             className="inline-flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase text-cream/70 hover:text-brass transition-colors duration-300 group focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
           >
-            {t("craft.cta")}
+            {lt("craft.cta")}
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </motion.div>

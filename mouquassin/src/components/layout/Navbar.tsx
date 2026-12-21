@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, X, ShoppingBag, User, Globe } from "lucide-react";
 import { useCartStore } from "@/stores/cart";
 import { CartDrawer } from "@/components/shop/CartDrawer";
@@ -11,7 +11,6 @@ import { useLocale } from "@/i18n/context";
 import { locales, localeMetadata } from "@/i18n/config";
 import { assets } from "@/lib/assets";
 
-/** True once the persisted cart has rehydrated from localStorage (avoids hydration mismatch). */
 function useCartHydrated(): boolean {
   return useSyncExternalStore(
     (onChange) => useCartStore.persist.onFinishHydration(() => onChange()),
@@ -28,12 +27,12 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
   const totalItemsCount = useCartStore((s) => s.totalItems());
   const cartHydrated = useCartHydrated();
   const { locale, setLocale, t } = useLocale();
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (alwaysSolid) return;
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 100);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 100);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [alwaysSolid]);
@@ -46,137 +45,169 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
     }
   }, [langOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   const isSolid = alwaysSolid || scrolled;
+  const mobileGlass = isSolid || menuOpen
+    ? "bg-charcoal/72 border-cream/12 shadow-[0_8px_32px_rgba(0,0,0,0.22)]"
+    : "bg-charcoal/28 border-cream/14 shadow-[0_8px_24px_rgba(0,0,0,0.12)]";
+
+  const navLinks = [
+    { href: "/shop", label: t("nav.shop") },
+    { href: "/#philosophy", label: t("nav.ourStory") },
+    { href: "/#craft", label: t("nav.craft") },
+    { href: "/shop", label: t("nav.journal") },
+  ];
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 ${
-          isSolid
-            ? "bg-charcoal border-b border-cream/10"
-            : "bg-transparent"
-        }`}
-      >
-        <div className="container mx-auto flex items-center justify-between h-16 md:h-20 px-4 md:px-8">
-          <Link href="/" className="flex items-center gap-1.5">
-            <Image
-              src={assets.logo}
-              alt="Lyzane"
-              width={120}
-              height={40}
-              className="h-7 md:h-8 w-auto"
-              priority
-            />
-            <Image
-              src={assets.wordmark}
-              alt="Lyzane"
-              width={250}
-              height={50}
-              className="h-5 md:h-6 w-auto hidden sm:block"
-              priority
-            />
-          </Link>
+      <nav className="fixed inset-x-0 top-0 z-50 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-0 md:pt-0">
+        <div ref={navRef} className="mx-auto max-w-[1400px] md:max-w-none">
+          {/* Desktop bar */}
+          <div
+            className={`hidden md:block transition-colors duration-500 ${
+              isSolid ? "bg-charcoal border-b border-cream/10" : "bg-transparent"
+            }`}
+          >
+            <div className="container mx-auto flex h-20 items-center justify-between px-8">
+              <Link href="/" className="flex items-center gap-1.5">
+                <Image src={assets.logo} alt="Lyzane" width={120} height={40} className="h-8 w-auto" priority />
+                <Image src={assets.wordmark} alt="Lyzane" width={250} height={50} className="h-6 w-auto" priority />
+              </Link>
 
-          <div className="hidden md:flex items-center gap-8 text-[11px] tracking-[0.15em] uppercase text-cream/70">
-            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
-              {t("nav.shop")}
-            </Link>
-            <Link href="/#philosophy" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
-              {t("nav.ourStory")}
-            </Link>
-            <Link href="/#craft" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
-              {t("nav.craft")}
-            </Link>
-            <Link href="/shop" className="text-cream/70 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
-              {t("nav.journal")}
-            </Link>
+              <div className="flex items-center gap-8 text-[11px] uppercase tracking-[0.15em] text-cream/70">
+                {navLinks.map((link) => (
+                  <Link key={link.label + link.href} href={link.href} className="text-cream/70 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 text-cream/70">
+                <SearchModal />
+                <button className="p-2 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Account">
+                  <User className="h-4 w-4" />
+                </button>
+                <div className="relative">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setLangOpen(!langOpen); }}
+                    className="flex items-center gap-1 p-2 text-[11px] uppercase tracking-[0.1em] transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    {locale.toUpperCase()}
+                  </button>
+                  {langOpen && (
+                    <div className="absolute right-0 top-full mt-2 min-w-[100px] border border-cream/10 bg-charcoal py-1">
+                      {locales.map((loc) => (
+                        <button
+                          key={loc}
+                          onClick={() => { setLocale(loc); setLangOpen(false); }}
+                          className={`block w-full px-3 py-1.5 text-left text-[11px] uppercase tracking-[0.1em] transition-colors ${locale === loc ? "text-brass" : "text-cream/70 hover:text-cream"}`}
+                        >
+                          {localeMetadata[loc].name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button onClick={() => setCartOpen(true)} className="relative p-2 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
+                  <ShoppingBag className="h-4 w-4" />
+                  {cartHydrated && totalItemsCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-burgundy text-[9px] text-white">
+                      {totalItemsCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 text-cream/70">
-            <span className="hidden md:block">
-              <SearchModal />
-            </span>
-            <button className="hidden md:block p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Account">
-              <User className="w-4 h-4" />
-            </button>
+          {/* Mobile pill */}
+          <div className={`md:hidden rounded-full border backdrop-blur-xl transition-all duration-300 ${mobileGlass}`}>
+            <div className="flex h-14 items-center justify-between px-4">
+              <Link href="/" className="flex min-w-0 items-center gap-1.5" onClick={() => setMenuOpen(false)}>
+                <Image src={assets.logo} alt="Lyzane" width={120} height={40} className="h-7 w-auto" priority />
+                <Image src={assets.wordmark} alt="Lyzane" width={250} height={50} className="h-5 w-auto max-[360px]:hidden" priority />
+              </Link>
 
-            {/* Language Switcher */}
-            <div className="relative hidden md:block">
-              <button
-                onClick={(e) => { e.stopPropagation(); setLangOpen(!langOpen); }}
-                className="p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 flex items-center gap-1 text-[11px] tracking-[0.1em] uppercase"
-              >
-                <Globe className="w-3.5 h-3.5" />
-                {locale.toUpperCase()}
-              </button>
-              {langOpen && (
-                <div className="absolute top-full right-0 mt-2 bg-charcoal border border-cream/10 py-1 min-w-[100px]">
+              <div className="flex items-center gap-1 text-cream/80">
+                <button onClick={() => setCartOpen(true)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
+                  <ShoppingBag className="h-[18px] w-[18px]" />
+                  {cartHydrated && totalItemsCount > 0 && (
+                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-burgundy px-1 text-[9px] leading-none text-white">
+                      {totalItemsCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  aria-expanded={menuOpen}
+                >
+                  {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile dropdown panel */}
+          <div
+            className={`md:hidden overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              menuOpen ? "mt-2 max-h-[520px] opacity-100" : "pointer-events-none mt-0 max-h-0 opacity-0"
+            }`}
+          >
+            <div className="rounded-[24px] border border-cream/12 bg-charcoal/72 px-4 py-4 shadow-[0_16px_40px_rgba(0,0,0,0.24)] backdrop-blur-xl">
+              <div className="pb-4">
+                <SearchModal />
+              </div>
+              <div className="space-y-1 border-t border-cream/10 pt-3">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.label + link.href + "m"}
+                    href={link.href}
+                    className="block rounded-xl px-2 py-3 text-[11px] uppercase tracking-[0.15em] text-cream/75 transition-colors hover:bg-cream/5 hover:text-cream"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-3 border-t border-cream/10 pt-4">
+                <p className="px-2 text-[10px] uppercase tracking-[0.16em] text-cream/40">Language</p>
+                <div className="mt-3 flex flex-wrap gap-2 px-2">
                   {locales.map((loc) => (
                     <button
                       key={loc}
-                      onClick={() => { setLocale(loc); setLangOpen(false); }}
-                      className={`block w-full text-left px-3 py-1.5 text-[11px] tracking-[0.1em] uppercase transition-colors ${
-                        locale === loc ? "text-brass" : "text-cream/70 hover:text-cream"
+                      onClick={() => { setLocale(loc); setMenuOpen(false); }}
+                      className={`min-h-10 rounded-full border px-3 text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                        locale === loc
+                          ? "border-brass/40 bg-brass/10 text-brass"
+                          : "border-cream/12 text-cream/70 hover:border-cream/25 hover:text-cream"
                       }`}
                     >
                       {localeMetadata[loc].name}
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
-
-            <button onClick={() => setCartOpen(true)} className="relative p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
-              <ShoppingBag className="w-4 h-4" />
-              {cartHydrated && totalItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-burgundy text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
-                  {totalItemsCount}
-                </span>
-              )}
-            </button>
-
-            <button className="md:hidden p-2 hover:text-cream transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden bg-charcoal/95 backdrop-blur-sm border-t border-cream/10 px-4 py-6 min-h-[calc(100vh-64px)] space-y-4">
-            <div className="md:hidden">
-              <SearchModal />
-            </div>
-            <Link href="/shop" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
-              {t("nav.shop")}
-            </Link>
-            <Link href="/#philosophy" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
-              {t("nav.ourStory")}
-            </Link>
-            <Link href="/#craft" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
-              {t("nav.craft")}
-            </Link>
-            <Link href="/shop" className="block text-[11px] tracking-[0.15em] uppercase text-cream/70 hover:text-cream" onClick={() => setMenuOpen(false)}>
-              {t("nav.journal")}
-            </Link>
-            {/* Mobile language switcher */}
-            <div className="pt-4 border-t border-cream/10">
-              <p className="text-[10px] tracking-[0.15em] uppercase text-cream/40 mb-3">Language</p>
-              <div className="flex gap-4">
-                {locales.map((loc) => (
-                  <button
-                    key={loc}
-                    onClick={() => { setLocale(loc); setMenuOpen(false); }}
-                    className={`text-[11px] tracking-[0.1em] uppercase transition-colors ${
-                      locale === loc ? "text-brass" : "text-cream/70 hover:text-cream"
-                    }`}
-                  >
-                    {localeMetadata[loc].name}
-                  </button>
-                ))}
               </div>
             </div>
           </div>
-        )}
+        </div>
       </nav>
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />

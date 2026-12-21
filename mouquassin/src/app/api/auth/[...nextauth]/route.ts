@@ -7,7 +7,7 @@ const authHandlers = handlers;
 // Wrap POST with rate limiting for login attempts
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const result = rateLimiters.auth(ip);
+  const result = await rateLimiters.auth(ip);
   if (!result.allowed) {
     return Response.json(
       { error: "Too many login attempts. Please try again later." },

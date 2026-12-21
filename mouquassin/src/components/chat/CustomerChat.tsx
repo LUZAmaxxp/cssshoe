@@ -31,15 +31,6 @@ function setCookie(name: string, value: string, days: number = 365) {
   document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
 }
 
-function generateCustomerId(): string {
-  let id = getCookie("chat_customer_id");
-  if (!id) {
-    id = `cust_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    setCookie("chat_customer_id", id);
-  }
-  return id;
-}
-
 function getSavedName(): string {
   return getCookie("chat_customer_name") || "";
 }
@@ -56,14 +47,31 @@ export function CustomerChat() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [customerId] = useState(() => generateCustomerId());
+  const [customerId, setCustomerId] = useState<string | null>(null);
   const [customerName, setCustomerName] = useState(() => getSavedName());
   const [nameSet, setNameSet] = useState(() => getSavedName() !== "");
-  const [existingConversations, setExistingConversations] = useState<
-    ConversationInfo[]
-  >([]);
+  const [existingConversations, setExistingConversations] = useState<ConversationInfo[]>([]);
 
-  const conversationId = getConversationId(customerId);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/chat/session", { credentials: "include" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { customerId?: string };
+        if (!cancelled && typeof data.customerId === "string" && data.customerId.startsWith("cust_")) {
+          setCustomerId(data.customerId);
+        }
+      } catch (err) {
+        console.error("Failed to initialize chat session:", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const conversationId = customerId ? getConversationId(customerId) : null;
   const {
     messages,
     sending,
@@ -76,17 +84,19 @@ export function CustomerChat() {
     connectionState,
   } = useChatMessages({
     conversationId: isOpen && nameSet ? conversationId : null,
-    currentUserId: customerId,
+    currentUserId: customerId ?? "",
     currentUserName: customerName,
   });
 
-  // Load existing conversations when chat opens
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !customerId) return;
+    const id = customerId;
     let cancelled = false;
     async function loadConversations() {
       try {
-        const res = await fetch(`/api/conversations?customerId=${customerId}`);
+        const res = await fetch(`/api/conversations?customerId=${encodeURIComponent(id)}`, {
+          credentials: "include",
+        });
         if (res.ok && !cancelled) {
           const data: ConversationInfo[] = await res.json();
           setExistingConversations(data);
@@ -109,7 +119,7 @@ export function CustomerChat() {
   };
 
   // The customer widget (chat bubble + WhatsApp) belongs to the storefront
-  // only — never inside the admin app.
+  // only ??" never inside the admin app.
   if (pathname?.startsWith("/admin")) {
     return null;
   }
@@ -158,15 +168,12 @@ export function CustomerChat() {
           {existingConversations.length > 0 && (
             <div className="bg-muted/50 rounded-lg p-3 mb-2">
               <p className="text-xs text-muted-foreground mb-1">
-                Welcome back! You have{" "}
-                {existingConversations.length} previous conversation
+                Welcome back! You have {existingConversations.length} previous conversation
                 {existingConversations.length > 1 ? "s" : ""}.
               </p>
             </div>
           )}
-          <p className="text-sm text-muted-foreground">
-            Enter your name to start chatting with our team.
-          </p>
+          <p className="text-sm text-muted-foreground">Enter your name to start chatting with our team.</p>
           <input
             type="text"
             value={customerName}
@@ -179,7 +186,7 @@ export function CustomerChat() {
           />
           <button
             onClick={handleSetName}
-            disabled={!customerName.trim()}
+            disabled={!customerName.trim() || !customerId}
             className="w-full py-2 bg-charcoal text-cream rounded-lg text-sm font-medium hover:bg-charcoal/90 disabled:opacity-50 transition-colors"
           >
             Start Chat
@@ -192,15 +199,10 @@ export function CustomerChat() {
   // Chat window
   return (
     <div className="fixed bottom-6 right-6 z-50 w-80 h-[450px] bg-card border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden">
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-charcoal text-cream">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-medium">Chat with us</h3>
-          <div
-            className={`w-2 h-2 rounded-full ${
-              connectionState === "connected" ? "bg-burgundy" : "bg-brass/80"
-            }`}
-          />
+          <div className={`w-2 h-2 rounded-full ${connectionState === "connected" ? "bg-burgundy" : "bg-brass/80"}`} />
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -224,14 +226,13 @@ export function CustomerChat() {
         <>
           <MessageList
             messages={messages}
-            currentUserId={customerId}
+            currentUserId={customerId ?? ""}
             emptyText="Send a message and we'll get back to you!"
             endRef={messagesEndRef}
             emptyClassName="text-xs py-8"
             bubbleMaxWidth="max-w-[80%]"
           />
 
-          {/* Input */}
           <div className="px-3 py-2 border-t border-border">
             <div className="flex gap-2 items-end">
               <textarea
@@ -246,7 +247,7 @@ export function CustomerChat() {
               />
               <button
                 onClick={sendMessage}
-                disabled={!input.trim() || sending}
+                disabled={!input.trim() || sending || !customerId}
                 aria-label="Send message"
                 className="p-2 rounded-lg bg-charcoal text-cream hover:bg-charcoal/90 disabled:opacity-50 transition-colors"
               >

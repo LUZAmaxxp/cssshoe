@@ -19,6 +19,26 @@ function isAllowedOrigin(origin: string | null): boolean {
   return allowedOrigins.includes(origin);
 }
 
+function isTrustedOrigin(origin: string, request: NextRequest): boolean {
+  if (allowedOrigins.includes(origin)) return true;
+  return origin === request.nextUrl.origin;
+}
+
+function isSameOriginMutation(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (origin) return isTrustedOrigin(origin, request);
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      return isTrustedOrigin(new URL(referer).origin, request);
+    } catch {
+      return false;
+    }
+  }
+  // No origin/referer headers: allow (non-browser clients); cookie protections still apply.
+  return true;
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const origin = request.headers.get("origin");
@@ -35,6 +55,15 @@ export function proxy(request: NextRequest) {
       }
       return response;
     }
+  }
+
+  // Basic CSRF/origin defense for cookie-authenticated API mutations.
+  if (
+    pathname.startsWith("/api/") &&
+    !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
+    !isSameOriginMutation(request)
+  ) {
+    return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
   }
 
   // Optimistic admin gate (cookie presence) — real session verification

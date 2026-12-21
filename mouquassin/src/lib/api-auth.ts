@@ -1,7 +1,39 @@
 import { NextResponse } from "next/server";
+import { createHmac, timingSafeEqual } from "crypto";
 import { auth } from "@/lib/auth";
+import { connectToDatabase } from "@/lib/db";
+import ChatSession from "@/models/ChatSession";
 
 type SessionUser = { role?: string };
+
+function getChatSecret(): string | null {
+  return process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || null;
+}
+
+function signChatId(id: string): string | null {
+  const secret = getChatSecret();
+  if (!secret) return null;
+  return createHmac("sha256", secret).update(id).digest("base64url");
+}
+
+export function makeSignedChatCustomerId(id: string): string {
+  const sig = signChatId(id);
+  return sig ? `${id}.${sig}` : id;
+}
+
+function verifySignedChatCustomerId(value: string): string | null {
+  const dot = value.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const id = value.slice(0, dot);
+  const sig = value.slice(dot + 1);
+  if (!id.startsWith("cust_")) return null;
+  const expected = signChatId(id);
+  if (!expected) return null;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return null;
+  return timingSafeEqual(a, b) ? id : null;
+}
 
 /**
  * Verifies the request has a valid session with an admin role.
@@ -39,13 +71,34 @@ export function getCookieValue(request: Request, name: string): string | null {
 
 /** Anonymous customer identity used by the chat widget (cookie `chat_customer_id`). */
 export function getChatCustomerId(request: Request): string | null {
-  const id = getCookieValue(request, "chat_customer_id");
-  return id && id.startsWith("cust_") ? id : null;
+  const raw = getCookieValue(request, "chat_customer_id");
+  if (!raw) return null;
+  const verified = verifySignedChatCustomerId(raw);
+  if (verified) return verified;
+  // Legacy unsigned cookie: accept only when AUTH secret is unavailable (dev/misconfig),
+  // otherwise force re-issuance through /api/chat/session.
+  if (!getChatSecret() && raw.startsWith("cust_")) return raw;
+  return null;
+}
+
+/** Verifies signed chat cookie and confirms session exists in DB. */
+export async function getVerifiedChatCustomerId(request: Request): Promise<string | null> {
+  const customerId = getChatCustomerId(request);
+  if (!customerId) return null;
+  await connectToDatabase();
+  const session = await ChatSession.findOne({ customerId }).select("_id").lean();
+  return session ? customerId : null;
 }
 
 /** True when the request's chat cookie owns the given conversation (`conv_<customerId>`). */
 export function ownsConversation(request: Request, conversationId: string): boolean {
   const customerId = getChatCustomerId(request);
+  if (!customerId) return false;
+  return conversationId === `conv_${customerId}`;
+}
+
+export async function ownsConversationVerified(request: Request, conversationId: string): Promise<boolean> {
+  const customerId = await getVerifiedChatCustomerId(request);
   if (!customerId) return false;
   return conversationId === `conv_${customerId}`;
 }

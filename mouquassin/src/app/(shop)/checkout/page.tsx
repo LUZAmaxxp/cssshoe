@@ -104,6 +104,14 @@ export default function CheckoutPage() {
           setError(t("checkout.outOfStock"));
           return;
         }
+        if (data?.code === "SIZE_REQUIRED") {
+          setError(typeof data.error === "string" ? data.error : t("checkout.error"));
+          return;
+        }
+        if (typeof data?.error === "string" && res.status === 400) {
+          setError(data.error);
+          return;
+        }
         throw new Error("Failed to create order");
       }
 

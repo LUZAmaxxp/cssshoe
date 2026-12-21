@@ -1,23 +1,15 @@
-"use client";
-
-import { useLocale } from "@/i18n/context";
-import { SplitFeature } from "@/components/landing/SplitFeature";
-import { BrandGrid } from "@/components/landing/BrandGrid";
+import { ArtOfShoe } from "@/components/landing/ArtOfShoe";
+import { CategoryTriptych } from "@/components/landing/CategoryTriptych";
+import { CraftSection } from "@/components/landing/CraftSection";
+import { NewArrivals } from "@/components/landing/NewArrivals";
 
 export function LandingSections() {
-  const { t } = useLocale();
-
   return (
     <>
-      <BrandGrid />
-
-      <SplitFeature
-        variant="statement"
-        title={t("splitFeature.title")}
-        occasions={t("splitFeature.occasions")}
-        ctaLabel={t("splitFeature.cta")}
-        ctaHref="/shop"
-      />
+      <NewArrivals />
+      <ArtOfShoe id="philosophy" />
+      <CategoryTriptych />
+      <CraftSection id="craft" />
     </>
   );
 }

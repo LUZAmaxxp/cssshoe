@@ -1,39 +1,75 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Search, X } from "lucide-react";
 import { LoadingBlock, ErrorBlock } from "@/components/admin/AdminStates";
 import { Card } from "@/components/admin/ui/Card";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { Segmented } from "@/components/admin/ui/Segmented";
 import { Toast, useToast } from "@/components/admin/ui/Toast";
-import { staggerDelay } from "@/components/admin/animation";
+import { EASE_IN, drawerSpring, staggerDelay } from "@/components/admin/animation";
 import { useRubberBandX } from "@/hooks/useRubberBandX";
 import { ORDER_STATUSES, type Order, type OrderStatus } from "@/lib/types";
 
-interface StatusStyle {
-  dot: string;
-  bg: string;
-  text: string;
-  label: string;
-}
-const statusStyles: Record<OrderStatus, StatusStyle> = {
-  new: { dot: "bg-charcoal", bg: "rgba(13,12,10,0.06)", text: "#0d0c0a", label: "New" },
-  contacted: { dot: "bg-brass", bg: "rgba(201,168,118,0.20)", text: "#7d6238", label: "Contacted" },
-  confirmed: { dot: "bg-burgundy", bg: "rgba(114,47,55,0.12)", text: "#722f37", label: "Confirmed" },
-  shipped: { dot: "bg-cream", bg: "#0d0c0a", text: "#f2ede6", label: "Shipped" },
-  cancelled: { dot: "bg-destructive", bg: "rgba(220,38,38,0.10)", text: "#dc2626", label: "Cancelled" },
+const statusStyles: Record<OrderStatus, { dot: string; bg: string; text: string; label: string }> =
+  {
+    new: { dot: "bg-charcoal", bg: "rgba(13,12,10,0.06)", text: "#0d0c0a", label: "New" },
+    contacted: {
+      dot: "bg-brass",
+      bg: "rgba(201,168,118,0.20)",
+      text: "#5a4524",
+      label: "Contacted",
+    },
+    confirmed: {
+      dot: "bg-burgundy",
+      bg: "rgba(114,47,55,0.12)",
+      text: "#722f37",
+      label: "Confirmed",
+    },
+    shipped: { dot: "bg-cream", bg: "#0d0c0a", text: "#f2ede6", label: "Shipped" },
+    cancelled: {
+      dot: "bg-destructive",
+      bg: "rgba(220,38,38,0.10)",
+      text: "#b91c1c",
+      label: "Cancelled",
+    },
+  };
+
+const filters = ["all", ...ORDER_STATUSES] as const;
+type OrderFilter = (typeof filters)[number];
+const nextStatus: Partial<Record<OrderStatus, OrderStatus>> = {
+  new: "contacted",
+  contacted: "confirmed",
+  confirmed: "shipped",
 };
 
-const filters = [
-  { value: "all", label: "All" },
-  ...ORDER_STATUSES.map((status) => ({
-    value: status,
-    label: statusStyles[status].label,
-  })),
-] as const;
+function matchesSearch(order: Order, query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const shortId = order._id.slice(-8).toLowerCase();
+  return order.customerName.toLowerCase().includes(q) || shortId.includes(q);
+}
 
-type OrderFilter = (typeof filters)[number]["value"];
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function whatsappHref(phone: string) {
+  const digits = phone.replace(/[^\d+]/g, "").replace(/^\+/, "");
+  if (!digits) return null;
+  const withCountry = digits.startsWith("212")
+    ? digits
+    : digits.startsWith("0")
+      ? `212${digits.slice(1)}`
+      : digits;
+  return `https://wa.me/${withCountry}`;
+}
 
 async function fetchOrdersData(): Promise<Order[]> {
   const res = await fetch("/api/orders");
@@ -49,12 +85,15 @@ export default function OrdersPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [filter, setFilter] = useState<OrderFilter>("all");
-  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
   const { toast, show, close, pause, resume } = useToast();
   const filterRef = useRubberBandX<HTMLDivElement>();
   const tableRef = useRubberBandX<HTMLDivElement>();
+  const reducedMotion = useReducedMotion() ?? false;
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   const loadOrders = () => {
     setLoading(true);
@@ -82,45 +121,55 @@ export default function OrdersPage() {
     };
   }, []);
 
+  const counts = useMemo(() => {
+    const base: Record<string, number> = { all: orders.length };
+    for (const s of ORDER_STATUSES) base[s] = orders.filter((o) => o.status === s).length;
+    return base;
+  }, [orders]);
+
   const visibleOrders = useMemo(
-    () => orders.filter((order) => filter === "all" || order.status === filter),
-    [filter, orders]
+    () =>
+      orders.filter((o) => (filter === "all" || o.status === filter) && matchesSearch(o, query)),
+    [filter, orders, query]
   );
 
-  const updateStatus = async (
-    orderId: string,
-    nextStatus: OrderStatus,
-    showUndo = true
-  ) => {
-    if (updatingId) return;
-    const previous = orders.find((order) => order._id === orderId)?.status;
-    if (!previous || previous === nextStatus) return;
+  const selectedOrder = orders.find((o) => o._id === selectedId) || null;
 
+  useEffect(() => {
+    if (!selectedOrder) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectedOrder]);
+
+  const updateStatus = async (orderId: string, next: OrderStatus, showUndo = true) => {
+    if (updatingId) return;
+    const previous = orders.find((o) => o._id === orderId)?.status;
+    if (!previous || previous === next) return;
     setUpdatingId(orderId);
     setStatusError(null);
     try {
       const res = await fetch(`/api/orders/${orderId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: nextStatus }),
+        body: JSON.stringify({ status: next }),
       });
-      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-      setOrders((current) =>
-        current.map((order) =>
-          order._id === orderId ? { ...order, status: nextStatus } : order
-        )
-      );
-      if (showUndo) {
-        show(`Order marked ${statusStyles[nextStatus].label.toLowerCase()}`, {
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(typeof data?.error === "string" ? data.error : `Request failed: ${res.status}`);
+      }
+      setOrders((current) => current.map((o) => (o._id === orderId ? { ...o, status: next } : o)));
+      if (showUndo)
+        show(`Order marked ${statusStyles[next].label.toLowerCase()}`, {
           undoLabel: "Undo",
           onUndo: () => void updateStatus(orderId, previous, false),
         });
-      }
-      // Secondary action: sweep the row so the eye lands on what changed.
       setFlashId(orderId);
       window.setTimeout(() => setFlashId(null), 700);
-    } catch {
-      setStatusError("Failed to update order status. Please try again.");
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : "Failed to update order status. Please try again.");
     } finally {
       setUpdatingId(null);
     }
@@ -132,20 +181,42 @@ export default function OrdersPage() {
   return (
     <div>
       <PageHeader title="Orders" subtitle="Manage customer orders" />
-
-      <div ref={filterRef} className="rb-x mb-5 overflow-x-auto">
-        <Segmented
-          options={filters.map((item) => ({ value: item.value, label: item.label }))}
-          value={filter}
-          onChange={setFilter}
-          ariaLabel="Filter orders by status"
-        />
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div ref={filterRef} className="rb-x overflow-x-auto">
+          <Segmented
+            variant="glass"
+            options={filters.map((item) => ({
+              value: item,
+              label: item === "all" ? "All" : statusStyles[item].label,
+              count: counts[item] ?? 0,
+            }))}
+            value={filter}
+            onChange={setFilter}
+            ariaLabel="Filter orders by status"
+          />
+        </div>
+        <label className="glass flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-admin-muted">
+          <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name or order number"
+            className="w-full min-w-0 bg-transparent text-charcoal outline-none placeholder:text-admin-muted/70 sm:w-64"
+          />
+        </label>
       </div>
 
       {statusError && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy" role="alert">
+        <div
+          className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy"
+          role="alert"
+        >
           <span>{statusError}</span>
-          <button type="button" onClick={() => setStatusError(null)} className="underline underline-offset-2">
+          <button
+            type="button"
+            onClick={() => setStatusError(null)}
+            className="underline underline-offset-2"
+          >
             Dismiss
           </button>
         </div>
@@ -160,9 +231,13 @@ export default function OrdersPage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
-                    {["Customer", "Items", "Total", "Status", "Date", "Details"].map((heading) => (
-                      <th key={heading} className="px-4 py-3 text-start text-[11px] tracking-[0.15em] uppercase text-brass-dark">
-                        {heading}
+                    {["Customer", "Items", "Total", "Status", "Date"].map((h) => (
+                      <th
+                        key={h}
+                        scope="col"
+                        className="px-4 py-3 text-start text-xs text-admin-muted"
+                      >
+                        {h}
                       </th>
                     ))}
                   </tr>
@@ -170,19 +245,50 @@ export default function OrdersPage() {
                 <tbody>
                   {visibleOrders.map((order, index) => {
                     const status = order.status as OrderStatus;
-                    const expanded = expandedOrder === order._id;
+                    const selected = selectedId === order._id;
                     return (
-                      <OrderRow
+                      <tr
                         key={order._id}
-                        index={index}
-                        order={order}
-                        status={status}
-                        expanded={expanded}
-                        updating={updatingId === order._id}
-                        flash={flashId === order._id}
-                        onToggle={() => setExpandedOrder(expanded ? null : order._id)}
-                        onStatusChange={(next) => void updateStatus(order._id, next)}
-                      />
+                        tabIndex={0}
+                        aria-selected={selected}
+                        onClick={() => setSelectedId(order._id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedId(order._id);
+                          }
+                        }}
+                        className="admin-rise cursor-pointer border-b border-border/50 hover:bg-muted/20"
+                        style={{
+                          ...staggerDelay(index),
+                          transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
+                          backgroundColor:
+                            flashId === order._id
+                              ? "rgba(201,168,118,0.35)"
+                              : selected
+                                ? "rgba(201,168,118,0.10)"
+                                : undefined,
+                        }}
+                      >
+                        <td className="px-4 py-3 text-sm font-medium text-charcoal">
+                          {order.customerName}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-admin-muted">
+                          {order.items.length} item(s)
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-charcoal">
+                          {order.totalPrice} DH
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusPill status={status} />
+                        </td>
+                        <td className="px-4 py-3 text-sm text-admin-muted">
+                          {new Date(order.createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </td>
+                      </tr>
                     );
                   })}
                 </tbody>
@@ -191,59 +297,215 @@ export default function OrdersPage() {
             <div className="space-y-3 p-3 md:hidden">
               {visibleOrders.map((order, index) => {
                 const status = order.status as OrderStatus;
-                const expanded = expandedOrder === order._id;
+                const selected = selectedId === order._id;
                 return (
-                  <div
+                  <button
                     key={order._id}
-                    className="admin-rise rounded-2xl border border-border p-4"
+                    type="button"
+                    onClick={() => setSelectedId(order._id)}
+                    className="admin-rise w-full rounded-2xl border border-border p-4 text-start"
                     style={{
                       ...staggerDelay(index),
                       transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
                       backgroundColor:
-                        flashId === order._id ? "rgba(201,168,118,0.35)" : undefined,
+                        flashId === order._id
+                          ? "rgba(201,168,118,0.35)"
+                          : selected
+                            ? "rgba(201,168,118,0.10)"
+                            : undefined,
                     }}
                   >
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      onClick={() => setExpandedOrder(expanded ? null : order._id)}
-                      className="flex w-full items-start justify-between gap-3 text-start"
-                    >
+                    <div className="flex items-start justify-between gap-3">
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-charcoal">{order.customerName}</span>
+                        <span className="block truncate text-sm font-medium text-charcoal">
+                          {order.customerName}
+                        </span>
                         <span className="mt-1 block text-xs text-admin-muted">
-                          {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          {new Date(order.createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })}
                         </span>
                       </span>
-                      <span className="shrink-0 text-sm font-medium text-charcoal">{order.totalPrice} DH</span>
-                    </button>
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <StatusPill status={status} />
-                      <button
-                        type="button"
-                        aria-label={`${expanded ? "Hide" : "Show"} details for ${order.customerName}`}
-                        aria-expanded={expanded}
-                        onClick={() => setExpandedOrder(expanded ? null : order._id)}
-                        className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-admin-muted hover:bg-charcoal/5"
-                      >
-                        <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
-                      </button>
+                      <span className="shrink-0 text-sm font-medium text-charcoal">
+                        {order.totalPrice} DH
+                      </span>
                     </div>
-                    {expanded && (
-                      <OrderDetails
-                        order={order}
-                        status={status}
-                        updating={updatingId === order._id}
-                        onStatusChange={(next) => void updateStatus(order._id, next)}
-                      />
-                    )}
-                  </div>
+                    <div className="mt-3">
+                      <StatusPill status={status} />
+                    </div>
+                  </button>
                 );
               })}
             </div>
           </>
         )}
       </Card>
+
+      <AnimatePresence>
+        {selectedOrder && (
+          <div className="fixed inset-0 z-50">
+            <motion.button
+              type="button"
+              aria-label="Close order details"
+              initial={reducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-charcoal/30"
+              onClick={() => setSelectedId(null)}
+            />
+            <motion.aside
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Order ${selectedOrder._id.slice(-8)}`}
+              initial={reducedMotion ? false : { x: 40, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : { x: 24, opacity: 0, transition: { duration: 0.18, ease: EASE_IN } }
+              }
+              transition={reducedMotion ? { duration: 0 } : drawerSpring}
+              className="glass absolute inset-y-0 end-0 w-full max-w-[400px] overflow-y-auto rounded-none p-6 md:inset-y-4 md:end-4 md:rounded-3xl"
+            >
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs text-admin-muted">Order #{selectedOrder._id.slice(-8)}</p>
+                  <h2 className="mt-2 font-heading text-3xl text-charcoal">
+                    {selectedOrder.customerName}
+                  </h2>
+                  <div className="mt-3">
+                    <StatusPill status={selectedOrder.status as OrderStatus} />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close details"
+                  onClick={() => setSelectedId(null)}
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-charcoal/70 hover:bg-white/50"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="space-y-5 text-sm">
+                <div>
+                  <p className="text-xs text-admin-muted">Placed</p>
+                  <p className="mt-1 text-charcoal">{formatDate(selectedOrder.createdAt)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-admin-muted">Contact</p>
+                  <p className="mt-1 text-charcoal">{selectedOrder.phone}</p>
+                  {selectedOrder.email && <p className="text-admin-muted">{selectedOrder.email}</p>}
+                </div>
+                <div>
+                  <p className="text-xs text-admin-muted">Delivery</p>
+                  <p className="mt-1 text-charcoal">
+                    {selectedOrder.deliveryLocation?.address || "Not provided"}
+                  </p>
+                </div>
+                <div>
+                  <p className="mb-2 text-xs text-admin-muted">Items</p>
+                  <ul className="space-y-2">
+                    {selectedOrder.items.map((item, index) => (
+                      <li key={`${item.name}-${index}`} className="flex justify-between gap-3">
+                        <span className="text-admin-muted">
+                          {item.name}
+                          {item.size ? ` (${item.size})` : ""} x{item.qty}
+                        </span>
+                        <span className="shrink-0 font-medium text-charcoal">
+                          {item.price * item.qty} DH
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 flex justify-between border-t border-border/60 pt-3 font-medium text-charcoal">
+                    <span>Total</span>
+                    <span>{selectedOrder.totalPrice} DH</span>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-xs text-admin-muted">Status timeline</p>
+                  <ul className="space-y-2">
+                    {ORDER_STATUSES.filter((s) => s !== "cancelled").map((s) => {
+                      const done =
+                        ORDER_STATUSES.indexOf(s) <=
+                          ORDER_STATUSES.indexOf(selectedOrder.status as OrderStatus) &&
+                        selectedOrder.status !== "cancelled";
+                      return (
+                        <li key={s} className="flex items-center gap-2 text-sm">
+                          <span
+                            className={`h-2 w-2 rounded-full ${done ? "bg-brass" : "bg-charcoal/15"}`}
+                            aria-hidden="true"
+                          />
+                          <span className={done ? "text-charcoal" : "text-admin-muted"}>
+                            {statusStyles[s].label}
+                          </span>
+                          {s === "new" && (
+                            <span className="ms-auto text-xs text-admin-muted">
+                              {formatDate(selectedOrder.createdAt)}
+                            </span>
+                          )}
+                          {s === selectedOrder.status && s !== "new" && (
+                            <span className="ms-auto text-xs text-admin-muted">Current</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                    {selectedOrder.status === "cancelled" && (
+                      <li className="flex items-center gap-2 text-sm">
+                        <span className="h-2 w-2 rounded-full bg-destructive" aria-hidden="true" />
+                        <span className="text-charcoal">Cancelled</span>
+                        <span className="ms-auto text-xs text-admin-muted">Current</span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {nextStatus[selectedOrder.status as OrderStatus] && (
+                    <button
+                      type="button"
+                      disabled={updatingId === selectedOrder._id}
+                      onClick={() =>
+                        void updateStatus(
+                          selectedOrder._id,
+                          nextStatus[selectedOrder.status as OrderStatus] as OrderStatus
+                        )
+                      }
+                      className="press inline-flex min-h-11 items-center rounded-full bg-burgundy px-5 text-sm text-cream hover:bg-charcoal disabled:opacity-50"
+                    >
+                      Mark as{" "}
+                      {statusStyles[
+                        nextStatus[selectedOrder.status as OrderStatus] as OrderStatus
+                      ].label.toLowerCase()}
+                    </button>
+                  )}
+                  {whatsappHref(selectedOrder.phone) ? (
+                    <a
+                      href={whatsappHref(selectedOrder.phone) as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                    >
+                      Message on WhatsApp
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm text-admin-muted opacity-50"
+                    >
+                      Message on WhatsApp
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
       <Toast toast={toast} onClose={close} onPause={pause} onResume={resume} />
     </div>
   );
@@ -259,136 +521,5 @@ function StatusPill({ status }: { status: OrderStatus }) {
       <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
       {style.label}
     </span>
-  );
-}
-
-function StatusSelect({
-  status,
-  updating,
-  onChange,
-}: {
-  status: OrderStatus;
-  updating: boolean;
-  onChange: (status: OrderStatus) => void;
-}) {
-  return (
-    <label className="flex items-center gap-2 text-xs text-admin-muted">
-      Status
-      <select
-        value={status}
-        disabled={updating}
-        onChange={(event) => onChange(event.target.value as OrderStatus)}
-        className="min-h-11 rounded-xl border border-border bg-admin-card px-3 text-sm focus-visible:outline-none"
-      >
-        {ORDER_STATUSES.map((item) => {
-          const style = statusStyles[item];
-          return (
-            <option
-              key={item}
-              value={item}
-              style={{ color: style.text, backgroundColor: style.bg }}
-            >
-              {style.label}
-            </option>
-          );
-        })}
-      </select>
-    </label>
-  );
-}
-
-function OrderRow({
-  order,
-  status,
-  expanded,
-  updating,
-  index,
-  flash,
-  onToggle,
-  onStatusChange,
-}: {
-  order: Order;
-  status: OrderStatus;
-  expanded: boolean;
-  updating: boolean;
-  index: number;
-  flash: boolean;
-  onToggle: () => void;
-  onStatusChange: (status: OrderStatus) => void;
-}) {
-  return (
-    <>
-      <tr
-        className="admin-rise border-b border-border/50 hover:bg-muted/20"
-        style={{
-          ...staggerDelay(index),
-          transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
-          backgroundColor: flash ? "rgba(201,168,118,0.35)" : undefined,
-        }}
-      >
-        <td className="px-4 py-3 text-sm font-medium text-charcoal">{order.customerName}</td>
-        <td className="px-4 py-3 text-sm text-admin-muted">{order.items.length} item(s)</td>
-        <td className="px-4 py-3 text-sm font-medium text-charcoal">{order.totalPrice} DH</td>
-        <td className="px-4 py-3"><StatusPill status={status} /></td>
-        <td className="px-4 py-3 text-sm text-admin-muted">
-          {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-        </td>
-        <td className="px-4 py-3">
-          <button type="button" onClick={onToggle} aria-expanded={expanded} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-admin-muted hover:bg-charcoal/5" aria-label={`${expanded ? "Hide" : "Show"} details for ${order.customerName}`}>
-            <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
-          </button>
-        </td>
-      </tr>
-      {expanded && (
-        <tr className="border-b border-border/50">
-          <td colSpan={6} className="bg-muted/10 px-4 py-4">
-            <OrderDetails order={order} status={status} updating={updating} onStatusChange={onStatusChange} />
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-function OrderDetails({
-  order,
-  status,
-  updating,
-  onStatusChange,
-}: {
-  order: Order;
-  status: OrderStatus;
-  updating: boolean;
-  onStatusChange: (status: OrderStatus) => void;
-}) {
-  return (
-    <div className="mt-4 space-y-4 border-t border-border/60 pt-4 text-sm">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <p className="text-[11px] tracking-[0.15em] uppercase text-brass-dark">Contact</p>
-          <p>{order.phone}</p>
-          {order.email && <p className="text-admin-muted">{order.email}</p>}
-        </div>
-        <div>
-          <p className="text-[11px] tracking-[0.15em] uppercase text-brass-dark">Delivery</p>
-          <p>{order.deliveryLocation?.address || "Not provided"}</p>
-        </div>
-      </div>
-      <div>
-        <p className="mb-2 text-[11px] tracking-[0.15em] uppercase text-brass-dark">Items</p>
-        <ul className="space-y-1">
-          {order.items.map((item, index) => (
-            <li key={`${item.name}-${index}`} className="flex justify-between gap-3">
-              <span className="text-admin-muted">{item.name}{item.size ? ` (${item.size})` : ""} x{item.qty}</span>
-              <span className="shrink-0 font-medium">{item.price * item.qty} DH</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <StatusPill status={status} />
-        <StatusSelect status={status} updating={updating} onChange={onStatusChange} />
-      </div>
-    </div>
   );
 }

@@ -10,6 +10,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  coverImage?: string;
   images: string[];
   sizes: string[];
   colors: ColorVariant[];
@@ -28,6 +29,7 @@ export interface ShopProduct {
   _id: string;
   name: string;
   price: number;
+  coverImage?: string;
   images: string[];
   category: string;
   sizes: string[];

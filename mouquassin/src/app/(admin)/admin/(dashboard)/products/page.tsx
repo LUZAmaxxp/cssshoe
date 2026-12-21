@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Archive, ArchiveRestore, Pencil, Plus } from "lucide-react";
+import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
 import { LoadingBlock, ErrorBlock } from "@/components/admin/AdminStates";
 import { Card } from "@/components/admin/ui/Card";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
 import { Toast, useToast } from "@/components/admin/ui/Toast";
+import { ConfirmDialog } from "@/components/admin/ui/ConfirmDialog";
 import { staggerDelay } from "@/components/admin/animation";
 import { useRubberBandX } from "@/hooks/useRubberBandX";
 
@@ -19,11 +20,12 @@ interface Product {
   isArchived: boolean;
   viewCount: number;
   likeCount: number;
+  coverImage?: string;
   images: string[];
 }
 
 async function fetchProductsData(): Promise<Product[]> {
-  const res = await fetch("/api/products?limit=100");
+  const res = await fetch("/api/products?limit=100&includeArchived=1", { credentials: "include" });
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
   const data = await res.json();
   if (!Array.isArray(data.products)) throw new Error("Invalid payload");
@@ -37,6 +39,8 @@ export default function ProductsListPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const { toast, show, close, pause, resume } = useToast();
   const tableRef = useRubberBandX<HTMLDivElement>();
 
@@ -65,6 +69,25 @@ export default function ProductsListPage() {
       active = false;
     };
   }, []);
+
+  const confirmDeleteProduct = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setBusyId(deleteTarget._id);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/products/${deleteTarget._id}`, { method: "DELETE", credentials: "include" });
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+      setProducts((current) => current.filter((product) => product._id !== deleteTarget._id));
+      show("Product deleted");
+      setDeleteTarget(null);
+    } catch {
+      setActionError("Failed to delete product. Please try again.");
+    } finally {
+      setDeleting(false);
+      setBusyId(null);
+    }
+  };
 
   const toggleArchive = async (id: string, isArchived: boolean, showUndo = true) => {
     if (busyId) return;
@@ -117,6 +140,18 @@ export default function ProductsListPage() {
     </button>
   );
 
+  const deleteButton = (product: Product) => (
+    <button
+      type="button"
+      aria-label={`Delete ${product.name}`}
+      onClick={() => setDeleteTarget(product)}
+      disabled={busyId === product._id}
+      className="press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-admin-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+    >
+      <Trash2 className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+
   const editLink = (product: Product) => (
     <Link
       href={`/admin/products/${product._id}`}
@@ -138,15 +173,22 @@ export default function ProductsListPage() {
             className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-burgundy px-5 py-2.5 text-sm text-cream hover:bg-charcoal"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Add Product
+            Add product
           </Link>
         }
       />
 
       {actionError && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy" role="alert">
+        <div
+          className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy"
+          role="alert"
+        >
           <span>{actionError}</span>
-          <button type="button" onClick={() => setActionError(null)} className="underline underline-offset-2">
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="underline underline-offset-2"
+          >
             Dismiss
           </button>
         </div>
@@ -158,57 +200,73 @@ export default function ProductsListPage() {
         <>
           <div ref={tableRef} className="rb-x hidden overflow-x-auto md:block">
             <Card className="w-max min-w-full p-0">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border">
-                  {["Product", "Category", "Price", "Views", "Likes", "Status", "Actions"].map((heading) => (
-                    <th key={heading} className="px-4 py-3 text-start text-[11px] tracking-[0.15em] uppercase text-brass-dark">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {products.map((product, index) => (
-                  <tr
-                    key={product._id}
-                    className="admin-rise border-b border-border/50 transition-colors last:border-0 hover:bg-muted/20"
-                    style={{
-                      ...staggerDelay(index),
-                      transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
-                      backgroundColor:
-                        flashId === product._id ? "rgba(201,168,118,0.35)" : undefined,
-                    }}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {product.images?.[0] ? (
-                          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl">
-                            <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
-                          </div>
-                        ) : (
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-admin-muted">M</div>
-                        )}
-                        <span className="max-w-[200px] truncate text-sm font-medium">{product.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-admin-muted">{product.category}</td>
-                    <td className="px-4 py-3 text-sm font-medium">{product.price} DH</td>
-                    <td className="px-4 py-3 text-sm text-admin-muted">{product.viewCount}</td>
-                    <td className="px-4 py-3 text-sm text-admin-muted">{product.likeCount}</td>
-                    <td className="px-4 py-3">
-                      <ProductStatus archived={product.isArchived} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        {editLink(product)}
-                        {archiveButton(product)}
-                      </div>
-                    </td>
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border">
+                    {["Product", "Category", "Price", "Views", "Likes", "Status", "Actions"].map(
+                      (heading) => (
+                        <th
+                          key={heading}
+                          scope="col"
+                          className="px-4 py-3 text-start text-xs text-admin-muted"
+                        >
+                          {heading}
+                        </th>
+                      )
+                    )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {products.map((product, index) => (
+                    <tr
+                      key={product._id}
+                      className="admin-rise border-b border-border/50 transition-colors last:border-0 hover:bg-muted/20"
+                      style={{
+                        ...staggerDelay(index),
+                        transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
+                        backgroundColor:
+                          flashId === product._id ? "rgba(201,168,118,0.35)" : undefined,
+                      }}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {product.images?.[0] ? (
+                            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl">
+                              <Image
+                                src={product.images[0]}
+                                alt={product.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-admin-muted">
+                              M
+                            </div>
+                          )}
+                          <span className="max-w-[200px] truncate text-sm font-medium">
+                            {product.name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-admin-muted">{product.category}</td>
+                      <td className="px-4 py-3 text-sm font-medium">{product.price} DH</td>
+                      <td className="px-4 py-3 text-sm text-admin-muted">{product.viewCount}</td>
+                      <td className="px-4 py-3 text-sm text-admin-muted">{product.likeCount}</td>
+                      <td className="px-4 py-3">
+                        <ProductStatus archived={product.isArchived} />
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          {editLink(product)}
+                          {archiveButton(product)}
+                          {deleteButton(product)}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </Card>
           </div>
 
@@ -220,17 +278,23 @@ export default function ProductsListPage() {
                 style={{
                   ...staggerDelay(index),
                   transition: "background-color 0.5s cubic-bezier(0.25,0.1,0.25,1)",
-                  backgroundColor:
-                    flashId === product._id ? "rgba(201,168,118,0.35)" : undefined,
+                  backgroundColor: flashId === product._id ? "rgba(201,168,118,0.35)" : undefined,
                 }}
               >
                 <div className="flex gap-3">
                   {product.images?.[0] ? (
                     <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                      <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                      <Image
+                        src={product.images[0]}
+                        alt={product.name}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
                   ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-admin-muted">M</div>
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-muted font-heading text-admin-muted">
+                      M
+                    </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{product.name}</p>
@@ -249,6 +313,7 @@ export default function ProductsListPage() {
                   <div className="flex gap-1">
                     {editLink(product)}
                     {archiveButton(product)}
+                    {deleteButton(product)}
                   </div>
                 </div>
               </Card>
@@ -256,6 +321,18 @@ export default function ProductsListPage() {
           </div>
         </>
       )}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete product"
+        description={deleteTarget ? `Delete "${deleteTarget.name}" permanently. This cannot be undone.` : undefined}
+        confirmLabel="Delete product"
+        cancelLabel="Cancel"
+        busyLabel="Deleting..."
+        tone="danger"
+        busy={deleting}
+        onConfirm={() => void confirmDeleteProduct()}
+        onClose={() => { if (!deleting) setDeleteTarget(null); }}
+      />
       <Toast toast={toast} onClose={close} onPause={pause} onResume={resume} />
     </div>
   );
@@ -273,7 +350,10 @@ function ProductStatus({ archived }: { archived: boolean }) {
       className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium"
       style={{ color: style.text, backgroundColor: style.bg }}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${archived ? "bg-brass" : "bg-charcoal"}`} aria-hidden="true" />
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${archived ? "bg-brass" : "bg-charcoal"}`}
+        aria-hidden="true"
+      />
       {archived ? "Archived" : "Active"}
     </span>
   );

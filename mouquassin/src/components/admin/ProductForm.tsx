@@ -14,6 +14,7 @@ import {
   Package,
   Palette,
   Plus,
+  Star,
 } from "lucide-react";
 import { productFormSchema, type ProductFormValues } from "@/lib/validations/product";
 import type { Product } from "@/lib/types";
@@ -84,6 +85,7 @@ export function ProductForm({ productId }: ProductFormProps) {
       description: "",
       category: "",
       price: "",
+      coverImage: "",
       colors: [],
       stock: {},
     },
@@ -137,6 +139,7 @@ export function ProductForm({ productId }: ProductFormProps) {
           description: data.description,
           category: data.category,
           price: String(data.price),
+          coverImage: data.coverImage || data.images?.[0] || "",
           colors,
           stock: data.stock ?? {},
         });
@@ -214,6 +217,9 @@ export function ProductForm({ productId }: ProductFormProps) {
         shouldDirty: true,
         shouldValidate: true,
       });
+      if (!getValues("coverImage") && uploaded.length > 0) {
+        setValue("coverImage", uploaded[0], { shouldDirty: true });
+      }
     } catch {
       setError("Failed to upload image");
     } finally {
@@ -224,11 +230,19 @@ export function ProductForm({ productId }: ProductFormProps) {
 
   const removeImageFromColor = (colorIdx: number, imgIdx: number) => {
     const imgs = getValues(`colors.${colorIdx}.images`);
-    setValue(
-      `colors.${colorIdx}.images`,
-      imgs.filter((_, i) => i !== imgIdx),
-      { shouldDirty: true, shouldValidate: true }
-    );
+    const removed = imgs[imgIdx];
+    const next = imgs.filter((_, i) => i !== imgIdx);
+    setValue(`colors.${colorIdx}.images`, next, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    const currentCover = getValues("coverImage");
+    if (removed && currentCover === removed) {
+      const allRemaining = (getValues("colors") || []).flatMap((c, idx) =>
+        idx === colorIdx ? next : c.images || []
+      );
+      setValue("coverImage", allRemaining[0] || "", { shouldDirty: true });
+    }
   };
 
   const handleNext = async () => {
@@ -248,6 +262,13 @@ export function ProductForm({ productId }: ProductFormProps) {
     try {
       const allImages = values.colors.flatMap((c) => c.images);
       const allSizes = [...new Set(values.colors.flatMap((c) => c.sizes))];
+      const coverImage =
+        values.coverImage && allImages.includes(values.coverImage)
+          ? values.coverImage
+          : allImages[0] || "";
+      const orderedImages = coverImage
+        ? [coverImage, ...allImages.filter((img) => img !== coverImage)]
+        : allImages;
 
       // One quantity per current size; unset entries fall back to 10.
       const stock: Record<string, number> = {};
@@ -261,7 +282,8 @@ export function ProductForm({ productId }: ProductFormProps) {
         description: values.description,
         price: Number(values.price),
         category: values.category,
-        images: allImages,
+        coverImage: coverImage || undefined,
+        images: orderedImages,
         sizes: allSizes,
         colors: values.colors.map((c) => ({
           name: c.name,
@@ -642,28 +664,42 @@ export function ProductForm({ productId }: ProductFormProps) {
                       message={colorErrors?.[activeColorIdx]?.images?.message}
                     />
                     {(colorsValues[activeColorIdx]?.images?.length || 0) > 0 && (
-                      <div className="grid grid-cols-4 md:grid-cols-5 gap-2 mt-3">
-                        {(colorsValues[activeColorIdx]?.images ?? []).map((img, i) => (
-                          <div
-                            key={i}
-                            className="relative aspect-square group rounded-lg overflow-hidden border border-border"
-                          >
-                            <Image src={img} alt="" fill className="object-cover" />
-                            <button
-                              type="button"
-                              aria-label="Remove image"
-                              onClick={() => removeImageFromColor(activeColorIdx, i)}
-                              className="absolute top-1 right-1 w-5 h-5 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                      <div className="mt-3 grid grid-cols-4 gap-2 md:grid-cols-5">
+                        {(colorsValues[activeColorIdx]?.images ?? []).map((img, i) => {
+                          const selectedCover = formValues.coverImage || colorsValues[0]?.images?.[0] || "";
+                          const isCover = selectedCover === img;
+                          return (
+                            <div
+                              key={`${img}-${i}`}
+                              className={`group relative aspect-square overflow-hidden rounded-lg border ${
+                                isCover ? "border-brass ring-1 ring-brass" : "border-border"
+                              }`}
                             >
-                              <X className="w-2.5 h-2.5" />
-                            </button>
-                            {i === 0 && (
-                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-charcoal/80 text-white text-[9px] rounded-full">
-                                Cover
-                              </span>
-                            )}
-                          </div>
-                        ))}
+                              <Image src={img} alt="" fill className="object-cover" />
+                              <button
+                                type="button"
+                                aria-label="Remove image"
+                                onClick={() => removeImageFromColor(activeColorIdx, i)}
+                                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+                              >
+                                <X className="h-2.5 w-2.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setValue("coverImage", img, { shouldDirty: true })}
+                                className={`absolute bottom-1 left-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] transition-opacity ${
+                                  isCover
+                                    ? "bg-charcoal/85 text-white"
+                                    : "bg-white/90 text-charcoal opacity-0 focus:opacity-100 group-hover:opacity-100"
+                                }`}
+                                aria-label={isCover ? "Cover image" : "Set as cover image"}
+                              >
+                                <Star className={`h-2.5 w-2.5 ${isCover ? "fill-current" : ""}`} />
+                                {isCover ? "Cover" : "Set cover"}
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>

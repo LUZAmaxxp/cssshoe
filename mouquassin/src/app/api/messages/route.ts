@@ -4,11 +4,17 @@ import Message from "@/models/Message";
 import Conversation from "@/models/Conversation";
 import { sendMessageSchema } from "@/lib/validations/message";
 import { ablyPublish } from "@/lib/ably-server";
-import { requireAdmin, getChatCustomerId, ownsConversation } from "@/lib/api-auth";
+import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
+import { requireAdmin, getChatCustomerId, ownsConversationVerified } from "@/lib/api-auth";
 
 const PAGE_SIZE = 25;
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = await rateLimiters.api(ip);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: getRateLimitHeaders(rl, 60) });
+  }
   try {
     await connectToDatabase();
     const { searchParams } = new URL(request.url);
@@ -24,7 +30,7 @@ export async function GET(request: NextRequest) {
 
     // Admins can read any conversation; customers only their own
     const adminError = await requireAdmin();
-    if (adminError && !ownsConversation(request, conversationId)) {
+    if (adminError && !await ownsConversationVerified(request, conversationId)) {
       return NextResponse.json(
         { error: "Authentication required" },
         { status: 401 }
@@ -41,7 +47,17 @@ export async function GET(request: NextRequest) {
       .limit(PAGE_SIZE)
       .lean();
 
-    return NextResponse.json(messages.reverse());
+    return NextResponse.json(
+      messages.reverse().map((message) => ({
+        id: message._id.toString(),
+        conversationId: message.conversationId,
+        senderId: message.senderId,
+        senderName: message.senderName,
+        content: message.content,
+        status: message.status,
+        createdAt: message.createdAt,
+      }))
+    );
   } catch (error) {
     console.error("Failed to fetch messages:", error);
     return NextResponse.json(
@@ -52,9 +68,17 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = await rateLimiters.api(ip);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: getRateLimitHeaders(rl, 60) });
+  }
   try {
     await connectToDatabase();
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
 
     const parsed = sendMessageSchema.safeParse(body);
     if (!parsed.success) {
@@ -77,7 +101,7 @@ export async function POST(request: NextRequest) {
           { status: 401 }
         );
       }
-      if (!ownsConversation(request, conversationId)) {
+      if (!await ownsConversationVerified(request, conversationId)) {
         return NextResponse.json(
           { error: "Cannot post to this conversation" },
           { status: 403 }

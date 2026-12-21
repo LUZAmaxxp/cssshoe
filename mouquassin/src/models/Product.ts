@@ -12,6 +12,7 @@ export interface IProduct extends Document {
   slug?: string;
   description: string;
   price: number;
+  coverImage?: string;
   images: string[];
   sizes: string[];
   colors: IColorVariant[];
@@ -41,6 +42,7 @@ const productSchema = new Schema<IProduct>(
     slug: { type: String, unique: true, sparse: true },
     description: { type: String, required: true, maxlength: 2000 },
     price: { type: Number, required: true, min: 0 },
+    coverImage: { type: String },
     images: { type: [String], default: [] },
     sizes: { type: [String], default: [] },
     colors: { type: [colorVariantSchema], default: [] },

@@ -19,6 +19,7 @@ export const productSchema = z.object({
   name: z.string().min(1, "Name is required").max(200),
   description: z.string().min(1, "Description is required").max(2000),
   price: z.number().positive("Price must be positive"),
+  coverImage: z.string().optional(),
   images: z.array(z.string()).default([]),
   sizes: z.array(safeSize).default([]),
   colors: z.array(colorVariantSchema).default([]),
@@ -46,6 +47,7 @@ export const productFormSchema = z.object({
     .string()
     .trim()
     .refine((v) => Number(v) > 0, { message: "Price must be a positive number" }),
+  coverImage: z.string().optional(),
   colors: z
     .array(
       z.object({

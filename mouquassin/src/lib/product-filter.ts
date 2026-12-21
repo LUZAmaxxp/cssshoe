@@ -6,6 +6,8 @@ export interface ProductQuery {
   size?: string | null;
   /** Hide products whose configured stock shows every size at 0. */
   hideOos?: boolean;
+  /** Admin-only: include archived products in results. */
+  includeArchived?: boolean;
 }
 
 /** Hide sold-out products. Products with no stock map (legacy/untracked) and
@@ -40,7 +42,7 @@ export function escapeRegex(value: string): string {
 
 /** Shared between the products API and the server-rendered shop page. */
 export function buildProductFilter(query: ProductQuery): Record<string, unknown> {
-  const filter: Record<string, unknown> = { isArchived: false };
+  const filter: Record<string, unknown> = query.includeArchived ? {} : { isArchived: false };
 
   if (query.category) filter.category = query.category;
   if (query.size) filter.sizes = query.size;

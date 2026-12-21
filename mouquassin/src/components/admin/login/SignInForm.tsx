@@ -11,7 +11,11 @@ import { Loader2, Lock, Mail } from "lucide-react";
 export function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const rawCallback = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//") && !rawCallback.includes("\\")
+      ? rawCallback
+      : "/admin";
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

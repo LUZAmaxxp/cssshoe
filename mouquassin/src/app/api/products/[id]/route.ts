@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Product from "@/models/Product";
-import AnalyticsEvent from "@/models/AnalyticsEvent";
 import { productSchema } from "@/lib/validations/product";
 import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 import { requireAdmin } from "@/lib/api-auth";
@@ -9,9 +8,18 @@ import { generateUniqueSlug } from "@/lib/slug";
 import { invalidate } from "@/lib/cache";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const ip = getClientIp(request);
+  const result = await rateLimiters.api(ip);
+  if (!result.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: getRateLimitHeaders(result, 60) }
+    );
+  }
+
   try {
     await connectToDatabase();
     const { id } = await params;
@@ -21,23 +29,21 @@ export async function GET(
     }
 
     const product = await Product.findById(id).lean();
-    if (!product || product.isArchived) {
+    if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    await Product.findByIdAndUpdate(id, { $inc: { viewCount: 1 } });
-    await AnalyticsEvent.create({ type: "product_view", productId: id });
+    if (product.isArchived) {
+      const adminError = await requireAdmin();
+      if (adminError) {
+        return NextResponse.json({ error: "Product not found" }, { status: 404 });
+      }
+    }
 
-    const response = NextResponse.json(product);
-    // Every hit must reach the origin (view counting side effect).
-    response.headers.set("Cache-Control", "no-store");
-    return response;
+    return NextResponse.json(product);
   } catch (error) {
     console.error("Failed to fetch product:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch product" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch product" }, { status: 500 });
   }
 }
 
@@ -49,7 +55,7 @@ export async function PATCH(
   if (adminError) return adminError;
 
   const ip = getClientIp(request);
-  const result = rateLimiters.api(ip);
+  const result = await rateLimiters.api(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },
@@ -60,9 +66,16 @@ export async function PATCH(
   try {
     await connectToDatabase();
     const { id } = await params;
-    const body = await request.json();
 
-    // Zod strips unknown keys (viewCount, likeCount, …) — blocks mass assignment
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid product data" }, { status: 400 });
+    }
+
     const parsed = productSchema.partial().safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -71,41 +84,73 @@ export async function PATCH(
       );
     }
 
-    // Zod 4: .partial() keeps .default() values, so parsed.data may contain keys
-    // never sent by the client (images: [], sizes: [], isArchived: false, …).
-    // Spreading them would wipe existing data — only apply provided keys.
-    const update: Record<string, unknown> = Object.fromEntries(
-      Object.entries(parsed.data).filter(([key]) => key in body)
-    );
-
-    // Legacy products may not have a slug yet — generate once, never rename
-    const existing = await Product.findById(id).select("slug name").lean();
-    if (!existing) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 });
-    }
-    if (!existing.slug) {
-      update.slug = await generateUniqueSlug(
-        typeof update.name === "string" ? update.name : existing.name,
-        id
-      );
-    }
-
-    const product = await Product.findByIdAndUpdate(id, update, {
-      new: true,
-      runValidators: true,
-    }).lean();
-
+    const product = await Product.findById(id);
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
+    // Only set fields the request actually supplied. The parse above uses a
+    // partial schema, but Zod still applies field defaults to keys that are
+    // present, so building the update from the parsed data (not the raw body)
+    // would wipe omitted fields like `isArchived` or `stock`.
+    const update = Object.fromEntries(
+      Object.keys(body as Record<string, unknown>)
+        .filter((key) => key in parsed.data)
+        .map((key) => [key, parsed.data[key as keyof typeof parsed.data]])
+    ) as Record<string, unknown>;
+
+    // Regenerate slug when the name actually changes.
+    if (typeof update.name === "string" && update.name !== product.name) {
+      update.slug = await generateUniqueSlug(update.name, id);
+    }
+
+    const updated = await Product.findByIdAndUpdate(id, update, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+
     invalidate("products:");
-    return NextResponse.json(product);
+
+    return NextResponse.json(updated);
   } catch (error) {
     console.error("Failed to update product:", error);
-    return NextResponse.json(
-      { error: "Failed to update product" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const adminError = await requireAdmin();
+  if (adminError) return adminError;
+
+  const ip = getClientIp(request);
+  const result = await rateLimiters.api(ip);
+  if (!result.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: getRateLimitHeaders(result, 60) }
+    );
+  }
+
+  try {
+    await connectToDatabase();
+    const { id } = await params;
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    const deleted = await Product.findByIdAndDelete(id);
+    if (!deleted) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    invalidate("products:");
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Failed to delete product:", error);
+    return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
+  }
+}
+

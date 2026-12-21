@@ -9,7 +9,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const ip = getClientIp(request);
-  const result = rateLimiters.like(ip);
+  const result = await rateLimiters.like(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },

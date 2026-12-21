@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Message from "@/models/Message";
 import Conversation from "@/models/Conversation";
-import { requireAdmin, getChatCustomerId, ownsConversation } from "@/lib/api-auth";
+import { requireAdmin, getChatCustomerId, ownsConversationVerified } from "@/lib/api-auth";
+import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = await rateLimiters.api(ip);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: getRateLimitHeaders(rl, 60) });
+  }
   try {
     await connectToDatabase();
     const { searchParams } = new URL(request.url);
@@ -14,11 +20,8 @@ export async function GET(request: NextRequest) {
     // If conversationId provided, return info for that conversation
     if (conversationId) {
       const adminError = await requireAdmin();
-      if (adminError && !ownsConversation(request, conversationId)) {
-        return NextResponse.json(
-          { error: "Authentication required" },
-          { status: 401 }
-        );
+      if (adminError && !await ownsConversationVerified(request, conversationId)) {
+        return NextResponse.json({ error: "Authentication required" }, { status: 401 });
       }
 
       const convRecord = await Conversation.findOne({ conversationId }).lean();
@@ -29,6 +32,7 @@ export async function GET(request: NextRequest) {
       const unreadCount = await Message.countDocuments({
         conversationId,
         status: "delivered",
+        senderId: { $not: /^admin:/ },
       });
 
       return NextResponse.json({
@@ -53,10 +57,7 @@ export async function GET(request: NextRequest) {
       const cookieCustomerId = getChatCustomerId(request);
       const adminError = await requireAdmin();
       if (adminError && cookieCustomerId !== customerId) {
-        return NextResponse.json(
-          { error: "Authentication required" },
-          { status: 401 }
-        );
+        return NextResponse.json({ error: "Authentication required" }, { status: 401 });
       }
 
       const convRecords = await Conversation.find({ customerId })
@@ -74,6 +75,7 @@ export async function GET(request: NextRequest) {
           const unreadCount = await Message.countDocuments({
             conversationId: conv.conversationId,
             status: "delivered",
+            senderId: /^admin:/,
           });
 
           return {
@@ -101,9 +103,7 @@ export async function GET(request: NextRequest) {
     const adminError = await requireAdmin();
     if (adminError) return adminError;
 
-    const convRecords = await Conversation.find()
-      .sort({ lastMessageAt: -1 })
-      .lean();
+    const convRecords = await Conversation.find().sort({ lastMessageAt: -1 }).lean();
 
     const results = await Promise.all(
       convRecords.map(async (conv) => {
@@ -116,6 +116,7 @@ export async function GET(request: NextRequest) {
         const unreadCount = await Message.countDocuments({
           conversationId: conv.conversationId,
           status: "delivered",
+          senderId: { $not: /^admin:/ },
         });
 
         return {
@@ -139,9 +140,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(results);
   } catch (error) {
     console.error("Failed to fetch conversations:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch conversations" },
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: "Failed to fetch conversations", detail: process.env.NODE_ENV !== "production" ? message : undefined }, { status: 500 });
   }
 }

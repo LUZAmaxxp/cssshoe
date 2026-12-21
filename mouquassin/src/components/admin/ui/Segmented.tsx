@@ -5,6 +5,7 @@ import { useRef } from "react";
 interface SegmentedOption<T extends string> {
   value: T;
   label: string;
+  count?: number;
 }
 
 interface SegmentedProps<T extends string> {
@@ -13,6 +14,7 @@ interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
   ariaLabel: string;
   className?: string;
+  variant?: "default" | "glass";
 }
 
 export function Segmented<T extends string>({
@@ -21,6 +23,7 @@ export function Segmented<T extends string>({
   onChange,
   ariaLabel,
   className = "",
+  variant = "default",
 }: SegmentedProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -34,7 +37,9 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`admin-rise inline-flex items-center gap-1 rounded-admin-pill bg-charcoal/5 p-1 ${className}`}
+      className={`admin-rise inline-flex items-center gap-1 rounded-admin-pill p-1 ${
+        variant === "glass" ? "glass" : "bg-charcoal/5"
+      } ${className}`}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -64,13 +69,22 @@ export function Segmented<T extends string>({
                 focusIndex(options.length - 1);
               }
             }}
-            className={`press min-h-11 px-4 py-2 rounded-admin-pill text-sm ${
+            className={`press min-h-11 rounded-admin-pill px-4 py-2 text-sm ${
               selected
-                ? "bg-brass text-charcoal"
-                : "text-charcoal/70 hover:text-charcoal hover:bg-charcoal/5"
+                ? variant === "glass"
+                  ? "glass-active text-charcoal"
+                  : "bg-brass text-charcoal"
+                : "text-charcoal/70 hover:bg-white/50 hover:text-charcoal"
             }`}
           >
-            {option.label}
+            <span className="inline-flex items-center gap-2">
+              {option.label}
+              {typeof option.count === "number" && (
+                <span className={selected ? "text-charcoal/70" : "text-charcoal/45"}>
+                  {option.count}
+                </span>
+              )}
+            </span>
           </button>
         );
       })}

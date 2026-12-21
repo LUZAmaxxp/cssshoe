@@ -14,6 +14,14 @@ const MAX_QTY_PER_ITEM = 50;
 
 type Reservation = { productId: string; size: string; qty: number };
 
+function normalizeStock(stock: unknown): Record<string, number> | null {
+  if (!stock || typeof stock !== "object") return null;
+  const record = stock instanceof Map ? Object.fromEntries(stock.entries()) : (stock as Record<string, unknown>);
+  const entries = Object.entries(record).filter(([, v]) => typeof v === "number" && Number.isFinite(v));
+  if (entries.length === 0) return null;
+  return Object.fromEntries(entries) as Record<string, number>;
+}
+
 /** Best-effort stock release after a failed order (order create or later reservation). */
 async function releaseReservations(reservations: Reservation[]): Promise<void> {
   for (const r of reservations) {
@@ -33,7 +41,7 @@ export async function GET(request: NextRequest) {
   if (adminError) return adminError;
 
   const ip = getClientIp(request);
-  const result = rateLimiters.api(ip);
+  const result = await rateLimiters.api(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },
@@ -47,16 +55,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(orders);
   } catch (error) {
     console.error("Failed to fetch orders:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch orders" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const result = rateLimiters.orders(ip);
+  const result = await rateLimiters.orders(ip);
   if (!result.allowed) {
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
@@ -66,7 +71,10 @@ export async function POST(request: NextRequest) {
 
   try {
     await connectToDatabase();
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid order data" }, { status: 400 });
+    }
 
     const parsed = orderSchema.safeParse(body);
     if (!parsed.success) {
@@ -90,21 +98,23 @@ export async function POST(request: NextRequest) {
       _id: { $in: productIds },
       isArchived: false,
     })
-      .select("name price stock")
+      .select("name price stock sizes")
       .lean();
 
-    const priceById = new Map(
-      products.map((p) => [p._id.toString(), { name: p.name, price: p.price }])
-    );
-    const stockById = new Map(
+    const productById = new Map(
       products.map((p) => [
         p._id.toString(),
-        p.stock as unknown as Record<string, number> | undefined,
+        {
+          name: p.name,
+          price: p.price,
+          stock: normalizeStock(p.stock),
+          sizes: Array.isArray(p.sizes) ? p.sizes : [],
+        },
       ])
     );
 
     const pricedItems = items.map((item) => {
-      const product = priceById.get(item.productId);
+      const product = productById.get(item.productId);
       if (!product) {
         throw new Error(`UNKNOWN_PRODUCT:${item.productId}`);
       }
@@ -117,48 +127,42 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    // Inventory check (read): untracked products, size-less items and
-    // "One Size" are never stock-managed.
+    // Inventory check (read): tracked products require a valid stocked size.
     for (const item of pricedItems) {
-      const stock = stockById.get(item.productId);
-      if (!stock || !item.size || item.size === "One Size") continue;
-      const available = stock[item.size];
+      const product = productById.get(item.productId)!;
+      if (!product.stock) continue;
+      if (!item.size) {
+        throw new Error(`SIZE_REQUIRED:${item.name}`);
+      }
+      const available = product.stock[item.size];
       if (typeof available !== "number" || available < item.qty) {
         throw new Error(`OUT_OF_STOCK:${item.name}`);
       }
     }
 
-    const totalPrice = pricedItems.reduce(
-      (sum, item) => sum + item.price * item.qty,
-      0
-    );
+    const totalPrice = pricedItems.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-    // Reserve atomically: conditional $inc only matches while stock suffices,
-    // closing the race between the check above and another concurrent order.
+    // Reserve atomically: conditional $inc only matches while stock suffices.
     const reservations: Reservation[] = [];
     try {
       for (const item of pricedItems) {
-        const stock = stockById.get(item.productId);
-        if (!stock || !item.size || item.size === "One Size") continue;
-        const result = await Product.updateOne(
-          { _id: item.productId, [`stock.${item.size}`]: { $gte: item.qty } },
-          { $inc: { [`stock.${item.size}`]: -item.qty } }
+        const product = productById.get(item.productId)!;
+        if (!product.stock) continue;
+        const size = item.size as string;
+        const reserved = await Product.updateOne(
+          { _id: item.productId, [`stock.${size}`]: { $gte: item.qty } },
+          { $inc: { [`stock.${size}`]: -item.qty } }
         );
-        if (result.matchedCount === 0) {
+        if (reserved.matchedCount === 0) {
           throw new Error(`OUT_OF_STOCK:${item.name}`);
         }
-        reservations.push({
-          productId: item.productId,
-          size: item.size,
-          qty: item.qty,
-        });
+        reservations.push({ productId: item.productId, size, qty: item.qty });
       }
     } catch (err) {
       await releaseReservations(reservations);
       throw err;
     }
 
-    // Stock changed — drop catalog caches so PDP/shop reflect it at once.
     invalidate("products:");
 
     let order;
@@ -176,7 +180,6 @@ export async function POST(request: NextRequest) {
       throw err;
     }
 
-    // Send confirmation email to customer (fire-and-forget, only if email provided)
     if (order.email) {
       sendOrderConfirmationEmail({
         customerName: order.customerName,
@@ -188,7 +191,6 @@ export async function POST(request: NextRequest) {
       }).catch((err) => console.error("Customer email failed:", err));
     }
 
-    // Send notification email to admin (fire-and-forget)
     sendAdminOrderEmail({
       _id: order._id.toString(),
       customerName: order.customerName,
@@ -203,7 +205,6 @@ export async function POST(request: NextRequest) {
       deliveryLocation: order.deliveryLocation,
     }).catch((err) => console.error("Admin email failed:", err));
 
-    // Send push notification to admin via ntfy.sh (fire-and-forget)
     sendOrderNotification({
       _id: order._id.toString(),
       customerName: order.customerName,
@@ -216,12 +217,7 @@ export async function POST(request: NextRequest) {
       totalPrice: order.totalPrice,
       deliveryLocation: order.deliveryLocation,
     })
-      .then(() =>
-        console.log(
-          "ntfy.sh notification completed for order:",
-          order._id.toString()
-        )
-      )
+      .then(() => console.log("ntfy.sh notification completed for order:", order._id.toString()))
       .catch((err) => console.error("ntfy.sh notification failed:", err));
 
     await AnalyticsEvent.create({
@@ -237,27 +233,25 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("UNKNOWN_PRODUCT:")) {
       return NextResponse.json(
-        {
-          error: "One or more products in your cart are no longer available",
-          code: "UNKNOWN_PRODUCT",
-        },
+        { error: "One or more products in your cart are no longer available", code: "UNKNOWN_PRODUCT" },
+        { status: 400 }
+      );
+    }
+    if (error instanceof Error && error.message.startsWith("SIZE_REQUIRED:")) {
+      const name = error.message.slice("SIZE_REQUIRED:".length);
+      return NextResponse.json(
+        { error: `Please select a size for ${name}`, code: "SIZE_REQUIRED" },
         { status: 400 }
       );
     }
     if (error instanceof Error && error.message.startsWith("OUT_OF_STOCK:")) {
       const name = error.message.slice("OUT_OF_STOCK:".length);
       return NextResponse.json(
-        {
-          error: `${name} is out of stock in the selected size`,
-          code: "OUT_OF_STOCK",
-        },
+        { error: `${name} is out of stock in the selected size`, code: "OUT_OF_STOCK" },
         { status: 409 }
       );
     }
     console.error("Failed to create order:", error);
-    return NextResponse.json(
-      { error: "Failed to create order" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create order" }, { status: 500 });
   }
 }

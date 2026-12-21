@@ -33,6 +33,10 @@ const securityHeaders = [
     key: "X-Permitted-Cross-Domain-Policies",
     value: "none",
   },
+  {
+    key: "Content-Security-Policy",
+    value: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: blob: https://res.cloudinary.com https://*.tile.openstreetmap.org https://www.facebook.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.ably.io wss://*.ably.io https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.facebook.com https://graph.facebook.com https://res.cloudinary.com https://*.tile.openstreetmap.org ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; font-src 'self' data:; media-src 'self' https://res.cloudinary.com blob:; worker-src 'self' blob:; frame-src 'self' https://www.facebook.com",
+  },
 ];
 
 const noStoreHeaders = [

@@ -2,17 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Plus, LogOut } from "lucide-react";
-import { signOut } from "next-auth/react";
+import { LogOut, Plus } from "lucide-react";
 import { EASE, ORIGIN_TOP_END } from "@/components/admin/animation";
 
-interface TopActionsProps {
-  onMenuClick: () => void;
-}
-
-export function TopActions({ onMenuClick }: TopActionsProps) {
+export function TopActions() {
   const { data: session } = useSession();
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -35,34 +30,23 @@ export function TopActions({ onMenuClick }: TopActionsProps) {
     };
   }, [avatarMenuOpen]);
 
-  const initial = (
-    session?.user?.name || session?.user?.email || "A"
-  )
+  const initial = (session?.user?.name || session?.user?.email || "A")
     .trim()
     .charAt(0)
     .toUpperCase();
 
   return (
-    <div className="flex items-center gap-2 justify-self-end">
-      <button
-        type="button"
-        onClick={onMenuClick}
-        aria-label="Open navigation menu"
-        className="press md:hidden min-h-11 min-w-11 rounded-full bg-admin-card shadow-admin text-charcoal flex items-center justify-center hover:-translate-y-px"
-      >
-        <Menu className="w-5 h-5" aria-hidden="true" />
-      </button>
-
+    <div className="glass flex items-center gap-2 justify-self-end rounded-full p-[5px]">
       <Link
         href="/admin/products/new"
-        aria-label="Add Product"
-        className="press group inline-flex min-h-11 items-center gap-2 rounded-admin-pill bg-burgundy text-cream px-3 sm:px-5 text-sm hover:-translate-y-px hover:bg-charcoal"
+        aria-label="Add product"
+        className="press group inline-flex min-h-11 items-center gap-2 rounded-full bg-burgundy px-4 text-sm text-cream hover:bg-charcoal"
       >
         <Plus
-          className="w-4 h-4 transition-transform duration-300 ease-out group-hover:rotate-90"
+          className="h-4 w-4 transition-transform duration-300 ease-out group-hover:rotate-90"
           aria-hidden="true"
         />
-        <span className="hidden sm:inline">Add Product</span>
+        <span className="hidden sm:inline">Add product</span>
       </Link>
 
       <div ref={wrapRef} className="relative">
@@ -72,7 +56,7 @@ export function TopActions({ onMenuClick }: TopActionsProps) {
           aria-haspopup="menu"
           aria-expanded={avatarMenuOpen}
           aria-label="Account menu"
-          className="press min-h-11 min-w-11 rounded-full bg-charcoal text-cream text-sm font-medium flex items-center justify-center hover:-translate-y-px hover:bg-charcoal/85"
+          className="press flex h-9 w-9 min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal text-sm font-medium text-cream hover:bg-charcoal/85"
         >
           {initial}
         </button>
@@ -90,16 +74,16 @@ export function TopActions({ onMenuClick }: TopActionsProps) {
               exit={{ opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.14 } }}
               transition={{ duration: 0.45, ease: EASE, times: [0, 0.6, 1] }}
               style={{ transformOrigin: ORIGIN_TOP_END }}
-              className="absolute end-0 top-full mt-2 w-48 rounded-2xl bg-admin-card shadow-admin p-2"
+              className="glass absolute end-0 top-full mt-2 w-48 rounded-2xl p-2"
             >
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => signOut({ callbackUrl: "/admin/login" })}
-                className="press w-full flex items-center gap-2 px-3 min-h-11 rounded-xl text-sm text-charcoal hover:bg-charcoal/5"
+                className="press flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm text-charcoal hover:bg-white/50"
               >
-                <LogOut className="w-4 h-4" aria-hidden="true" />
-                Sign Out
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Sign out
               </button>
             </motion.div>
           )}
