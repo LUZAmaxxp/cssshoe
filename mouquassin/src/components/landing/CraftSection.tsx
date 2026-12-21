@@ -97,6 +97,9 @@ export function CraftSection({ id }: CraftSectionProps) {
           playsInline
           controls={false}
           preload={shouldLoadVideo ? "metadata" : "none"}
+          poster={media.url.includes("res.cloudinary.com") && media.url.includes("/video/upload/") ? media.url.replace("/video/upload/", "/video/upload/so_0/f_auto,q_auto/").replace(/\.(mp4|webm)(\?.*)?$/i, ".jpg") : undefined}
+          aria-hidden="true"
+          tabIndex={-1}
           className="absolute inset-0 h-full w-full object-cover pointer-events-none"
         >
           {shouldLoadVideo && <source src={media.url} />}
