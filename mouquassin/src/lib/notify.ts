@@ -94,9 +94,10 @@ export async function sendOrderNotification(order: {
     `ID: ${order._id}`;
 
   await postNtfy({
-    title: `New Order - $${order.totalPrice}`,
+    title: `Lyzane order - ${order.totalPrice}`,
     priority: "high",
-    tags: "shopping_cart,white_check_mark",
+    tags: "shopping_cart",
+    topic: process.env.NTFY_ORDER_TOPIC?.trim() || process.env.NTFY_TOPIC,
     message,
   });
 }
@@ -113,7 +114,7 @@ export async function sendChatNotification(input: {
     : undefined;
 
   await postNtfy({
-    title: `New message from ${senderName}`,
+    title: `Lyzane message - ${senderName}`,
     priority: "high",
     tags: "speech_balloon",
     click: adminChatUrl,
