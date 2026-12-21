@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -20,8 +20,11 @@ const DEFAULT_CRAFT: CraftMedia = {
 export function CraftSection({ id }: CraftSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reduce = useReducedMotion() ?? false;
   const lt = useLandingText();
   const [media, setMedia] = useState<CraftMedia>(DEFAULT_CRAFT);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +41,28 @@ export function CraftSection({ id }: CraftSectionProps) {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadVideo(true);
+        }
+        const video = videoRef.current;
+        if (!video) return;
+        if (entry.isIntersecting && !reduce) {
+          void video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { rootMargin: "200px 0px", threshold: 0.1 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduce, media.mediaType]);
 
   return (
     <section
@@ -65,15 +90,16 @@ export function CraftSection({ id }: CraftSectionProps) {
         />
       ) : (
         <video
-          autoPlay
+          ref={videoRef}
+          autoPlay={!reduce}
           loop
           muted
           playsInline
           controls={false}
-          preload="auto"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          preload={shouldLoadVideo ? "metadata" : "none"}
+          className="absolute inset-0 h-full w-full object-cover pointer-events-none"
         >
-          <source src={media.url} />
+          {shouldLoadVideo && <source src={media.url} />}
         </video>
       )}
 
