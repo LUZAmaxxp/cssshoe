@@ -137,7 +137,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
           </div>
 
           {/* Mobile pill */}
-          <div className={`md:hidden rounded-full border backdrop-blur-xl transition-all duration-300 ${mobileGlass}`}>
+          <div className={`md:hidden rounded-full border backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ${mobileGlass}`}>
             <div className="flex h-14 items-center justify-between px-4">
               <Link href="/" className="flex min-w-0 items-center gap-1.5" onClick={() => setMenuOpen(false)}>
                 <Image src={assets.logo} alt="Lyzane" width={120} height={40} className="h-7 w-auto" priority />
@@ -171,7 +171,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               menuOpen ? "mt-2 max-h-[520px] opacity-100" : "pointer-events-none mt-0 max-h-0 opacity-0"
             }`}
           >
-            <div className="rounded-[24px] border border-cream/12 bg-charcoal/72 px-4 py-4 shadow-[0_16px_40px_rgba(0,0,0,0.24)] backdrop-blur-xl">
+            <div className="rounded-[24px] border border-cream/12 bg-charcoal/72 px-4 py-4 shadow-[0_16px_40px_rgba(0,0,0,0.24)] backdrop-blur-md">
               <div className="pb-4">
                 <SearchModal />
               </div>
