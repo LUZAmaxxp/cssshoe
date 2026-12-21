@@ -31,10 +31,18 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
   useEffect(() => {
     if (alwaysSolid) return;
-    const handleScroll = () => setScrolled(window.scrollY > 100);
+    const handleScroll = () => {
+      // Keep navbar transparent through the hero; switch only after hero has fully scrolled past.
+      const threshold = Math.max(window.innerHeight - 72, 120);
+      setScrolled(window.scrollY > threshold);
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, [alwaysSolid]);
 
   useEffect(() => {
@@ -137,7 +145,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
           </div>
 
           {/* Mobile pill */}
-          <div className={`md:hidden rounded-full border backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ${mobileGlass}`}>
+          <div className={`md:hidden rounded-full border backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${mobileGlass}`}>
             <div className="flex h-14 items-center justify-between px-4">
               <Link href="/" className="flex min-w-0 items-center gap-1.5" onClick={() => setMenuOpen(false)}>
                 <Image src={assets.logo} alt="Lyzane" width={120} height={40} className="h-7 w-auto" priority />
