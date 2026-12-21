@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Menu, X, ShoppingBag, User, Globe } from "lucide-react";
 import { useCartStore } from "@/stores/cart";
 import { CartDrawer } from "@/components/shop/CartDrawer";
@@ -28,6 +29,13 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
   const cartHydrated = useCartHydrated();
   const { locale, setLocale, t } = useLocale();
   const navRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+  const [prevCount, setPrevCount] = useState(totalItemsCount);
+  const [badgeBump, setBadgeBump] = useState(0);
+  if (cartHydrated && prevCount !== totalItemsCount) {
+    setPrevCount(totalItemsCount);
+    setBadgeBump((b) => b + 1);
+  }
 
   useEffect(() => {
     if (alwaysSolid) return;
@@ -71,8 +79,8 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
   const isSolid = alwaysSolid || scrolled;
   const mobileGlass = isSolid || menuOpen
-    ? "bg-charcoal/72 border-cream/12 shadow-[0_8px_32px_rgba(0,0,0,0.22)]"
-    : "bg-charcoal/28 border-cream/14 shadow-[0_8px_24px_rgba(0,0,0,0.12)]";
+    ? "bg-charcoal/88 border-cream/12 shadow-[0_8px_32px_rgba(0,0,0,0.22)]"
+    : "bg-charcoal/35 border-cream/14 shadow-[0_8px_24px_rgba(0,0,0,0.12)]";
 
   const navLinks = [
     { href: "/shop", label: t("nav.shop") },
@@ -86,12 +94,12 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
       <nav className="fixed inset-x-0 top-0 z-50 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-0 md:pt-0">
         <div ref={navRef} className="mx-auto max-w-[1400px] md:max-w-none">
           {/* Desktop bar */}
-          <div
-            className={`hidden md:block transition-colors duration-500 ${
-              isSolid ? "bg-charcoal border-b border-cream/10" : "bg-transparent"
-            }`}
-          >
-            <div className="container mx-auto flex h-20 items-center justify-between px-8">
+          <div className="relative hidden md:block">
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 border-b border-cream/10 bg-charcoal transition-opacity duration-500 ${isSolid ? "opacity-100" : "opacity-0"}`}
+            />
+            <div className="container relative mx-auto flex h-20 items-center justify-between px-8">
               <Link href="/" className="flex items-center gap-1.5">
                 <Image src={assets.logo} alt="Lyzane" width={120} height={40} className="h-8 w-auto" priority />
                 <Image src={assets.wordmark} alt="Lyzane" width={250} height={50} className="h-6 w-auto" priority />
@@ -135,9 +143,15 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                 <button onClick={() => setCartOpen(true)} className="relative p-2 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
                   <ShoppingBag className="h-4 w-4" />
                   {cartHydrated && totalItemsCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-burgundy text-[9px] text-white">
+                    <motion.span
+                      key={`${totalItemsCount}-${badgeBump}`}
+                      initial={reduceMotion || badgeBump === 0 ? false : { scale: 1.4 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-burgundy text-[9px] text-white"
+                    >
                       {totalItemsCount}
-                    </span>
+                    </motion.span>
                   )}
                 </button>
               </div>
@@ -145,7 +159,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
           </div>
 
           {/* Mobile pill */}
-          <div className={`md:hidden rounded-full border backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${mobileGlass}`}>
+          <div className={`md:hidden rounded-full border transition-[background-color,border-color,box-shadow] duration-500 ${mobileGlass}`}>
             <div className="flex h-14 items-center justify-between px-4">
               <Link href="/" className="flex min-w-0 items-center gap-1.5" onClick={() => setMenuOpen(false)}>
                 <Image src={assets.logo} alt="Lyzane" width={120} height={40} className="h-7 w-auto" priority />
@@ -156,9 +170,15 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                 <button onClick={() => setCartOpen(true)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
                   <ShoppingBag className="h-[18px] w-[18px]" />
                   {cartHydrated && totalItemsCount > 0 && (
-                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-burgundy px-1 text-[9px] leading-none text-white">
+                    <motion.span
+                      key={`${totalItemsCount}-${badgeBump}`}
+                      initial={reduceMotion || badgeBump === 0 ? false : { scale: 1.4 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+                      className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-burgundy px-1 text-[9px] leading-none text-white"
+                    >
                       {totalItemsCount}
-                    </span>
+                    </motion.span>
                   )}
                 </button>
                 <button

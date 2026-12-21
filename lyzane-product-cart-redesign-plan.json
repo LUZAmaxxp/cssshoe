@@ -1,0 +1,254 @@
+{
+  "task": "Redesign ONLY the product detail page, the cart drawer, checkout, order confirmation and the shared motion layer of the Lyzane storefront, on desktop and mobile.",
+  "design_reference": {
+    "canvas": "https://claude.ai/artifact/1LxWWd4XW2MJo5HzBECGmh",
+    "desktop_boards": ["Product", "Cart drawer", "Checkout", "Order confirmed", "Motion lab (looping demos of each animation)"],
+    "mobile_boards": ["Mobile product (first screen)", "Mobile product, size required (scrolled)", "Mobile bag (bottom sheet)", "Mobile checkout", "Mobile order confirmed"],
+    "note": "Visual reference only. Re-implement with the existing tokens, components and i18n. Do not copy inline styles. Names, prices and counts are samples. Photo areas are placeholders for real product images."
+  },
+  "scope": {
+    "in": [
+      "src/app/(shop)/shop/[slug]/page.tsx, src/components/shop/ProductDetail.tsx, src/components/shop/ProductGallery.tsx",
+      "src/components/shop/CartDrawer.tsx",
+      "src/app/(shop)/checkout/page.tsx",
+      "Order confirmation page (src/app/order/[id], read it first)",
+      "Shared motion layer (new): src/lib/motion.ts and small components under src/components/motion/",
+      "One tiny addition in src/components/layout/Navbar.tsx: the bag count badge bump animation only",
+      "src/lib/store-config.ts (new), src/app/globals.css (focus ring, reduced-motion helpers), src/locales/{en,ar,fr}.json"
+    ],
+    "out": [
+      "Shop listing page, ProductCard, filters (not part of this plan)",
+      "Navbar layout, announcement bar, footer, SearchModal",
+      "Hero, intro and all landing sections",
+      "Admin area, all API routes, the order payload, cart and wishlist store shapes, tracking events (Meta pixel, Vercel analytics), SEO metadata and JSON-LD"
+    ]
+  },
+  "first_step": "Read every file in scope plus src/stores/cart.ts, src/stores/wishlist.ts, the locale files and the order confirmation page. Report: current props, what data the PDP receives (images, colors, sizes, stock, category), what the cart items store (image, name, size, color, price, qty), and which proposals below are blocked by missing data. Record baseline checks (tsc, eslint, vitest, build) before editing.",
+  "ui_principles": [
+    "One primary action per view: Add to bag, Checkout, Continue (steps), Place order. Everything else is outline or text.",
+    "Proximity: price beside the name, trust copy under the price, size feedback directly under the size grid.",
+    "Hick's law: checkout shows one open step at a time. Details, delivery and care live in accordions.",
+    "Visible system status: every action gets feedback in place (button morph, badge bump, progress bar). No toasts for add to bag, no auto-opening drawers.",
+    "Fitts's law and thumb reach: primary buttons 52px high, sticky bottom bars on mobile, touch targets 44px minimum.",
+    "Error prevention: size required before add, stock-aware sizes, inline validation on blur, idempotent add-to-cart.",
+    "Honesty: scarcity and delivery claims only from real data.",
+    "Peak-end: the confirmation page is the emotional end of the journey, warm and clear about what happens next."
+  ],
+  "design_tokens": {
+    "use_existing": "cream #f2ede6, charcoal #0d0c0a, brass #c9a876, brass-dark #7d6238 (small accent text on cream), burgundy #722f37, card #faf7f2, border #d8d0c4, muted #5c574f. Playfair for headings, Inter for UI.",
+    "buttons": "Primary solid charcoal (hover brass-dark). Commitment (Checkout in the bag, Place order): solid burgundy (hover charcoal). Secondary outline charcoal. Height 52px, text-[11px] tracking-[0.2em] uppercase. Step navigation ('Continue to review') is solid charcoal, only the final submit is burgundy.",
+    "inputs": "Square, 48px, border #d8d0c4, bg white, brass focus ring, labels above (text-sm font-medium).",
+    "shared_constants": "Create src/lib/store-config.ts with FREE_DELIVERY_THRESHOLD = 1000 and LOW_STOCK_THRESHOLD = 3. All components that mention the threshold read from it."
+  },
+  "motion_spec": {
+    "tokens": "Create src/lib/motion.ts exporting: EASE = [0.25, 0.1, 0.25, 1]; durations { feedback: 0.25, hover: 0.35, reveal: 0.9, progress: 0.6, draw: 0.7 }; STAGGER = 0.1. Reuse the existing drawer spring, do not add new springs.",
+    "primitives_to_build": [
+      {
+        "name": "useAddFeedback (hook) and the button label morph",
+        "behavior": "On add, state goes idle to added to idle (2s hold). Label swap: outgoing label rises 10px and fades, incoming rises from 10px, 250ms. Idempotent: a second tap never doubles quantity (keep ensureItem semantics). Announce 'Added to bag' in a polite aria-live region. No toast, the drawer stays closed."
+      },
+      {
+        "name": "Bag badge bump",
+        "behavior": "When the cart count changes, the badge scales to 1.4x and back in 300ms (framer-motion keyframes keyed to the count). Only on increases and decreases after hydration, never on first render. This is the only change allowed in Navbar.tsx."
+      },
+      {
+        "name": "HeartButton",
+        "behavior": "Optimistic toggle. Fill burgundy with a 1.25x pop and a soft ring over 400ms. On API failure roll back and shake once. aria-pressed always set. 44px minimum target on mobile."
+      },
+      {
+        "name": "FreeDeliveryProgress",
+        "behavior": "Props: subtotal. Bar width animates 600ms (brass fill on a #e6dfd3 track). Text 'Add {n} DH for free delivery'. At or above the threshold the text becomes 'You have free delivery' and the bar fills charcoal. Used in the cart drawer and the checkout summary."
+      },
+      {
+        "name": "DrawCheck",
+        "behavior": "SVG circle outline draws (stroke-dashoffset, 700ms) then the brass tick draws (500ms), once. Under reduced motion render the final state."
+      },
+      {
+        "name": "Reveal",
+        "behavior": "Wrapper for opacity 0 to 1 and y 24 to 0, 900ms, once, margin -100px, stagger via delay prop."
+      }
+    ],
+    "other_interactions": [
+      "Size required: if sizes exist and none is chosen, do not add. The size row shakes once (x 0, 6, -6, 0 over 300ms), the size chips show a burgundy border, and the message 'Select a size to continue' appears under the grid and is announced with role='alert'. On mobile scroll the grid into view.",
+      "Cart drawer item rows rise in with a 0.05s stagger on open. Removing an item collapses its row in 250ms and shows an 'Undo' text link for 4s in place of the row (no toast).",
+      "Checkout steps: completing a step collapses it into a one-line summary with an 'Edit' link and opens the next (height animation 300ms), focus moves to the first field of the opened step.",
+      "Gallery: cross-fade between images 300ms, hover zoom on desktop."
+    ],
+    "reduced_motion": "Under prefers-reduced-motion: no shake, no bump, no pop, no stagger, no draw animation (render final state), no image zoom or cross-fade (instant swap), drawer and sheets fade only. Use useReducedMotion for framer-motion pieces and a media query for CSS.",
+    "never": "No bounce or spring on page content, no auto-opening drawers, no toasts for add to bag, no parallax on these pages.",
+    "excluded_from_this_plan": "The product card hover with quick add belongs to the shop listing, which is not part of this task. Build the primitives above so it can reuse them later."
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Preparation and shared layer",
+      "tasks": [
+        "Do the first_step reading and report.",
+        "Create src/lib/store-config.ts and src/lib/motion.ts.",
+        "Build the motion primitives in src/components/motion/ (HeartButton, FreeDeliveryProgress, DrawCheck, Reveal) and the useAddFeedback hook. Unit test the pure parts (progress and remaining math, hook state transitions).",
+        "Add the bag badge bump to Navbar.tsx (only that)."
+      ],
+      "done_when": "Primitives exist, are used nowhere yet except the badge, and all baseline checks still pass."
+    },
+    {
+      "id": "P1",
+      "name": "Product detail (desktop and mobile)",
+      "files": ["src/app/(shop)/shop/[slug]/page.tsx", "ProductDetail.tsx", "ProductGallery.tsx"],
+      "desktop": {
+        "layout": "Breadcrumb row (Shop / Category / Name). Two columns lg:grid-cols-[1.2fr_1fr] gap-18 inside the page container. Left: vertical thumbnail rail (72x90, active has an outline) plus the main image (aspect-[4/5]) with a counter pill '1 / N' and a zoom affordance. Right: a sticky column (top offset below the navbar).",
+        "info_order": [
+          "Category eyebrow in brass-dark",
+          "H1 serif text-4xl lg:text-5xl",
+          "Price text-xl, and the out-of-stock label when applicable",
+          "Trust row 'Free delivery over {threshold} DH' and '14-day returns' (text-[10px] uppercase muted) between hairlines",
+          "Colour label with swatches, only when more than one colour. Selecting a colour swaps images and sizes and resets the size.",
+          "Size label with a 'Size guide' link and a size grid of 52px squares. Selected: charcoal border and tint. Unavailable: muted with a line-through. A low-stock line only when the selected size has stock between 1 and LOW_STOCK_THRESHOLD: 'Only {n} left in size {size}.'",
+          "CTA row: 'Add to bag' (solid, flex-1) and HeartButton (52px square). Below: 'Buy now' (outline, full width) which adds and routes to /checkout.",
+          "WhatsApp line 'Questions about this pair? Ask the atelier on WhatsApp' using the existing env-driven number, target _blank with rel='noopener noreferrer'",
+          "Accordions Details (open by default), Delivery and returns, Care. Buttons with aria-expanded and aria-controls and animated height."
+        ]
+      },
+      "mobile": {
+        "first_screen": "Header 56px (menu, wordmark, bag with badge). Gallery full-bleed aspect-[4/5] with scroll-snap swipe, dot indicators at the bottom (active dot is a 18px pill), and the HeartButton overlaid top-right (44px, cream at 92%). Below: category eyebrow, then name and price on one row (price aligned to the end), then the size row (48px chips). A sticky bottom bar (h-[88px], cream at 96%, top hairline) shows price, 'Size 41' and 'Add to bag' (flex-1, 52px).",
+        "scrolled_state": "After the inline CTA is visible the sticky bar hides. Layout in order: name and price, trust row, colour swatches (40px), size label with Size guide link, size chips (wrap), the size message, 'Add to bag' full width, then a row with HeartButton (52px) and 'Buy now' (flex-1), the WhatsApp link, then accordions.",
+        "size_required_state": "When Add is tapped without a size: chips get a burgundy border, 'Select a size to continue' in burgundy appears under the chips, the row shakes once and scrolls into view. The sticky bar button triggers the same behavior.",
+        "sticky_bar_logic": "IntersectionObserver on the inline CTA: when it is out of view and the page is scrolled past the gallery, the bar slides up (250ms). It slides down when the CTA is in view. Use env(safe-area-inset-bottom) and add bottom padding to the page equal to the bar height. Hide the bar when the size guide or lightbox is open."
+      },
+      "keep": "generateMetadata, Product JSON-LD, trackProductView, Meta ViewContent and AddToCart events, idempotent add logic, Buy now flow, related products section ('You may also like', horizontal scroll on mobile).",
+      "gallery": "Lightbox stays (Esc and arrows, scroll lock). Add the desktop hover zoom and the mobile swipe. Missing image shows the M monogram.",
+      "size_guide_modal": "Add role='dialog', aria-modal, focus trap, Escape to close, focus returns to the trigger.",
+      "skeleton": "Add a media skeleton to the PDP loading state (aspect-[4/5] block plus info bars).",
+      "done_when": "Every purchase path works, the sticky bar appears and hides at the right moments, the size-required state works by mouse, touch and keyboard."
+    },
+    {
+      "id": "P2",
+      "name": "Cart drawer (desktop drawer, mobile bottom sheet)",
+      "file": "src/components/shop/CartDrawer.tsx",
+      "desktop": [
+        "Keep the right-side drawer, the spring and the backdrop. Width max-w-[460px], bg #faf7f2, header 'Your bag (n)' with a close button (aria-label).",
+        "Show the real product thumbnail from item.image (80x100, object-cover). Fall back to the M monogram only when no image is stored. This fixes the current placeholder block.",
+        "FreeDeliveryProgress under the header, only if free delivery over the threshold is confirmed policy.",
+        "Line item: name and price on one row, 'Size 41 · Colour' muted, quantity stepper (32px buttons) and a 'Remove' text link with the undo behavior. Quantities change only here.",
+        "Optional 'Complete the look' row with up to 2 related products, only if they can be fetched with an existing endpoint. Otherwise omit it.",
+        "Footer: Subtotal, a muted line 'Delivery is free over {threshold} DH.', a full-width burgundy 'Checkout · {n} DH' button, and a 'Continue shopping' text link.",
+        "Empty state: 'Your bag is empty' with a 'Browse the collection' button and links to the three categories."
+      ],
+      "mobile": [
+        "Below md the bag is a bottom sheet instead of a side drawer: fixed bottom-0 inset-x-0, height about 92% of the viewport (max 92dvh), rounded-t-3xl, grabber (40x4) at the top, backdrop charcoal at 50%.",
+        "Header: title 'Your bag (n)' and a 44px close button. Progress under it.",
+        "List area scrolls. Items: thumbnail 72x90, name and price row, size and colour line, stepper with 40px buttons, Remove link with a 44px tap area.",
+        "Sticky footer inside the sheet: Subtotal row, one muted line, full-width burgundy Checkout button, 'Continue shopping' link, bottom padding includes env(safe-area-inset-bottom).",
+        "Close by backdrop tap, Escape, the close button, and a swipe down on the grabber or header (drag with the existing spring, close when released past 120px or with enough velocity). Lock body scroll while open."
+      ],
+      "accessibility": "role='dialog', aria-modal, aria-label 'Your bag', focus trap, focus returns to the bag button. In RTL the desktop drawer opens from the left.",
+      "done_when": "Cart persistence (zustand lyzane-cart) and the checkout link behave as before, thumbnails render, the sheet works on touch."
+    },
+    {
+      "id": "P3",
+      "name": "Checkout (desktop and mobile)",
+      "file": "src/app/(shop)/checkout/page.tsx",
+      "shared": [
+        "Steps over the SAME react-hook-form instance and zod schema (presentation only): 1 Contact (name, phone, optional email), 2 Delivery (address search, map, address text), 3 Review and place order. Step gating uses form.trigger() on the step's fields. Do not change field names, validation rules or the payload sent to /api/orders.",
+        "Delivery: keep the Leaflet map (dynamic, ssr false) with click-to-pick and the draggable burgundy pin, default Casablanca. Add a 'Use my location' button using navigator.geolocation only on click, with a clear message when permission is denied.",
+        "Inline errors on blur under the field (role='alert' for the form-level message), valid fields show a small check. OUT_OF_STOCK shows a form-level alert above the submit button with a link back to the bag.",
+        "Keep InitiateCheckout tracking (once per non-empty cart visit), clearCart and router.replace to /order/[id] on success, and the empty-cart state with a burgundy 'Browse the shop' button.",
+        "Copy 'Pay when your order arrives' appears ONLY after the owner confirms it is the real payment method. 'We confirm every order by phone or WhatsApp before it ships.' stays."
+      ],
+      "desktop": "Simplified header (back to bag at the start, centered wordmark, WhatsApp help at the end, no main navigation). Step indicator row (Contact ✓, Delivery, Review). Layout lg:grid-cols-[1fr_420px] gap-14 inside max-w-[1200px]. Left: step cards (collapsed steps show a one-line summary and 'Edit'; the open step has a charcoal border and bg #faf7f2). Right: sticky summary card with thumbnails, FreeDeliveryProgress when relevant, Total and the burgundy 'Place order · {n} DH' button.",
+      "mobile": {
+        "header": "56px: back arrow to the bag (44px), centered wordmark, help link (WhatsApp).",
+        "progress": "Three-segment bar (3px, completed segments charcoal) with the label 'Step 2 of 3 · Delivery' under it.",
+        "order_summary": "A collapsible row directly under the progress: 'Order summary ▾' on the start and the total on the end, expands to show the items and totals (animated height 300ms).",
+        "steps": "Same one-open-at-a-time cards. Fields are 48px, the map is 170px high with 'Use my location' (44px) overlaid at the bottom-start. Address textarea 64px.",
+        "sticky_bar": "Bottom bar (h-[88px], cream at 96%, top hairline) with the total at the start and the primary button at the end. Steps 1 and 2: solid charcoal 'Continue' or 'Continue to review'. Step 3: burgundy 'Place order · {n} DH'. The bar sits above the on-screen keyboard (use visualViewport or position sticky) and never covers the focused field (scroll it into view).",
+        "behavior": "When the keyboard is open hide the sticky bar total text and keep only the button, or let the bar scroll with the page, whichever avoids covering the input."
+      },
+      "done_when": "An order can be placed end to end on desktop and mobile with the same payload, all validation messages still appear and step navigation works by keyboard."
+    },
+    {
+      "id": "P4",
+      "name": "Order confirmation (desktop and mobile)",
+      "file": "src/app/order/[id] (read it first)",
+      "tasks": [
+        "Centered column max-w-[640px]: DrawCheck, serif heading 'Thank you, {first name}.' (text-5xl desktop, text-4xl mobile), 'Your order #{last 8 chars uppercase} has been received.'.",
+        "Order card with thumbnails, sizes, quantities and total. Keep the guest-safe projection: no email or phone.",
+        "'What happens next' list with three steps from locale keys: we contact you by phone or WhatsApp to confirm, your pair is prepared in the atelier in Fez, delivery takes 2 to 5 business days. Keep the wording consistent with the real process. Dots: burgundy for the current step, brass for the next ones.",
+        "Actions: 'Chat on WhatsApp' (outline) and 'Continue shopping' (solid charcoal). Desktop: side by side. Mobile: stacked in a bottom area with safe-area padding.",
+        "Headline and the list rise with 0.1s stagger after the check finishes drawing. Keep the status pill if it exists today."
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Polish",
+      "tasks": [
+        "Global focus-visible rule (brass outline, 2px, offset 2px) in globals.css.",
+        "Verify every reduced-motion rule from motion_spec.",
+        "Check empty, loading and error states on every page in scope, with missing images (monogram) and out-of-stock products and sold-out sizes.",
+        "Unify overlay z-index tiers for the drawer or sheet, size guide, lightbox and the mobile sticky bars, and document the final scale in the report."
+      ]
+    }
+  ],
+  "i18n_and_rtl": [
+    "Every new user-facing string goes into src/locales/en.json, ar.json and fr.json with surgical edits only (never reformat). Natural Arabic and French, not literal translations.",
+    "Group new keys under the existing groups (product, cart, checkout, order). Remove unused keys only when nothing references them.",
+    "RTL: logical properties (ms, me, ps, pe, start, end). Desktop drawer opens from the left, the bottom sheet is unaffected, arrows flip, sticky bars and the thumbnail rail mirror, motion x offsets mirror.",
+    "Prices stay '{n} DH' anchored LTR inside RTL text."
+  ],
+  "accessibility": [
+    "All icon-only buttons have aria-labels. Size chips and swatches are buttons with aria-pressed and a text label for unavailable states (not color only).",
+    "Dialogs (drawer, bottom sheet, size guide, lightbox) have role='dialog', aria-modal, a focus trap, Escape to close and focus restoration.",
+    "Accordions: button with aria-expanded and aria-controls. Collapsible order summary the same.",
+    "Form errors use role='alert' and aria-describedby on the input.",
+    "Cart changes are announced through a polite aria-live region (there is no toast).",
+    "Touch targets at least 44px, sticky bars respect safe areas, contrast uses brass-dark for small accent text on cream."
+  ],
+  "performance": [
+    "next/image everywhere with correct sizes. Only the first PDP image uses priority.",
+    "Reserve space with aspect ratios to avoid layout shift. Skeletons mirror final layouts.",
+    "Dynamic-import the lightbox, size guide and the map (map already dynamic).",
+    "Passive listeners and IntersectionObserver for the sticky bar. No scroll-linked JS animation on these pages."
+  ],
+  "constraints": [
+    "Next.js App Router (params and searchParams are Promises), React, TypeScript, Tailwind CSS v4 (tokens in globals.css, no tailwind.config), framer-motion, zustand stores, react-hook-form + zod.",
+    "No new dependencies and no new fonts.",
+    "Do not change APIs, the order payload, cart or wishlist store shapes, tracking events, SEO metadata or JSON-LD.",
+    "Do not touch anything listed under scope.out.",
+    "Preserve en, ar and fr, RTL and the 'DH' price format.",
+    "New props on shared components are optional with defaults that preserve current rendering.",
+    "If something conflicts with the codebase or needs missing data, keep the codebase behavior, skip that item and list it in the report. Never invent data (stock counts, delivery times, payment methods)."
+  ],
+  "owner_confirmations_needed": [
+    "Is the real payment method pay on delivery? (controls the 'Pay when your order arrives' line)",
+    "Is free delivery over 1000 DH real policy for every order? (controls the progress bar and the trust row)",
+    "Should 'Complete the look' in the bag exist? If yes, which products should it suggest?"
+  ],
+  "tests": [
+    "Add vitest tests for new pure helpers: free-delivery remaining and progress, low-stock message selection, order number formatting, add-feedback state transitions.",
+    "Add component tests only if the repo already tests components. Existing tests (52) must still pass."
+  ],
+  "verification": [
+    "npx prettier --write/check on changed files",
+    "npx tsc --noEmit",
+    "npx eslint <changed files> (baseline: 1 warning in ProductGallery, do not add new ones)",
+    "npx vitest run",
+    "npx next build",
+    "Manual: 360px, 390px, 768px, 1280px, 1440px, Chrome and Safari (including iOS Safari for the sticky bars and the keyboard), en/ar/fr with RTL, reduced motion on, keyboard only through PDP purchase, bag, checkout and confirmation, empty bag, out-of-stock product, sold-out size, missing images."
+  ],
+  "note": "Shell on this machine: no '&&' or '||'; run each command separately. Do not prefix paths with backslashes (quote them).",
+  "acceptance_criteria": [
+    "Only the files in scope changed. Shop listing, navbar layout, landing and admin are untouched.",
+    "PDP matches the design on desktop and mobile, the sticky mobile bar works, Add to bag gives in-place feedback and never doubles quantity, the size-required state works.",
+    "Cart is a drawer on desktop and a bottom sheet on mobile, with real thumbnails and the free-delivery progress if confirmed.",
+    "Checkout works end to end with the same payload, using the stepped layout, the sticky summary on desktop and the collapsible summary plus sticky bar on mobile.",
+    "Confirmation page shows the animated check, next steps and no personal data beyond what is safe today.",
+    "All strings exist in en, ar and fr and layouts mirror in RTL. Reduced-motion users see no motion effects. All checks pass."
+  ],
+  "final_report_format": [
+    "Files created, changed and untouched (confirm shop listing, landing and admin untouched)",
+    "Which proposals were skipped because data or owner confirmation was missing",
+    "Deviations from this plan and why",
+    "Final overlay z-index scale",
+    "Check results (prettier, tsc, eslint, vitest, build)",
+    "Open items"
+  ]
+}

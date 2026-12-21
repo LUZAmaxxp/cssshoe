@@ -1,6 +1,7 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -26,6 +27,14 @@ function ClickPicker({ onPick }: { onPick: (p: LatLng) => void }) {
   return null;
 }
 
+function Recenter({ position }: { position: LatLng }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView([position.lat, position.lng], map.getZoom(), { animate: true });
+  }, [map, position.lat, position.lng]);
+  return null;
+}
+
 interface DeliveryMapProps {
   position: LatLng;
   onPick: (p: LatLng) => void;
@@ -34,18 +43,19 @@ interface DeliveryMapProps {
 /** Click the map or drag the pin to set the delivery point. */
 export function DeliveryMap({ position, onPick }: DeliveryMapProps) {
   return (
-    <div className="rounded-lg overflow-hidden border border-border">
+    <div className="overflow-hidden border border-border">
       <MapContainer
         center={[position.lat, position.lng]}
         zoom={13}
         scrollWheelZoom={false}
-        className="h-64 w-full"
+        className="h-[170px] w-full md:h-64"
         style={{ background: "#e5e7eb" }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <Recenter position={position} />
         <ClickPicker onPick={onPick} />
         <Marker
           position={[position.lat, position.lng]}

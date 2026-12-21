@@ -1,0 +1,2 @@
+export const FREE_DELIVERY_THRESHOLD = 1000;
+export const LOW_STOCK_THRESHOLD = 3;

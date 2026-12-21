@@ -1,22 +1,205 @@
 "use client";
 
-import { useCartStore } from "@/stores/cart";
-import { X, Minus, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useCartStore, type CartItem } from "@/stores/cart";
+import { X, Minus, Plus } from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { motion, AnimatePresence, useReducedMotion, useDragControls } from "framer-motion";
 import { useLocale } from "@/i18n/context";
+import { FREE_DELIVERY_THRESHOLD } from "@/lib/store-config";
+import { drawerSpring, EASE } from "@/lib/motion";
+import { FreeDeliveryProgress } from "@/components/motion/FreeDeliveryProgress";
 
 interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
 }
 
+type PendingRemoval = { item: CartItem; index: number };
+
 export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const items = useCartStore((s) => s.items);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
+  const ensureItem = useCartStore((s) => s.ensureItem);
   const totalPrice = useCartStore((s) => s.totalPrice);
+  const totalItems = useCartStore((s) => s.totalItems);
   const { t } = useLocale();
+  const reduce = useReducedMotion() ?? false;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dragControls = useDragControls();
+  const [pending, setPending] = useState<PendingRemoval | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const getRoot = () => {
+      const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-panel="true"]'));
+      return nodes.find((n) => n.offsetParent !== null) || nodes[0] || null;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        const root = getRoot();
+        if (!root) return;
+        const focusables = Array.from(root.querySelectorAll<HTMLElement>("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")).filter((n) => !n.hasAttribute("disabled"));
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (!open && pending) setPending(null);
+  }
+
+  useEffect(() => () => { if (undoTimer.current) clearTimeout(undoTimer.current); }, []);
+
+  const scheduleRemove = (item: CartItem, index: number) => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    removeItem(item.productId, item.size);
+    setPending({ item, index });
+    undoTimer.current = setTimeout(() => setPending(null), 4000);
+  };
+
+  const undoRemove = () => {
+    if (!pending) return;
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    // restore by ensuring then setting quantity
+    ensureItem({ productId: pending.item.productId, name: pending.item.name, price: pending.item.price, size: pending.item.size, image: pending.item.image });
+    if (pending.item.quantity > 1) {
+      // ensureItem sets qty 1 only when missing; we need original qty
+      updateQuantity(pending.item.productId, pending.item.size, pending.item.quantity);
+    }
+    setPending(null);
+  };
+
+  const count = totalItems();
+  const total = totalPrice();
+  const title = t("cart.yourBagCount").replace("{count}", String(count));
+
+  const body = (
+    <>
+      <div className="flex items-center justify-between border-b border-border px-5 py-5">
+        <h2 className="text-[11px] uppercase tracking-[0.2em] text-charcoal">{title}</h2>
+        <button ref={closeRef} onClick={onClose} aria-label={t("cart.closeBag")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-charcoal/5 hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-5 py-5">
+        {items.length > 0 && (
+          <FreeDeliveryProgress
+            subtotal={total}
+            threshold={FREE_DELIVERY_THRESHOLD}
+            className="mb-6"
+            labels={{
+              remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)),
+              unlocked: t("cart.freeDeliveryUnlocked"),
+            }}
+          />
+        )}
+
+        {pending && (
+          <div className="mb-4 flex items-center justify-between gap-4 border border-border bg-cream px-4 py-3 text-sm">
+            <span className="text-muted-foreground">{t("cart.remove")} � {pending.item.name}</span>
+            <button type="button" onClick={undoRemove} className="text-[11px] uppercase tracking-[0.14em] text-charcoal underline underline-offset-4">{t("cart.undo")}</button>
+          </div>
+        )}
+
+        {items.length === 0 ? (
+          <div className="py-14 text-center">
+            <p className="font-heading text-3xl text-charcoal">{t("cart.empty")}</p>
+            <Link href="/shop" onClick={onClose} className="mt-6 inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream">
+              {t("cart.browseCollection")}
+            </Link>
+            <div className="mt-6 flex justify-center gap-4 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              <Link href="/shop?category=tuxedo" onClick={onClose} className="hover:text-charcoal">Tuxedo</Link>
+              <Link href="/shop?category=moccasin" onClick={onClose} className="hover:text-charcoal">Moccasin</Link>
+              <Link href="/shop?category=accessories" onClick={onClose} className="hover:text-charcoal">Accessories</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <AnimatePresence initial={false}>
+              {items.map((item, index) => (
+                <motion.div
+                  key={`${item.productId}-${item.size}`}
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: EASE, delay: reduce ? 0 : Math.min(index * 0.05, 0.2) }}
+                  className="flex gap-4 border-b border-border/70 pb-5"
+                >
+                  <div className="relative h-[100px] w-[80px] shrink-0 overflow-hidden bg-[#ece7df]">
+                    {item.image ? (
+                      <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center font-heading text-2xl text-muted-foreground/40">M</div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-medium text-charcoal">{item.name}</h3>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{t("cart.size")}: {item.size}</p>
+                      </div>
+                      <p className="shrink-0 text-sm text-charcoal">{item.price} DH</p>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <div className="inline-flex items-center border border-border">
+                        <button type="button" aria-label={t("cart.decreaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="w-8 text-center text-sm text-charcoal" aria-live="polite">{item.quantity}</span>
+                        <button type="button" aria-label={t("cart.increaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <button type="button" onClick={() => scheduleRemove(item, index)} className="min-h-11 px-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-transparent underline-offset-4 transition-colors hover:text-charcoal hover:decoration-border focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                        {t("cart.remove")}
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
+
+      {items.length > 0 && (
+        <div className="border-t border-border px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)]">
+          <div className="flex items-center justify-between text-sm">
+            <span className="uppercase tracking-[0.14em] text-muted-foreground">{t("cart.subtotal")}</span>
+            <span className="font-medium text-charcoal">{total} DH</span>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{t("cart.deliveryFreeOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD))}</p>
+          <Link href="/checkout" onClick={onClose} className="mt-5 flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+            {t("cart.checkoutWithTotal").replace("{total}", String(total))}
+          </Link>
+          <button type="button" onClick={onClose} className="mt-3 flex min-h-11 w-full items-center justify-center text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-charcoal">
+            {t("cart.continueShopping")}
+          </button>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <AnimatePresence>
@@ -26,99 +209,49 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 bg-black/50 z-50"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 bg-charcoal/50"
             onClick={onClose}
           />
 
+          {/* Desktop drawer */}
           <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-sm bg-white z-50 shadow-2xl flex flex-col"
+            ref={panelRef}
+            data-cart-panel="true"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("cart.yourBag")}
+            initial={reduce ? { opacity: 0 } : { x: "100%" }}
+            animate={reduce ? { opacity: 1 } : { x: 0 }}
+            exit={reduce ? { opacity: 0 } : { x: "100%" }}
+            transition={reduce ? { duration: 0.15 } : drawerSpring}
+            className="fixed inset-y-0 end-0 z-50 hidden w-full max-w-[460px] flex-col bg-[#faf7f2] shadow-2xl md:flex"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <h2 className="text-sm tracking-wider uppercase text-charcoal">{t("cart.title")}</h2>
-              <button onClick={onClose} className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-charcoal transition-colors">
-                <X className="w-4 h-4" />
-              </button>
+            {body}
+          </motion.div>
+
+          {/* Mobile bottom sheet */}
+          <motion.div
+            data-cart-panel="true"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("cart.yourBag")}
+            initial={reduce ? { opacity: 0 } : { y: "100%" }}
+            animate={reduce ? { opacity: 1 } : { y: 0 }}
+            exit={reduce ? { opacity: 0 } : { y: "100%" }}
+            transition={reduce ? { duration: 0.15 } : drawerSpring}
+            drag={reduce ? false : "y"}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.5 }}
+            onDragEnd={(_, info) => { if (info.offset.y > 120 || info.velocity.y > 500) onClose(); }}
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] flex-col rounded-t-3xl bg-[#faf7f2] shadow-2xl md:hidden"
+          >
+            <div className="flex justify-center pb-1 pt-3 touch-none" onPointerDown={(e) => dragControls.start(e)}>
+              <span className="h-1 w-10 rounded-full bg-charcoal/15" aria-hidden="true" />
             </div>
-
-            {/* Items */}
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              {items.length === 0 ? (
-                <p className="text-center text-muted-foreground text-sm py-12">
-                  {t("cart.empty")}
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {items.map((item) => (
-                    <motion.div
-                      key={`${item.productId}-${item.size}`}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex gap-3 pb-4 border-b border-border/50"
-                    >
-                      <div className="w-14 h-14 bg-muted flex-shrink-0 flex items-center justify-center text-xs font-heading rounded">
-                        M
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-medium truncate">{item.name}</h3>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {t("cart.size")}: {item.size}
-                        </p>
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)}
-                              className="w-7 h-7 border border-border flex items-center justify-center hover:border-charcoal transition-colors"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="text-sm w-5 text-center">{item.quantity}</span>
-                            <button
-                              onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)}
-                              className="w-7 h-7 border border-border flex items-center justify-center hover:border-charcoal transition-colors"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="text-sm font-medium">{item.price} DH</span>
-                            <button
-                              onClick={() => removeItem(item.productId, item.size)}
-                              className="text-muted-foreground hover:text-burgundy transition-colors"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            {items.length > 0 && (
-              <div className="border-t border-border px-5 py-4 space-y-3">
-                <div className="flex justify-between text-sm font-medium">
-                  <span className="uppercase tracking-wider text-muted-foreground">{t("cart.total")}</span>
-                  <span>{totalPrice()} DH</span>
-                </div>
-                <Link
-                  href="/checkout"
-                  onClick={onClose}
-                  className="block w-full bg-charcoal text-cream text-center py-3 text-xs tracking-widest uppercase hover:bg-brass hover:text-charcoal transition-colors"
-                >
-                  {t("cart.checkout")}
-                </Link>
-              </div>
-            )}
+            {body}
           </motion.div>
         </>
       )}

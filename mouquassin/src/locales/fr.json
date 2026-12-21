@@ -17,13 +17,41 @@
   },
   "brandGrid": {
     "items": [
-      { "num": "01", "title": "Cuir Italien", "desc": "Cuir premium" },
-      { "num": "02", "title": "Finitions", "desc": "Détails cousus main" },
-      { "num": "03", "title": "Confort", "desc": "Ressenti naturel" },
-      { "num": "04", "title": "Style", "desc": "Design intemporel" },
-      { "num": "05", "title": "L'Art du Port", "desc": "Porté avec assurance" },
-      { "num": "06", "title": "Présence", "desc": "Silhouette imposante" },
-      { "num": "07", "title": "Caractère", "desc": "Défini par le détail" }
+      {
+        "num": "01",
+        "title": "Cuir Italien",
+        "desc": "Cuir premium"
+      },
+      {
+        "num": "02",
+        "title": "Finitions",
+        "desc": "Détails cousus main"
+      },
+      {
+        "num": "03",
+        "title": "Confort",
+        "desc": "Ressenti naturel"
+      },
+      {
+        "num": "04",
+        "title": "Style",
+        "desc": "Design intemporel"
+      },
+      {
+        "num": "05",
+        "title": "L'Art du Port",
+        "desc": "Porté avec assurance"
+      },
+      {
+        "num": "06",
+        "title": "Présence",
+        "desc": "Silhouette imposante"
+      },
+      {
+        "num": "07",
+        "title": "Caractère",
+        "desc": "Défini par le détail"
+      }
     ]
   },
   "craft": {
@@ -123,7 +151,20 @@
     "addToCart": "Ajouter au Panier",
     "addedToCart": "Ajouté au Panier",
     "outOfStock": "Rupture de stock",
+    "addToBag": "Ajouter au panier",
+    "addedToBag": "Ajout� au panier",
     "buyNow": "Acheter Maintenant",
+    "freeDeliveryOver": "Livraison offerte d�s {threshold} DH",
+    "returns14": "Retours sous 14 jours",
+    "selectSize": "S�lectionnez une taille pour continuer",
+    "lowStock": "Plus que {count} en taille {size}.",
+    "whatsappQuestion": "Une question sur ce mod�le ?",
+    "whatsappLink": "Demander � l'atelier sur WhatsApp",
+    "detailsTitle": "D�tails",
+    "deliveryReturns": "Livraison et retours",
+    "care": "Entretien",
+    "careInfo": "Essuyez avec un chiffon doux et sec apr�s chaque port. Utilisez des embauchoirs en c�dre pour pr�server la forme. �vitez l'exposition prolong�e � l'humidit�.",
+    "breadcrumbShop": "Boutique",
     "description": "Description",
     "readMore": "Lire la suite",
     "showLess": "Voir moins",
@@ -134,17 +175,48 @@
     "peopleLiked": "personnes ont aimé",
     "youMayAlsoLike": "Vous aimerez aussi",
     "notFound": "Produit non trouvé.",
-    "editorialDesc": "Artisanal en cuir italien pur, conçu pour les audacieux et les intemporels."
+    "editorialDesc": "Artisanal en cuir italien pur, conçu pour les audacieux et les intemporels.",
+    "closeSizeGuide": "Fermer le guide des tailles",
+    "sizeOption": "Taille {size}",
+    "sizeUnavailable": "Taille {size}, indisponible"
   },
   "cart": {
     "title": "Panier",
+    "yourBag": "Votre sac",
+    "yourBagCount": "Votre sac ({count})",
+    "subtotal": "Sous-total",
+    "remove": "Retirer",
+    "undo": "Annuler",
+    "continueShopping": "Continuer vos achats",
+    "browseCollection": "D�couvrir la collection",
+    "deliveryFreeOver": "Livraison offerte d�s {threshold} DH.",
+    "freeDeliveryUnlocked": "La livraison est offerte",
+    "freeDeliveryRemaining": "Ajoutez {amount} DH pour la livraison offerte",
+    "checkoutWithTotal": "Commander � {total} DH",
     "empty": "Votre panier est vide",
     "size": "Taille",
     "total": "Total",
-    "checkout": "Commander"
+    "checkout": "Commander",
+    "closeBag": "Fermer le sac",
+    "decreaseQty": "Diminuer la quantit� pour {name}",
+    "increaseQty": "Augmenter la quantit� pour {name}"
   },
   "checkout": {
     "title": "Commande",
+    "contact": "Contact",
+    "deliveryStep": "Livraison",
+    "review": "V�rification",
+    "stepOf": "�tape {current} sur {total}",
+    "continue": "Continuer",
+    "continueToReview": "Continuer vers la v�rification",
+    "edit": "Modifier",
+    "backToBag": "Retour au sac",
+    "orderSummary": "R�capitulatif",
+    "useMyLocation": "Utiliser ma position",
+    "locationDenied": "L'acc�s � la position n'a pas �t� autoris�. Vous pouvez placer le rep�re sur la carte.",
+    "placeOrderTotal": "Passer la commande � {total} DH",
+    "confirmBeforeShipping": "Nous confirmons chaque commande par t�l�phone ou WhatsApp avant l'exp�dition.",
+    "subtotal": "Sous-total",
     "empty": "Votre panier est vide.",
     "browseShop": "Voir la Boutique",
     "size": "Taille",
@@ -172,11 +244,18 @@
     "errName": "Veuillez saisir votre nom complet",
     "errEmail": "Veuillez saisir une adresse e-mail valide",
     "errPhone": "Veuillez saisir un numéro de téléphone valide",
-    "errAddress": "Veuillez saisir une adresse de livraison complète"
+    "errAddress": "Veuillez saisir une adresse de livraison complète",
+    "noPayment": "Aucun paiement n�est collect� sur ce site. Nous confirmerons votre commande par t�l�phone ou WhatsApp."
   },
   "order": {
     "title": "Confirmation de commande",
     "thankYou": "Merci pour votre commande !",
+    "thankYouName": "Merci, {name}.",
+    "received": "Votre commande n�{id} a bien �t� re�ue.",
+    "whatHappensNext": "Et maintenant",
+    "nextStep1": "Nous vous contactons par t�l�phone ou WhatsApp pour confirmer.",
+    "nextStep2": "Votre paire est pr�par�e dans l'atelier � F�s.",
+    "nextStep3": "La livraison prend 2 � 5 jours ouvrables.",
     "thankYouMessage": "Nous avons bien reçu votre commande et vous contacterons bientôt pour confirmer les détails de livraison.",
     "orderNo": "Numéro de commande",
     "statusLabel": "Statut",
@@ -189,7 +268,8 @@
       "confirmed": "Confirmée",
       "shipped": "Expédiée",
       "cancelled": "Annulée"
-    }
+    },
+    "continueShopping": "Continuer vos achats"
   },
   "footer": {
     "tagline": "Intemporel par nature",
@@ -215,5 +295,21 @@
     "copyright": "Tous droits réservés.",
     "privacy": "Politique de Confidentialité",
     "terms": "Conditions"
+  },
+  "common": {
+    "close": "Fermer",
+    "breadcrumb": "Fil d�Ariane"
+  },
+  "gallery": {
+    "imageGallery": "Galerie d�images",
+    "closeGallery": "Fermer la galerie",
+    "previousImage": "Image pr�c�dente",
+    "nextImage": "Image suivante",
+    "openGallery": "Ouvrir la galerie d�images",
+    "zoomImage": "Zoomer l�image",
+    "productImages": "Images du produit",
+    "imageN": "Image {n}",
+    "goToImage": "Aller � l�image {n}",
+    "openImage": "Ouvrir l�image {n}"
   }
 }
