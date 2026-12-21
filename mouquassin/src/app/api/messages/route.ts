@@ -6,6 +6,7 @@ import { sendMessageSchema } from "@/lib/validations/message";
 import { ablyPublish } from "@/lib/ably-server";
 import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 import { requireAdmin, getChatCustomerId, ownsConversationVerified } from "@/lib/api-auth";
+import { sendChatNotification } from "@/lib/notify";
 
 const PAGE_SIZE = 25;
 
@@ -142,6 +143,13 @@ export async function POST(request: NextRequest) {
       content,
       createdAt: message.createdAt,
     });
+
+    // Best-effort phone notification for admin when a customer sends a message.
+    if (isCustomer) {
+      void sendChatNotification({ conversationId, senderName, content }).catch((err) => {
+        console.error("Failed to send chat ntfy notification:", err);
+      });
+    }
 
     return NextResponse.json(
       {
