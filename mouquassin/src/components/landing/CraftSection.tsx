@@ -17,6 +17,19 @@ const DEFAULT_CRAFT: CraftMedia = {
   mediaType: "video",
 };
 
+function optimizeCraftVideoUrl(url: string, width: 720 | 1280) {
+  try {
+    const marker = "/video/upload/";
+    if (!url.includes("res.cloudinary.com/") || !url.includes(marker)) return url;
+    const after = url.split(marker)[1] ?? "";
+    // Don't double-apply if transforms already exist.
+    if (after.startsWith("ac_none") || after.startsWith("q_auto") || after.startsWith("vc_")) return url;
+    return url.replace(marker, `${marker}ac_none,vc_auto,q_auto:eco,w_${width},fps_24/`);
+  } catch {
+    return url;
+  }
+}
+
 export function CraftSection({ id }: CraftSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -102,7 +115,12 @@ export function CraftSection({ id }: CraftSectionProps) {
           tabIndex={-1}
           className="absolute inset-0 h-full w-full object-cover pointer-events-none"
         >
-          {shouldLoadVideo && <source src={media.url} />}
+          {shouldLoadVideo && (
+            <>
+              <source media="(max-width: 768px)" src={optimizeCraftVideoUrl(media.url, 720)} />
+              <source src={optimizeCraftVideoUrl(media.url, 1280)} />
+            </>
+          )}
         </video>
       )}
 
