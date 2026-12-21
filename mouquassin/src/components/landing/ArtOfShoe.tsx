@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useLocale } from "@/i18n/context";
 import { useLandingText } from "@/lib/useLandingText";
 
 interface ArtOfShoeProps {
@@ -20,7 +19,6 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const reduce = useReducedMotion();
-  const { t } = useLocale();
   const lt = useLandingText();
   const [imageFailed, setImageFailed] = useState(false);
   const [src, setSrc] = useState(DEFAULT_ART_OF_SHOE_IMAGE);

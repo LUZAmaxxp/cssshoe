@@ -1,0 +1,171 @@
+{
+  "task": "Redesign the admin 'Landing images' page (route /admin/landing-images) as a visual editor: the admin sees the landing page layout, each image sits in its own section, and files are dragged and dropped directly onto the placeholders.",
+  "design_reference": {
+    "canvas": "https://claude.ai/artifact/VGh9iMrsAXhAxgme8ceYN8",
+    "note": "Visual reference only. Re-implement with existing tokens, primitives and conventions. Do not copy inline styles. The photo tiles in the canvas are colored stand-ins."
+  },
+  "current_state": {
+    "page": "mouquassin/src/app/(admin)/admin/(dashboard)/landing-images/page.tsx (thin wrapper, admin layout)",
+    "manager": "mouquassin/src/components/admin/LandingImagesManager.tsx",
+    "preview": "mouquassin/src/components/landing/LandingPreview.tsx",
+    "groups": ["Carousel (Arrivals 01-05)", "Look", "Categories (Tuxedo, Moccasin, Accessories)", "Promise"],
+    "today": "Slot rows (label, target path, dashed drop control or 40x40 thumbnail) plus a separate preview. Dropping a file on a row uploads to that slot. Dropping elsewhere matches the file name to a slot id.",
+    "first_step": "Read the three files above, the slot configuration (where slot ids, labels and target paths are defined), src/components/admin/animation.ts, the Card and PageHeader primitives and src/app/api/upload/route.ts. Report the slot list and the current props before editing."
+  },
+  "goals": [
+    "Replace the list of slot rows with a visual editor: the page shows the landing layout section by section and every image is a drop zone placed where it appears on the site.",
+    "Make drag and drop obvious: per-zone highlight while dragging, consistent hint text, clear uploading, uploaded and error states.",
+    "Add a left rail with per-section progress, a right inspector for the selected slot, and a header progress summary.",
+    "Keep the data contract: images state is Record<slotId, url>, uploads go to POST /api/upload with publicId equal to the slot target."
+  ],
+  "ux_spec": {
+    "desktop_layout": {
+      "page": "PageHeader (title 'Landing images', subtitle 'Drag a photo onto any image below. It uploads and appears in the preview right away.') with a right side: progress text 'N of M images added', a thin progress bar (brass fill on a muted track), and a secondary-looking solid button 'Add several files' that opens a multi-file picker.",
+      "grid": "grid-cols-[220px_1fr_320px] gap-6 items-start at lg and up. Left rail and right inspector are sticky (top-6). Center is one Card.",
+      "left_rail": "Card with title 'Sections' (text-sm text-muted-foreground). One link per section: name, 'done / total', thin progress bar. Click scrolls to the section in the preview. The section in view is highlighted with a 1px charcoal inset ring on bg cream.",
+      "center": "Card titled 'Landing page preview' with a segmented control 'Live layout' / 'Flat'. Live layout reproduces the tilted carousel. Flat removes the tilt so drop targets are straight. Under it, four stacked sections.",
+      "right_inspector": "Card for the selected slot: label (text-sm muted 'Selected image'), slot name as a serif h2, status line ('Waiting for a file', 'Uploaded', 'Uploading 64%' or the error), a large dashed drop zone (about 170px high) with 'Drop an image here or choose a file', a solid-dark 'Choose file' button, then a definition list: Target (the slot publicId), Recommended (size and ratio), Shown as (where it appears). A second small Card below with the tip 'Drop several files at once. Drag files anywhere on this page. We match them to images by file name, for example arrivals-04.jpg.'"
+    },
+    "sections_in_preview": [
+      {
+        "id": "carousel",
+        "title": "1 · New arrivals carousel",
+        "meta": "'X of 5 images'",
+        "layout": "Stage on bg cream rounded-2xl p-6, perspective 1000px. Five zones centered with gap-3.5: sizes 92x136, 112x168, 140x200, 112x168, 92x136, with rotateY +16, +9, 0, -9, -16 degrees in Live layout and 0 in Flat. Caption under each zone ('Arrival 1' ...).",
+        "zone_aspect": "3:4 portrait"
+      },
+      {
+        "id": "look",
+        "title": "2 · The look",
+        "meta": "'X of 1 image'",
+        "layout": "One portrait zone 200x250 next to a read-only text sample ('Worn like this.') with a note that text is edited elsewhere.",
+        "zone_aspect": "4:5 portrait"
+      },
+      {
+        "id": "categories",
+        "title": "3 · Category photos",
+        "meta": "'X of 3 images'",
+        "layout": "Three zones 200x260 in a row with captions Tuxedo, Moccasin, Accessories.",
+        "zone_aspect": "3:4 portrait"
+      },
+      {
+        "id": "promise",
+        "title": "4 · Promise block",
+        "meta": "'X of 1 image'",
+        "layout": "One landscape zone 320x210 next to a 2x2 grid of read-only benefit tiles (Free delivery, 14-day returns, Hand-stitched, WhatsApp support).",
+        "zone_aspect": "3:2 landscape"
+      }
+    ],
+    "slot_states": {
+      "empty": "Dashed 1.5px border #a79c8a, bg charcoal at 3%, upload icon (lucide Upload, 16px) and 'Drop image' (text-[11px] medium, muted). Hover: border and text turn charcoal.",
+      "drag_over": "2px dashed brass #c9a876, bg brass at 18%, text 'Release to upload', charcoal text. Applies only to the zone under the pointer. All other zones show a subtle 'ready' state (empty ones keep their dashed border, filled ones dim slightly to 85% opacity) so the targets are clear.",
+      "uploading": "Solid 1.5px border (--border), bg white, text 'Uploading N%' with a 4px progress bar (charcoal fill). If real progress is not available, show an indeterminate bar using the existing admin animation, no new animation code.",
+      "uploaded": "Image fills the zone (next/image fill, object-cover, rounded-xl). Small check badge bottom-right (20px, bg admin-card). On hover or focus-visible a scrim (charcoal at 55%) with the label 'Replace'. Clicking opens the file picker for that slot.",
+      "error": "Dashed 1.5px border in red-600 at 60%, small text 'Upload failed. Try again.' with a retry affordance (click the zone). The error message also appears in the inspector with role=alert.",
+      "selected": "Ring 2px charcoal with 3px offset (ring-offset in admin-card). Selection is set by click or focus and drives the inspector."
+    },
+    "responsive": {
+      "tablet_768_1023": "Two columns: left rail becomes a horizontal chip row above the preview, inspector moves below the preview.",
+      "mobile_under_768": "Single column. Preview stays stacked, Flat layout only (no tilt). Zones are at least 44px high targets. Inspector becomes a bottom sheet that opens on tap of a zone and holds 'Choose file' and the details. Drag and drop is not required on touch: tapping a zone opens the file picker."
+    }
+  },
+  "behavior": {
+    "drop_on_zone": "Dropping one file on a zone uploads it to that slot (publicId = slot target). Dropping several files on one zone uploads only the first and shows a notice 'Only one image per spot. Extra files were skipped.'",
+    "drop_elsewhere": "Dropping files anywhere outside a zone keeps today's behavior: match each file name to a slot id. Show a full-page overlay hint while dragging files over the page: 'Drop files to match them to images by name'. Files with no match are listed after the drop: 'Couldn't match: name1.jpg, name2.jpg. Drop them on an image instead.'",
+    "add_several_files": "The header button opens a multi-file picker and runs the same name-matching.",
+    "choose_file": "Clicking an empty zone, an uploaded zone ('Replace') or the inspector button opens a single-file picker scoped to that slot. Reset the input value after each pick so the same file can be chosen twice.",
+    "validation": "Accept only image types the upload route already accepts (read the route and reuse its rules and size limit; do not invent limits). Reject others with a clear message in the zone and the inspector.",
+    "upload_flow": "POST /api/upload with the file and publicId = slot target, exactly as today. Show the uploading state immediately, then update images[slotId] with the returned url. Allow parallel uploads for different slots. Disable only the zone that is uploading.",
+    "cache": "After a replace, the url may stay the same. Keep whatever cache-busting the current manager already does. If it has none, append a version query to the displayed url in the preview only, and do not change the stored value.",
+    "remove": "OPTIONAL. Add a 'Remove' secondary button in the inspector only if a delete endpoint already exists. Otherwise leave it out and do not add endpoints.",
+    "selection": "Selecting a zone scrolls it into view in the preview if needed and updates the inspector. Dropping a file on a zone also selects it.",
+    "progress_counts": "Counts are derived from images state: a slot counts as added when images[slotId] is truthy. Uploading slots count when finished."
+  },
+  "files_to_change": [
+    {
+      "file": "mouquassin/src/components/admin/LandingImagesManager.tsx",
+      "work": "Rewrite the layout as the three-column editor. Keep the upload logic, state shape and name-matching. Move pure helpers (name matching, counts per section) into a small helper module so they can be unit tested."
+    },
+    {
+      "file": "mouquassin/src/components/landing/LandingPreview.tsx",
+      "work": "Keep the existing props and the images: Record<slotId, url> contract. Add OPTIONAL props only, with defaults that preserve today's rendering: editable?: boolean, selectedSlotId?: string, uploadingSlots?: Record<slotId, number | undefined>, errorSlots?: Record<slotId, string | undefined>, flat?: boolean, onSelectSlot?: (slotId) => void, onFilesDropped?: (slotId, files: FileList) => void, onPickFile?: (slotId) => void. When editable is falsy it renders exactly as today. Render each image slot through a shared SlotZone."
+    },
+    {
+      "file": "mouquassin/src/components/admin/landing/SlotZone.tsx (new)",
+      "work": "One component for every state (empty, drag_over, uploading, uploaded, error, selected). Renders a real <button type='button'> with aria-label ('Upload image: Arrival 4' or 'Replace image: Arrival 4'), handles onDragEnter, onDragOver (preventDefault), onDragLeave (only when leaving the zone, not its children) and onDrop. Uses lucide-react icons only."
+    },
+    {
+      "file": "mouquassin/src/components/admin/landing/SlotInspector.tsx (new)",
+      "work": "The right panel described in ux_spec. Receives the selected slot config, state and handlers."
+    },
+    {
+      "file": "mouquassin/src/components/admin/landing/SectionRail.tsx (new)",
+      "work": "The left rail with per-section counts and progress bars, anchor scrolling and an 'in view' highlight using IntersectionObserver."
+    },
+    {
+      "file": "mouquassin/src/components/admin/landing/DropOverlay.tsx (new)",
+      "work": "Full-page overlay shown while files are dragged over the window (listen to dragenter and dragleave with a counter to avoid flicker). Hidden when the drag has no files."
+    },
+    {
+      "file": "mouquassin/src/lib/landing-images.ts (new or existing helpers module)",
+      "work": "Pure functions: matchFileToSlot(fileName, slots), countBySection(images, slots), getSlotMeta(slotId) for recommended size and 'Shown as'. Recommended sizes: arrivals 1200x1600 (3:4), look 1200x1500 (4:5), categories 1200x1600 (3:4), promise 1600x1067 (3:2). Read slots from the existing config instead of duplicating ids."
+    }
+  ],
+  "design_tokens": {
+    "use": "bg-admin-card for cards, bg-background (cream) for stages, text-charcoal primary, text-muted-foreground or text-admin-muted for secondary, border-border, rounded-2xl for stages, rounded-3xl for cards, rounded-xl for zones, brass #c9a876 only for drag highlight and progress fill.",
+    "buttons": "Solid dark (bg-charcoal text-cream) for 'Choose file' and 'Add several files'. Do not introduce a new button style.",
+    "fonts": "Inter for UI, font-heading (Playfair) for the page title and the inspector slot name only."
+  },
+  "unslop_rules": [
+    "Sentence-case labels; no uppercase tracked labels, no emoji.",
+    "Spacing on the 4px grid (Tailwind spacing scale).",
+    "Three text roles: primary (text-charcoal), secondary/muted (text-muted-foreground / text-admin-muted).",
+    "One accent (brass) used sparingly: drag highlight and progress fill only.",
+    "Quiet motion only: reuse admin-rise / staggerDelay from src/components/admin/animation.ts; no new animation code. Hover and state changes are 250ms transitions on color, border and opacity."
+  ],
+  "accessibility": [
+    "Every zone is a real button with a descriptive aria-label and a visible focus ring (brass outline-2 outline-offset-2).",
+    "Drag and drop is an enhancement: every action must also work by keyboard (Enter or Space opens the file picker) and by tap on touch.",
+    "Status changes (uploading, uploaded, failed) are announced through a polite live region; errors also use role=alert in the inspector.",
+    "Do not rely on color alone: states also differ by icon, text and border style.",
+    "Text contrast at least 4.5:1, including the 11px zone labels (use charcoal or #5c574f on the light stage).",
+    "Respect prefers-reduced-motion: no transitions on the scrim and progress bar, instant states.",
+    "Preview images get alt text equal to the slot label. Decorative icons are aria-hidden."
+  ],
+  "constraints": [
+    "Keep behavior: uploads go to POST /api/upload with publicId = slot target (see src/app/api/upload/route.ts).",
+    "Keep the images state shape Record<slotId, url>. LandingPreview changes must be additive and optional so the public landing page renders unchanged.",
+    "Use existing UI primitives (Card, PageHeader) and design tokens. Do not add dependencies or fonts.",
+    "Do not change the upload API, the slot ids, the stored urls or any public landing component other than the additive props on LandingPreview.",
+    "Match neighboring file style. No comments unless asked."
+  ],
+  "tests": [
+    "Add vitest unit tests for the pure helpers: matchFileToSlot (exact name, case-insensitive, with extension, unmatched), countBySection (empty, partial, complete).",
+    "If the repo already tests components, add a SlotZone test for the state renders and the drop handler calling onFilesDropped with the right slot id. Otherwise skip component tests.",
+    "Existing tests must still pass (expect 52 before your additions)."
+  ],
+  "verification": [
+    "npx prettier --write/check on changed files",
+    "npx tsc --noEmit",
+    "npx eslint <changed files>",
+    "npx vitest run (existing 52 pass plus the new ones)",
+    "npx next build",
+    "Manual: drop one file on a zone, drop several files on the page, drop an unmatched file, drop a non-image, replace an uploaded image, upload two slots in parallel, use keyboard only, check 360px, 768px and 1280px, reduced motion on."
+  ],
+  "acceptance_criteria": [
+    "The page shows the landing sections in order, each image in its own zone, with left rail progress and a right inspector.",
+    "A file dropped on a zone uploads to that slot and the preview updates without a page reload.",
+    "Dropping files elsewhere still matches by file name and reports unmatched files.",
+    "All six states (empty, drag over, uploading, uploaded, error, selected) are visually distinct and keyboard operable.",
+    "The public landing page and the upload API behave exactly as before.",
+    "No new dependencies. All checks pass."
+  ],
+  "note": "Shell on this machine: no '&&' or '||'; run each command separately. Do not prefix paths with backslashes (quote them).",
+  "final_report_format": [
+    "Files created and changed",
+    "How LandingPreview stayed backward compatible",
+    "Deviations from this plan and why",
+    "Check results (prettier, tsc, eslint, vitest, build)",
+    "Anything left undone, for example the Remove action if no delete endpoint exists"
+  ]
+}

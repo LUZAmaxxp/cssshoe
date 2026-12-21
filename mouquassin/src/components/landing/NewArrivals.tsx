@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useLocale } from "@/i18n/context";
 import { useLandingText } from "@/lib/useLandingText";
 import { LandingImage } from "@/components/landing/LandingImage";
 import type { ShopProduct } from "@/lib/types";
@@ -20,7 +19,6 @@ type ArrivalItem = {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function NewArrivals() {
-  const { dir } = useLocale();
   const lt = useLandingText();
   const reduce = useReducedMotion() ?? false;
   const sectionRef = useRef<HTMLElement>(null);
@@ -108,11 +106,7 @@ export function NewArrivals() {
 
   const count = items.length;
   const hasProducts = count > 0;
-
-  useEffect(() => {
-    if (count === 0) return;
-    if (activeIndex > count - 1) setActiveIndex(0);
-  }, [count, activeIndex]);
+  const active = count > 0 ? Math.min(activeIndex, count - 1) : 0;
 
   useEffect(() => {
     if (count === 0) return;
@@ -179,7 +173,7 @@ export function NewArrivals() {
 
   if (mediaLoaded && !hasProducts) return null;
 
-  const progress = count > 0 ? ((activeIndex + 1) / count) * 100 : 0;
+  const progress = count > 0 ? ((active + 1) / count) * 100 : 0;
 
   return (
     <section
@@ -209,7 +203,7 @@ export function NewArrivals() {
             <div className="hidden items-center gap-3 md:flex">
               <button
                 type="button"
-                onClick={() => { setPaused(true); goTo(activeIndex - 1); }}
+                onClick={() => { setPaused(true); goTo(active - 1); }}
                 aria-label="Previous"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
               >
@@ -217,7 +211,7 @@ export function NewArrivals() {
               </button>
               <button
                 type="button"
-                onClick={() => { setPaused(true); goTo(activeIndex + 1); }}
+                onClick={() => { setPaused(true); goTo(active + 1); }}
                 aria-label="Next"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
               >
@@ -241,8 +235,8 @@ export function NewArrivals() {
             className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-6 md:overflow-visible md:pb-0"
           >
             {items.map((item, index) => {
-              const isActive = index === activeIndex;
-              const distance = Math.abs(index - activeIndex);
+              const isActive = index === active;
+              const distance = Math.abs(index - active);
               const desktopScale = isActive ? 1 : distance === 1 ? 0.985 : 0.97;
               const desktopOpacity = isActive ? 1 : distance === 1 ? 0.82 : 0.62;
               const desktopY = isActive ? 0 : distance === 1 ? 6 : 10;
@@ -311,12 +305,12 @@ export function NewArrivals() {
                   type="button"
                   onClick={() => { setPaused(true); goTo(index); }}
                   aria-label={item.name}
-                  aria-current={index === activeIndex ? "true" : undefined}
+                  aria-current={index === active ? "true" : undefined}
                   className="flex h-10 w-10 items-center justify-center focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
                 >
                   <span
                     aria-hidden="true"
-                    className={`h-1.5 rounded-full transition-all duration-500 ${index === activeIndex ? "w-6 bg-charcoal" : "w-1.5 bg-charcoal/25"}`}
+                    className={`h-1.5 rounded-full transition-all duration-500 ${index === active ? "w-6 bg-charcoal" : "w-1.5 bg-charcoal/25"}`}
                   />
                 </button>
               ))}
@@ -329,7 +323,7 @@ export function NewArrivals() {
               />
             </div>
             <div className="ml-auto hidden items-center gap-2 text-[11px] tracking-[0.18em] text-muted-foreground md:flex" dir="ltr">
-              <span className="text-charcoal">{String(activeIndex + 1).padStart(2, "0")}</span>
+              <span className="text-charcoal">{String(active + 1).padStart(2, "0")}</span>
               <span>/</span>
               <span>{String(count).padStart(2, "0")}</span>
             </div>

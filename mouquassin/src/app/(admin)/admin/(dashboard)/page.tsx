@@ -229,6 +229,7 @@ export default function AdminDashboardPage() {
   const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- set on mount to avoid SSR/client date mismatch
     setToday(new Date());
   }, []);
 

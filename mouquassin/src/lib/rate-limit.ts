@@ -45,7 +45,6 @@ async function upstashRateLimit(identifier: string, config: Required<RateLimitCo
 
   const { maxRequests, windowMs, keyPrefix } = config;
   const key = `rl:${keyPrefix}:${identifier}`;
-  const windowSeconds = Math.ceil(windowMs / 1000);
 
   try {
     const res = await fetch(`${url}/pipeline`, {

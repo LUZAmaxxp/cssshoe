@@ -1,0 +1,266 @@
+{
+  "task": "Redesign the Lyzane admin dashboard with a glass (liquid-glass) navigation and a calmer, more actionable layout. Landing images page stays exactly as it is.",
+  "design_reference": {
+    "canvas": "https://claude.ai/artifact/BgF3haZpq1UvjvafdoksKE",
+    "boards": ["Overview", "Orders", "Messages", "Mobile overview"],
+    "note": "Visual reference only. Re-implement with existing primitives, tokens and Tailwind v4 conventions. Do not copy inline styles. Sample names, numbers and orders in the canvas are made up."
+  },
+  "scope": {
+    "in": [
+      "Shell and navigation: AdminShell, PillNav, TopActions, new mobile tab bar",
+      "Shared primitives: Card, Segmented, Toast, PageHeader (additive variants)",
+      "Overview page",
+      "Orders page (filter counts, search, detail drawer)",
+      "Messages page (/admin/chat): inbox, thread, composer",
+      "Light token alignment on Products, Analytics, ProductForm and login (colors, spacing, radius only)"
+    ],
+    "out": [
+      "Landing images page and LandingImagesManager: do not edit them. They only inherit the new shell and nav.",
+      "Any API route, auth, database schema, realtime (Ably) transport or storefront code",
+      "A full redesign of Products, Analytics or ProductForm (not designed yet). Only align tokens so they do not look out of place."
+    ]
+  },
+  "current_state": {
+    "shell": "src/components/admin/AdminShell.tsx (header grid: brand, PillNav, TopActions; main below)",
+    "nav": "src/components/admin/PillNav.tsx (items Overview /admin, Orders /admin/orders, Messages /admin/chat with unread badge polled every 15s from /api/conversations, Analytics /admin/analytics, Products /admin/products, Landing images /admin/landing-images; desktop animated brass pill via layoutId; mobile hamburger opens a top drawer)",
+    "actions": "src/components/admin/TopActions.tsx (mobile menu button, burgundy 'Add Product' pill, avatar menu with Sign Out)",
+    "primitives": "src/components/admin/ui/* (PageHeader, Card default/ink, Segmented, Toast with Undo, AdminStates) and src/components/admin/animation.ts (ease, pillSpring, drawerSpring, pageTransition, admin-rise, staggerDelay)",
+    "tokens": "src/app/globals.css (admin-card, rounded-admin-card, rounded-admin-pill, shadow-admin, admin-muted, brass, brass-dark, burgundy, charcoal)",
+    "first_step": "Read the files above plus each page under src/app/(admin)/admin/(dashboard)/ and report what will change before editing. Run the baseline checks first and record results."
+  },
+  "principles": [
+    "Glass is for floating layers only: nav capsules, mobile tab bar, filter switches, order drawer, composer bar, popovers, toasts. Data cards stay solid warm cream so text stays readable.",
+    "Never nest glass inside glass (no backdrop-filter inside a backdrop-filter element).",
+    "Glass needs something behind it. The ambient background layer is part of the feature, not decoration.",
+    "Keep the brand: cream, charcoal, brass accents, burgundy only for primary actions and unread or important states.",
+    "Quiet motion only, reuse the tokens in animation.ts. No new animation libraries."
+  ],
+  "design_tokens": {
+    "add_to_globals_css": {
+      "glass_utility": "Add a custom utility (Tailwind v4 @utility glass) with: background rgba(250,247,242,.58); backdrop-filter blur(28px) saturate(180%) plus the -webkit- prefix; border 1px solid rgba(255,255,255,.65); box-shadow inset 0 1px 0 rgba(255,255,255,.8), 0 12px 40px rgba(13,12,10,.12).",
+      "glass_active_utility": "@utility glass-active: background rgba(255,255,255,.82); box-shadow inset 0 1px 0 #fff, 0 2px 10px rgba(13,12,10,.12). Used for the active nav pill and the selected segmented item.",
+      "glass_strong_modifier": "A modifier or data attribute that raises background opacity to .78 and blur to 32px, applied to the nav when the page is scrolled more than 8px.",
+      "fallbacks": [
+        "@media (prefers-reduced-transparency: reduce): .glass uses solid #faf7f2 with no backdrop-filter.",
+        "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))): same solid fallback."
+      ],
+      "ambient_vars": "--ambient-brass: rgba(201,168,118,.45); --ambient-burgundy: rgba(114,47,55,.22).",
+      "status_pills": "Keep the existing scheme: new neutral charcoal tint (text charcoal), contacted brass tint with text #5a4524, confirmed burgundy tint with text #722f37, shipped charcoal bg with cream text, cancelled red tint with text #b91c1c. Each pill keeps a 6px dot and a label."
+    },
+    "values_to_match_canvas": {
+      "nav_capsule": "rounded-full p-[5px] gap-0.5; item h-10 px-4 text-sm rounded-full; hover bg white/50; active item uses glass-active",
+      "right_capsule": "rounded-full p-[5px] containing Search button with ⌘K hint, burgundy 'Add product' pill and a 36px charcoal avatar",
+      "cards": "bg-admin-card rounded-3xl with the existing shadow-admin",
+      "type": "Page title font-heading text-4xl lg:text-5xl; body text-sm; labels in sentence case (no uppercase tracking in admin)"
+    }
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Preparation",
+      "tasks": [
+        "Read the files listed in current_state. Note what Overview, Orders and chat pages fetch today.",
+        "Record baseline: npx tsc --noEmit, npx eslint on src/components/admin, npx vitest run (expect 52 passing), npx next build.",
+        "Confirm which data the new ideas need exists (see data_requirements). Do not add API routes."
+      ],
+      "done_when": "Baseline recorded and a short report of the data that is available or missing."
+    },
+    {
+      "id": "P1",
+      "name": "Glass tokens and ambient background",
+      "tasks": [
+        {
+          "file": "src/app/globals.css",
+          "work": "Add the glass, glass-active utilities, the scrolled modifier, the fallbacks and the ambient vars described in design_tokens."
+        },
+        {
+          "file": "src/components/admin/AmbientBackground.tsx (new)",
+          "work": "A fixed, pointer-events-none, -z-10 layer behind the whole admin. Three large soft radial-gradient blobs (brass top-left, burgundy right, brass bottom-center) on the cream background. Use radial-gradient backgrounds, NOT filter: blur on huge elements, for performance. aria-hidden. Static, no animation. On screens under 768px render two blobs only."
+        },
+        "Mount AmbientBackground once in AdminShell. Cream stays the base color."
+      ],
+      "done_when": "Glass utility renders correctly in Chrome, Safari and Firefox, and the fallback shows a solid surface when transparency is reduced."
+    },
+    {
+      "id": "P2",
+      "name": "Desktop glass navigation",
+      "tasks": [
+        {
+          "file": "src/components/admin/AdminShell.tsx",
+          "work": "Header becomes sticky top-4 z-40. Layout at lg: brand left (font-brand, fixed width so the nav stays centered), PillNav centered, TopActions right. Main content gets max-w-[1360px] mx-auto and px-4 md:px-10. Add a scroll listener (passive) that sets a data-scrolled attribute after 8px to strengthen the glass."
+        },
+        {
+          "file": "src/components/admin/PillNav.tsx",
+          "work": "Desktop nav container uses glass with rounded-full p-[5px]. Keep the layoutId pill and pillSpring, but the pill now uses glass-active instead of the solid brass fill. Keep the unread badge (burgundy, existing bounce), aria-current and aria-label. Keep the 15s polling untouched."
+        },
+        {
+          "file": "src/components/admin/TopActions.tsx",
+          "work": "Wrap Search, Add product and the avatar in a second glass capsule. Add product stays burgundy. Search button opens the command palette if P9 is built, otherwise omit it. Avatar menu popover uses glass, keeps origin-aware animation and Escape or outside-click close."
+        }
+      ],
+      "done_when": "Nav is visibly glass over the ambient layer, content scrolls underneath it, active pill slides between items, keyboard focus is visible."
+    },
+    {
+      "id": "P3",
+      "name": "Mobile glass tab bar",
+      "tasks": [
+        {
+          "file": "src/components/admin/MobileTabBar.tsx (new)",
+          "work": "Visible below lg only. Fixed bottom-5 inset-x-4, h-[72px], rounded-full, glass. Five tabs: Overview, Orders, Messages (with the same unread badge), Products, More. Each tab is icon (lucide, 22px) above an 11px label. Active tab uses glass-active pill with the same layoutId spring. Respect env(safe-area-inset-bottom) by adding it to the bottom offset."
+        },
+        {
+          "file": "src/components/admin/MoreSheet.tsx (new)",
+          "work": "'More' opens a glass bottom sheet (drawerSpring, scrim bg-charcoal/30, rounded-t-3xl) listing Analytics, Landing images, Add product and Sign out. Escape, scrim click and swipe down close it. Focus is trapped while open and returns to the More tab."
+        },
+        {
+          "file": "src/components/admin/PillNav.tsx and TopActions.tsx",
+          "work": "Remove the hamburger and the top drawer on mobile. Header on mobile shows only brand and the avatar. Main content gets pb-32 on mobile so the tab bar never covers content."
+        }
+      ],
+      "done_when": "Mobile has no hamburger, all six destinations are reachable, and the tab bar respects the iPhone safe area."
+    },
+    {
+      "id": "P4",
+      "name": "Shared primitives",
+      "tasks": [
+        "Card: keep default and ink variants. Add variant 'glass' for floating panels (uses the glass utility).",
+        "Segmented: add a glass container style and a count suffix per item (for example 'New 3'). Selected item uses glass-active. Keep keyboard behavior (arrow keys) and aria-selected.",
+        "Toast: use the glass surface, keep message, optional Undo and pause/resume. Position bottom-center, above the mobile tab bar (add the tab bar height to its bottom offset on mobile).",
+        "PageHeader: add optional 'eyebrow' or greeting support only if needed. Keep the serif title and the action slot."
+      ],
+      "done_when": "No existing page breaks. New variants are optional props with defaults that preserve current rendering."
+    },
+    {
+      "id": "P5",
+      "name": "Overview page",
+      "file": "src/app/(admin)/admin/(dashboard)/page.tsx and its components",
+      "tasks": [
+        "Header: 'Good afternoon' (greeting by time of day) in the serif title plus the date as subtitle. Right side: a glass segmented range switch (Today, 7 days, 30 days) ONLY if the orders data has timestamps; otherwise omit.",
+        "'Needs you today' row above the KPIs: auto-fit grid of three solid cards. New orders (count of status new, links to /admin/orders filtered to New), Unread messages (count and oldest waiting time, links to /admin/chat), Stock (count of products with at least one size at 0, links to /admin/products). Hide the Stock card if per-size stock is not in the products response.",
+        "KPI row: first card ink with a brass sparkline (inline SVG polyline built from orders per day, 30 days; omit the line if there is no data). Other cards: Most liked, Live products, Average order (sum of totals divided by order count, '{n} DH').",
+        "Content grid: Recent orders (solid card, span 2) and Messages (span 1) keep their current data and empty states ('No orders yet', 'No messages yet'). Rows use the compact style from the canvas.",
+        "Keep skeleton and error states. Update skeleton shapes to match the new layout."
+      ],
+      "done_when": "All counts come from existing endpoints (/api/products?limit=100, /api/orders, /api/conversations) and every card has loading, empty and error states."
+    },
+    {
+      "id": "P6",
+      "name": "Orders page",
+      "file": "src/app/(admin)/admin/(dashboard)/orders/page.tsx and its components",
+      "tasks": [
+        "Filter: glass Segmented with counts (All, New, Contacted, Confirmed, Shipped, Cancelled) computed from the loaded orders.",
+        "Search: a rounded-full input filtering by customer name or order number (last 8 characters, case-insensitive), client-side.",
+        "Desktop: keep a real <table> inside a solid card with th scope='col'. Clicking a row (or pressing Enter on it) selects it and opens the detail drawer.",
+        "Detail drawer (glass, right side, 400px, sticky on desktop; bottom sheet on mobile): order number, customer name, status pill with last-updated time, items with sizes and prices, delivery address and phone, a status timeline (see data_requirements), primary action 'Mark as shipped' (burgundy) or the next logical status, secondary 'Message on WhatsApp' using the order phone number.",
+        "Status changes keep the existing PATCH /api/orders/:id, the Undo toast and the row flash.",
+        "Mobile: keep the stacked order cards, with the same drawer opening as a sheet.",
+        "Selected row has a soft brass tint background. URL state: keep it local unless the page already uses query params."
+      ],
+      "done_when": "Filtering, search, selection, status change and Undo all work and the drawer is keyboard operable (Escape closes, focus returns to the row)."
+    },
+    {
+      "id": "P7",
+      "name": "Messages page (/admin/chat)",
+      "file": "src/app/(admin)/admin/(dashboard)/chat/page.tsx and its components",
+      "tasks": [
+        "Desktop: two panes in solid cards. Left 360px inbox with a search field, group labels 'Unread' and 'Earlier', rows with initials avatar, name, last message preview (single line, ellipsis), relative time, unread dot in burgundy. Right: header with name and online state, thread with a date separator ('Today'), bubbles (own: charcoal with cream text, theirs: charcoal/7 tint), 'Seen' timestamp when available.",
+        "Composer: a floating glass bar inside the thread card with quick-reply chips above the input and a burgundy Send button. Enter sends, Shift+Enter inserts a newline.",
+        "Quick replies: a typed constant array in a small file (for example lib/quick-replies.ts) with the three canvas examples ('Delivery takes 2 to 5 business days.', 'Your order is confirmed.', 'Can you share your address?'). Clicking a chip inserts the text into the input and focuses it; it never sends automatically.",
+        "Mobile: list first; opening a conversation shows the thread full screen with a back button. The tab bar hides while the thread is open so the composer is not covered.",
+        "Do not change the realtime transport, token route or message API."
+      ],
+      "done_when": "Live messages still arrive and send, the unread dot clears when a conversation is opened, and the thread stays scrolled to the latest message."
+    },
+    {
+      "id": "P8",
+      "name": "Light alignment of the remaining pages",
+      "tasks": [
+        "Products, Analytics, ProductForm and /admin/login: update only colors, radius, spacing and the page header so they sit well inside the new shell. Do not restructure them.",
+        "Products and Orders tables: unify cell padding and header style (text-xs, muted, sentence case).",
+        "Sticky save bars and similar floating bars in ProductForm may use the glass utility, nothing else.",
+        "Landing images: verify it renders correctly inside the new shell and fix only shell-level issues (padding, overlap with the mobile tab bar) in the shell, not in the page."
+      ],
+      "done_when": "No page overlaps the nav or tab bar, and every page inherits the ambient background."
+    },
+    {
+      "id": "P9",
+      "name": "Command palette (optional)",
+      "status": "OPTIONAL. Build only after P0 to P8 pass and the user confirms.",
+      "tasks": [
+        "Open with ⌘K or Ctrl+K and from the Search button. Glass dialog (role='dialog', aria-modal, focus trap, Escape closes) with an input and grouped results: Pages (the six nav destinations), Orders (name or order number), Products (name).",
+        "Use data already fetched or fetch with the existing endpoints, debounced 200ms. No new endpoints.",
+        "Enter navigates. Arrow keys move the selection. Reduced motion: no scale-in."
+      ]
+    }
+  ],
+  "data_requirements": [
+    "Stock card: needs per-size stock in the products response (stock[size], 0 means sold out). If missing, omit the card and say so in the report.",
+    "Orders timeline: the data may only have createdAt and the current status. Build the timeline from what exists (placed time, current status with updatedAt). Do NOT invent step timestamps. Steps without data show as pending with no time.",
+    "Range switch and sparkline: need order createdAt. If missing, omit them.",
+    "Online state and 'Seen' in chat: only show if the conversation data or realtime presence already provides it; otherwise omit.",
+    "WhatsApp link: build from the order phone with the existing country formatting helper if one exists (+212 numbers). If no phone, disable the button."
+  ],
+  "motion": {
+    "reuse": "Use ease [0.25,0.1,0.25,1], pillSpring, drawerSpring, pageTransition, admin-rise and staggerDelay from animation.ts. No new animation code or libraries.",
+    "nav": "Active pill slides with pillSpring. Glass strengthens over 200ms after 8px scroll.",
+    "drawer": "Order drawer slides in from the end with drawerSpring; mobile sheet slides up. Backdrop fade 300ms.",
+    "lists": "Staggered rise on first paint only, 0.7s.",
+    "never": "No bounce except the existing unread badge, no parallax, no animation on the ambient blobs.",
+    "reduced": "Keep MotionConfig reducedMotion='user' and the global reduced-motion CSS guard. Under reduced motion all of the above become instant."
+  },
+  "accessibility": [
+    "Contrast: text on glass must be at least 4.5:1 against the lightest and the darkest background it can sit over. Use charcoal for text on glass. Muted text on glass uses #5c574f or darker.",
+    "Respect prefers-reduced-transparency with a solid fallback and prefers-reduced-motion.",
+    "Nav: <nav aria-label='Main'>, aria-current='page' on the active item, badge has an accessible text ('3 unread conversations').",
+    "Mobile tab bar: same landmark rules, 44px minimum touch targets, labels always visible (not icon only).",
+    "Drawer, sheet and palette: role='dialog', aria-modal, focus trap, Escape to close, focus returns to the trigger.",
+    "Table: real <table> with th scope='col'. Selected row exposes aria-selected or aria-current.",
+    "Visible focus ring everywhere (brass outline-2 outline-offset-2) and never removed.",
+    "Status is never color only: dot plus text label."
+  ],
+  "performance": [
+    "backdrop-filter is expensive: limit simultaneous glass elements (desktop: nav capsule, right capsule, one drawer or composer at a time). No glass on list rows or table cells.",
+    "Ambient background is CSS gradients on one fixed element, no blur filters, no images, no animation.",
+    "Scroll listener is passive and only toggles a data attribute.",
+    "On mobile reduce glass blur to 20px."
+  ],
+  "constraints": [
+    "Next.js 16 App Router, React 19, Tailwind CSS v4 (tokens in src/app/globals.css under @theme inline, no tailwind.config.js), Framer Motion 12, lucide-react, zustand 5.",
+    "No new dependencies and no new fonts.",
+    "Admin UI stays English-only. Currency format is '{n} DH'.",
+    "Do not change API routes, auth, schema, realtime transport or the storefront.",
+    "Do not edit the Landing images page or LandingImagesManager.",
+    "All new primitive props are optional so existing usages keep working. Match neighboring file style, no comments unless asked.",
+    "If something in this plan conflicts with the codebase, keep the codebase behavior and note the deviation in the report."
+  ],
+  "tests": [
+    "Add vitest unit tests for any new pure helpers (filter counts by status, order search matching by name or last 8 characters of the id, greeting by hour, average order, stale-unread time formatting).",
+    "Add component tests only if the repo already tests components.",
+    "Existing 52 tests must still pass."
+  ],
+  "verification": [
+    "npx prettier --write/check on changed files",
+    "npx tsc --noEmit",
+    "npx eslint <changed files>",
+    "npx vitest run",
+    "npx next build",
+    "Manual: desktop at 1280px and 1440px, tablet 768px, mobile 360px and 390px, Chrome and Safari, reduced transparency and reduced motion on, keyboard only through nav, drawer and chat."
+  ],
+  "note": "Shell on this machine: no '&&' or '||'; run each command separately. Do not prefix paths with backslashes (quote them).",
+  "acceptance_criteria": [
+    "Desktop nav is a centered glass capsule with a sliding glass active pill, and actions sit in a second glass capsule. Mobile uses a floating glass tab bar with a More sheet and no hamburger.",
+    "Content scrolls under the glass nav and the ambient background gives it something to blur. Data cards remain solid.",
+    "Overview shows the 'needs you today' row, KPI row and recent lists, using only existing endpoints. Cards without data are omitted, not faked.",
+    "Orders has counts, search, a keyboard-operable detail drawer and unchanged status update with Undo.",
+    "Messages has the grouped inbox, thread and glass composer with quick replies, and live chat still works.",
+    "Landing images page code is unchanged and renders correctly in the new shell.",
+    "Reduced-transparency and reduced-motion users get solid surfaces and no motion. All checks pass."
+  ],
+  "final_report_format": [
+    "Files created, changed and untouched (confirm Landing images is untouched)",
+    "Which optional features were built or omitted because data was missing",
+    "Deviations from this plan and why",
+    "Check results (prettier, tsc, eslint, vitest, build)",
+    "Open items"
+  ]
+}

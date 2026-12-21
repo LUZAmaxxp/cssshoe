@@ -1,0 +1,353 @@
+{
+  "name": "Lyzane Admin Dashboard",
+  "purpose": "Internal admin area for managing a luxury shoe store (products, orders, customer chat, analytics, landing-page images).",
+  "platform": {
+    "framework": "Next.js App Router (React, TypeScript)",
+    "routeGroup": "src/app/(admin)/admin",
+    "auth": "NextAuth session; admin UI is English-only (no storefront locale picker)",
+    "responsive": "Mobile-first with desktop enhancements; primary breakpoint at lg for nav/layout",
+    "theme": "Warm luxury palette (cream/charcoal/brass/burgundy), serif brand feel, rounded cards/pills"
+  },
+  "designSystem": {
+    "colors": {
+      "background": "cream/off-white app background",
+      "surface": "admin-card (light warm card surface)",
+      "ink": "charcoal (#0d0c0a) for primary text/ink cards",
+      "accent": "brass (#c9a876) / brass-dark for labels and active pill",
+      "dangerAccent": "burgundy for primary CTA and destructive/important accents",
+      "muted": "charcoal/60-70 and admin-muted for secondary text",
+      "status": {
+        "new": "neutral charcoal tint",
+        "contacted": "brass tint",
+        "confirmed": "burgundy tint",
+        "shipped": "ink/charcoal background with cream text",
+        "cancelled": "destructive/red tint"
+      }
+    },
+    "typography": {
+      "brand": "font-brand for 'Lyzane' wordmark",
+      "headings": "font-heading (serif) for KPI values / key titles",
+      "ui": "sans UI text; uppercase micro-labels with tracking for section labels"
+    },
+    "shapeAndDepth": {
+      "radius": "rounded-admin-card, rounded-admin-pill, rounded-2xl/3xl for drawers/cards",
+      "shadow": "shadow-admin on floating surfaces (nav, menus, cards)",
+      "borders": "subtle border-border / border-border/50 for table rows and dividers"
+    },
+    "motion": {
+      "library": "framer-motion (MotionConfig reducedMotion='user') + CSS admin-rise stagger",
+      "principles": [
+        "slow in/slow out",
+        "spring/rubber-banding",
+        "squash/stretch on press",
+        "arc/follow-through entrances",
+        "staggered list reveals",
+        "origin-aware menus/drawers"
+      ],
+      "tokens": {
+        "ease": [0.25, 0.1, 0.25, 1],
+        "pillSpring": { "stiffness": 520, "damping": 36, "mass": 0.7 },
+        "drawerSpring": { "stiffness": 420, "damping": 30, "mass": 0.8 },
+        "pageTransition": { "duration": 0.4 }
+      },
+      "reducedMotion": "Respects prefers-reduced-motion; admin shell also has global reduced-motion CSS guard."
+    },
+    "uiPrimitives": [
+      "PageHeader (title, subtitle, optional action)",
+      "Card (default/ink variants)",
+      "Segmented (filter control)",
+      "Toast (message + optional Undo; pause/resume)",
+      "AdminStates (LoadingBlock, ErrorBlock)",
+      "animation.ts tokens/helpers"
+    ]
+  },
+  "shell": {
+    "component": "src/components/admin/AdminShell.tsx",
+    "layout": {
+      "container": "min-h-screen bg-background flex flex-col px-4 md:px-10 py-6",
+      "header": "grid cols-2 on mobile, lg:grid-cols-[auto_minmax(0,1fr)_auto]; items-center; mb-8",
+      "regions": [
+        "Brand link (left)",
+        "PillNav (center on desktop, drawer on mobile)",
+        "TopActions (right)",
+        "Main content"
+      ]
+    },
+    "brand": {
+      "label": "Lyzane",
+      "link": "/admin",
+      "style": "font-brand, small, charcoal"
+    }
+  },
+  "navigation": {
+    "component": "src/components/admin/PillNav.tsx",
+    "items": [
+      { "label": "Overview", "href": "/admin" },
+      { "label": "Orders", "href": "/admin/orders" },
+      {
+        "label": "Messages",
+        "href": "/admin/chat",
+        "badge": "unread conversation count (polled every 15s via /api/conversations)"
+      },
+      { "label": "Analytics", "href": "/admin/analytics" },
+      { "label": "Products", "href": "/admin/products" },
+      { "label": "Landing images", "href": "/admin/landing-images" }
+    ],
+    "desktop": "Centered pill nav with animated active brass pill (layoutId), hover lift, compact labels.",
+    "mobile": "Hamburger opens top drawer overlay (scrim + rounded-b-3xl card) with animated in/out, Escape/click-outside close, active item highlighted.",
+    "uxNotes": [
+      "Unread badge uses burgundy dot/count with bounce animation.",
+      "Nav is English-only and admin-focused.",
+      "Active state is clear (brass fill) but relies on color/shape; keep contrast strong."
+    ]
+  },
+  "topActions": {
+    "component": "src/components/admin/TopActions.tsx",
+    "actions": [
+      {
+        "id": "menu",
+        "type": "icon button",
+        "visibleOn": "mobile",
+        "label": "Open navigation menu"
+      },
+      {
+        "id": "addProduct",
+        "type": "primary CTA link",
+        "href": "/admin/products/new",
+        "label": "Add Product",
+        "style": "burgundy pill, icon rotates on hover, label hidden on very small screens"
+      },
+      {
+        "id": "account",
+        "type": "avatar menu",
+        "label": "Account menu",
+        "content": "Initial avatar + Sign Out menu item"
+      }
+    ],
+    "menuBehavior": "Avatar menu opens as animated popover (origin top-end), closes on outside click/Escape, sign out redirects to /admin/login."
+  },
+  "routesAndScreens": [
+    {
+      "route": "/admin/login",
+      "file": "src/app/(admin)/admin/login/page.tsx",
+      "purpose": "Admin sign-in.",
+      "ui": {
+        "layout": "Centered card inside admin-shell, suspense fallback spinner",
+        "primaryComponent": "LoginCard",
+        "uxNotes": "Simple gate; should feel trustworthy and calm, with clear error states and keyboard-friendly form."
+      }
+    },
+    {
+      "route": "/admin",
+      "file": "src/app/(admin)/admin/(dashboard)/page.tsx",
+      "name": "Overview",
+      "purpose": "At-a-glance health of store operations.",
+      "dataSources": [
+        "/api/products?limit=100",
+        "/api/orders",
+        "/api/conversations"
+      ],
+      "layout": {
+        "header": "PageHeader: 'Overview' / 'How the atelier is doing'",
+        "kpiGrid": "4 KPI cards (1 ink + 3 default), responsive 1/2/4 columns",
+        "contentGrid": "3-column desktop grid: Recent Orders (span 2) + Recent Messages (span 1)"
+      },
+      "kpis": [
+        {
+          "label": "Orders",
+          "value": "totalOrders",
+          "meta": "new orders awaiting reply",
+          "variant": "ink"
+        },
+        {
+          "label": "Most Liked",
+          "value": "most liked product name",
+          "meta": "like count"
+        },
+        {
+          "label": "Live Products",
+          "value": "totalProducts",
+          "meta": "In catalog"
+        },
+        {
+          "label": "New Orders",
+          "value": "newOrders",
+          "meta": "Awaiting first reply"
+        }
+      ],
+      "recentOrders": {
+        "display": "Compact rows with customer, date, status pill, total, chevron link to /admin/orders",
+        "statusPill": "Dot + label, color-coded by order status",
+        "empty": "No orders yet"
+      },
+      "recentMessages": {
+        "display": "Up to 3 conversations with initials avatar, name, preview/latest message, unread dot/count",
+        "link": "/admin/chat",
+        "empty": "No messages yet"
+      },
+      "states": ["loading skeleton (KPI + panels)", "error block with retry", "loaded"],
+      "uxNotes": [
+        "Good operational summary; could benefit from trends/deltas, time range, and clearer 'needs action' queue.",
+        "Most Liked card uses product name as large value (can truncate on small widths)."
+      ]
+    },
+    {
+      "route": "/admin/orders",
+      "file": "src/app/(admin)/admin/(dashboard)/orders/page.tsx",
+      "name": "Orders",
+      "purpose": "Review and manage customer orders and statuses.",
+      "dataSources": ["/api/orders", "PATCH /api/orders/:id"],
+      "layout": {
+        "header": "PageHeader: 'Orders' / 'Manage customer orders'",
+        "filter": "Segmented filter (All/New/Contacted/Confirmed/Shipped/Cancelled)",
+        "desktop": "Table inside Card (Customer, Items, Total, Status, Date, Details/expand)",
+        "mobile": "Stacked order cards with expandable details"
+      },
+      "interactions": [
+        "Filter by status",
+        "Expand/collapse order details",
+        "Change order status",
+        "Undo status change via toast action",
+        "Row flash highlight after status update"
+      ],
+      "states": [
+        "loading",
+        "error with retry",
+        "inline status update error",
+        "empty filtered state",
+        "busy/updating row"
+      ],
+      "uxNotes": [
+        "Undo toast is a strong safety pattern.",
+        "Mobile/desktop have separate layouts; keep parity of information.",
+        "Could add search, date range, order detail page, customer contact actions, and bulk actions."
+      ]
+    },
+    {
+      "route": "/admin/products",
+      "file": "src/app/(admin)/admin/(dashboard)/products/page.tsx",
+      "name": "Products",
+      "purpose": "Browse and manage catalog products.",
+      "dataSources": ["/api/products?limit=100", "PATCH /api/products/:id"],
+      "layout": {
+        "header": "PageHeader with total count and 'Add Product' action",
+        "desktop": "Table (image, name, category, price, views, likes, status, actions)",
+        "mobile": "Product cards (responsive alternative layout)"
+      },
+      "interactions": [
+        "Edit product",
+        "Archive/restore product (with undo toast)",
+        "Add product",
+        "Row flash highlight after archive/restore"
+      ],
+      "states": [
+        "loading",
+        "error with retry",
+        "action error alert",
+        "empty catalog",
+        "busy per product"
+      ],
+      "uxNotes": [
+        "Shows key merchandising metrics (views/likes).",
+        "Could add search/sort/filter, category filter, stock/visibility indicators, duplicate product, and pagination beyond 100."
+      ]
+    },
+    {
+      "route": "/admin/products/new",
+      "file": "src/app/(admin)/admin/(dashboard)/products/new/page.tsx",
+      "name": "New Product",
+      "purpose": "Create a product.",
+      "ui": {
+        "primaryComponent": "ProductForm",
+        "uxNotes": "Form-based creation flow; should validate clearly and support image upload/reorder."
+      }
+    },
+    {
+      "route": "/admin/products/[id]",
+      "file": "src/app/(admin)/admin/(dashboard)/products/[id]/page.tsx",
+      "name": "Edit Product",
+      "purpose": "Edit existing product.",
+      "ui": {
+        "primaryComponent": "ProductForm",
+        "uxNotes": "Same mental model as create; needs clear save/delete/archive feedback."
+      }
+    },
+    {
+      "route": "/admin/chat",
+      "file": "src/app/(admin)/admin/(dashboard)/chat/page.tsx",
+      "name": "Messages / Chat",
+      "purpose": "View and respond to customer conversations.",
+      "dataSources": [
+        "/api/conversations",
+        "/api/messages (implied)",
+        "Ably realtime token route exists in app APIs"
+      ],
+      "ui": {
+        "pattern": "Conversation inbox + message thread (admin support chat)",
+        "uxNotes": "Needs clear unread state, message timestamps, send affordance, empty/no-conversation state, and mobile-friendly thread navigation."
+      }
+    },
+    {
+      "route": "/admin/analytics",
+      "file": "src/app/(admin)/admin/(dashboard)/analytics/page.tsx",
+      "name": "Analytics",
+      "purpose": "View store performance metrics.",
+      "dataSources": ["/api/analytics"],
+      "ui": {
+        "pattern": "Metrics/charts dashboard",
+        "uxNotes": "Should prioritize actionable metrics (sales/orders/views/likes/conversion) with clear periods and readable charts."
+      }
+    },
+    {
+      "route": "/admin/landing-images",
+      "file": "src/app/(admin)/admin/(dashboard)/landing-images/page.tsx",
+      "name": "Landing images",
+      "purpose": "Upload/manage storefront landing-page image slots.",
+      "primaryComponent": "src/components/admin/LandingImagesManager.tsx",
+      "dataSources": ["/api/upload (landing publicId mode)", "Cloudinary slot targets"],
+      "ui": {
+        "pattern": "Slot-based image manager grouped by landing section; each slot has target/preview/upload state",
+        "uxNotes": "Operational tool; should make required dimensions, crop/preview, replacement, and missing-slot status obvious."
+      }
+    }
+  ],
+  "globalUXPatterns": {
+    "loading": "Skeletons on overview; LoadingBlock on data-heavy pages.",
+    "error": "ErrorBlock with retry; inline alert bars for action failures.",
+    "empty": "Plain text/card empty states ('No orders yet', 'No products yet', etc.).",
+    "feedback": "Toast with optional Undo; row flash highlight after successful mutation.",
+    "destructiveOrReversibleActions": "Archive/restore and status changes are reversible via Undo pattern (good).",
+    "accessibility": "Icon buttons generally have aria-labels; nav has aria-current/aria-label; menus use Escape/outside-click close; reduced motion supported.",
+    "dataFreshness": "Unread messages polled every 15s; most screens fetch on mount (manual refresh/retry, no global SWR layer visible)."
+  },
+  "enhancementOpportunities": [
+    "Create a stronger dashboard hierarchy: 'needs attention' (new orders/unread messages/low stock) above passive KPIs.",
+    "Add global search/command palette (orders, products, customers).",
+    "Add filters/sorting/pagination for orders/products and persistent URL state.",
+    "Improve empty states with next-step CTAs and illustrations/icons consistent with brand.",
+    "Unify table/card patterns into reusable admin data-list components (desktop table + mobile card from same config).",
+    "Add richer order detail view (timeline, contact actions, notes, payment/shipping context).",
+    "Add analytics period picker, comparisons, and clearer chart legends/tooltips.",
+    "Improve chat UX: conversation list/search, unread separators, message status, quick replies/templates.",
+    "Add consistent form UX in ProductForm (sticky save bar, validation summary, image reorder/crop hints).",
+    "Polish visual consistency: spacing/type scale, card density, skeleton parity, focus rings, and mobile nav/actions ergonomics.",
+    "Keep brand identity but optimize for long-session readability (contrast, density, clear hierarchy)."
+  ],
+  "filesForReference": [
+    "src/app/(admin)/admin/(dashboard)/layout.tsx",
+    "src/app/(admin)/admin/(dashboard)/page.tsx",
+    "src/app/(admin)/admin/(dashboard)/orders/page.tsx",
+    "src/app/(admin)/admin/(dashboard)/products/page.tsx",
+    "src/app/(admin)/admin/(dashboard)/chat/page.tsx",
+    "src/app/(admin)/admin/(dashboard)/analytics/page.tsx",
+    "src/app/(admin)/admin/(dashboard)/landing-images/page.tsx",
+    "src/components/admin/AdminShell.tsx",
+    "src/components/admin/PillNav.tsx",
+    "src/components/admin/TopActions.tsx",
+    "src/components/admin/ProductForm.tsx",
+    "src/components/admin/LandingImagesManager.tsx",
+    "src/components/admin/ui/*",
+    "src/components/admin/animation.ts",
+    "src/app/globals.css"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "task": "Enhance the UI of the admin 'Landing images' page (route /admin/landing-images).",
+  "current_state": {
+    "page": "mouquassin/src/app/(admin)/admin/(dashboard)/landing-images/page.tsx (thin wrapper, admin layout)",
+    "manager": "mouquassin/src/components/admin/LandingImagesManager.tsx",
+    "preview": "mouquassin/src/components/landing/LandingPreview.tsx",
+    "groups": ["Carousel (Arrivals 01-05)", "Look", "Categories (Tuxedo, Moccasin, Accessories)", "Promise"],
+    "slot_rows": "Each row: label + target path; missing slots show a dashed 'Drop an image or click to choose' control; uploaded slots show a 40x40 thumbnail + 'Uploaded'.",
+    "drag_drop": "Dropping a file on a slot row uploads to that slot; dropping elsewhere matches the file name to a slot id.",
+    "preview": "Renders the planned four landing sections (tilted arrivals row, The look, category triptych grayscale->color on hover, promise block) from the images state; missing slots show a monogram placeholder."
+  },
+  "goals": [
+    "Improve visual hierarchy, spacing, grouping and empty/uploaded states of the slot rows.",
+    "Make the drag-and-drop affordances clearer (per-row highlight, consistent hint text).",
+    "Tidy the preview presentation without changing its data contract (images: Record<slotId, url>)."
+  ],
+  "unslop_rules": [
+    "Sentence-case labels; no uppercase tracked labels, no emoji.",
+    "Spacing on the 4px grid (Tailwind spacing scale).",
+    "Three text roles: primary (text-charcoal), secondary/muted (text-muted-foreground / text-admin-muted).",
+    "One accent (brass) used sparingly, e.g. drag highlight.",
+    "Quiet motion only: reuse admin-rise / staggerDelay from src/components/admin/animation.ts; no new animation code."
+  ],
+  "constraints": [
+    "Keep behavior: uploads go to POST /api/upload with publicId = slot target (see src/app/api/upload/route.ts).",
+    "Keep the images state shape Record<slotId, url> and the LandingPreview props.",
+    "Use existing UI primitives (Card, PageHeader) and design tokens (bg-admin-card, text-charcoal, text-muted-foreground, text-admin-muted, border-border, rounded-lg etc.).",
+    "Do not change the upload API or the preview data contract."
+  ],
+  "verification": [
+    "npx prettier --write/check on changed files",
+    "npx tsc --noEmit",
+    "npx eslint <changed files>",
+    "npx vitest run (expect 52/52)",
+    "npx next build"
+  ],
+  "note": "Shell on this machine: no '&&' or '||'; run each command separately. Do not prefix paths with backslashes (quote them)."
+}

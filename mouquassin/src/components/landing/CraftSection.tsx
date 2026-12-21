@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { useLocale } from "@/i18n/context";
 import { useLandingText } from "@/lib/useLandingText";
 
 interface CraftSectionProps {
@@ -21,7 +20,6 @@ const DEFAULT_CRAFT: CraftMedia = {
 export function CraftSection({ id }: CraftSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const { t } = useLocale();
   const lt = useLandingText();
   const [media, setMedia] = useState<CraftMedia>(DEFAULT_CRAFT);
 

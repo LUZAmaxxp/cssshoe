@@ -1,0 +1,349 @@
+{
+  "project": {
+    "name": "Lyzane",
+    "type": "Luxury shoe e-commerce storefront",
+    "stack": {
+      "framework": "Next.js App Router (React, TypeScript)",
+      "styling": "Tailwind CSS v4 + CSS variables/tokens in globals.css",
+      "motion": "framer-motion (used selectively) + CSS transitions",
+      "state": "zustand stores (cart, wishlist)",
+      "i18n": "Custom locale context (en, ar, fr) with JSON locale files; RTL supported for Arabic",
+      "commerce": "Custom product/order APIs (MongoDB-backed), cart drawer + checkout form, no visible online payment gateway in UI (order placement flow)",
+      "analytics": "Vercel analytics + Meta pixel events (ViewContent, AddToCart, InitiateCheckout, Search)"
+    },
+    "brand": {
+      "positioning": "Handcrafted / premium Moroccan footwear (tuxedo shoes, moccasins, accessories)",
+      "tone": "Quiet luxury, editorial, warm, crafted, confident",
+      "visualDirection": "Cream/charcoal/brass palette, serif headings, uppercase micro-labels, generous whitespace, image-led storytelling"
+    }
+  },
+  "globalDesignSystem": {
+    "colors": {
+      "cream": "#f2ede6 (primary background)",
+      "charcoal": "#0d0c0a (primary dark / text / CTAs)",
+      "brass": "#c9a876 (accent)",
+      "brassDark": "#7d6238 (accessible accent text on light)",
+      "burgundy": "#722f37 (brand accent / cart count / wishlist)",
+      "muted": "warm gray for secondary text/borders",
+      "adminCard": "#f7f2ea (also used in storefront promise cards)"
+    },
+    "typography": {
+      "heading": "Playfair Display (font-heading), serif editorial headlines",
+      "body": "Inter/sans UI text",
+      "brandWordmark": "Tenor Sans uppercase tracked brand treatment",
+      "patterns": [
+        "Eyebrows: 11px uppercase tracking-[0.2-0.3em]",
+        "Headlines: large serif, sentence case",
+        "Buttons/labels: uppercase tracked"
+      ]
+    },
+    "layout": {
+      "container": "max-w-[1400px] on landing sections; container mx-auto px-4 on shop pages",
+      "radius": "mostly sharp/minimal; some rounded pills/buttons in shop UI",
+      "imagery": "Full-bleed or contained editorial/product photography, Next/Image"
+    },
+    "motion": {
+      "style": "Subtle fades/translates, cubic-bezier(0.25,0.1,0.25,1), no bounce/springs except cart drawer",
+      "reducedMotion": "Landing sections use useReducedMotion guards; some UI still uses plain transitions"
+    },
+    "i18n": {
+      "locales": ["en", "ar", "fr"],
+      "rtl": "Arabic uses dir=rtl and Arabic font overrides",
+      "currencyDisplay": "MAD/DH shown as '{price} DH' (and dir=ltr for price in RTL contexts where needed)"
+    }
+  },
+  "navigationAndGlobalUI": {
+    "navbar": {
+      "file": "src/components/layout/Navbar.tsx",
+      "behavior": [
+        "Fixed top nav, transparent over hero then solid charcoal after scroll (>100px) unless alwaysSolid",
+        "Desktop links: Shop, Our Story (#philosophy), Craft (#craft), Journal (currently links to /shop)",
+        "Actions: search modal, account icon (no linked page yet), language switcher, cart button with item count badge",
+        "Mobile: hamburger menu with links, search, language switcher; full-height overlay"
+      ],
+      "issuesOpportunities": [
+        "Journal and account are placeholders (no real destination/flow)",
+        "No active state for current route beyond hover",
+        "Search modal exists but search UX can be improved",
+        "Cart badge uses burgundy; nav is elegant but could better support shopping intent"
+      ]
+    },
+    "footer": {
+      "file": "src/components/layout/Footer.tsx",
+      "behavior": "Dual-theme footer (kept), links/newsletter/social/bottom bar, aligned spacing to max-w-[1400px]."
+    },
+    "cart": {
+      "file": "src/components/shop/CartDrawer.tsx",
+      "type": "Right-side drawer (framer-motion spring)",
+      "contents": [
+        "Line items (image placeholder 'M', name, size, quantity controls, remove)",
+        "Total",
+        "Checkout CTA"
+      ],
+      "notes": [
+        "Uses local zustand cart store",
+        "Drawer image is placeholder block, not actual product image",
+        "No shipping/tax note, no free-delivery threshold, no upsell"
+      ]
+    },
+    "search": {
+      "file": "src/components/layout/SearchModal.tsx",
+      "behavior": "Modal-based search entry point from navbar."
+    }
+  },
+  "landingPage": {
+    "route": "/ (src/app/page.tsx)",
+    "purpose": "Brand entry + storytelling + product discovery entry points",
+    "composition": [
+      "IntroReveal (curtain/intro animation)",
+      "Navbar (transparent over hero)",
+      "HeroCarousel (fullscreen hero, untouched by redesign brief)",
+      "LandingSections (S1-S4 below hero)",
+      "Footer",
+      "Vercel Analytics"
+    ],
+    "sections": [
+      {
+        "id": "hero",
+        "component": "src/components/landing/HeroCarousel.tsx",
+        "status": "Untouched/legacy hero (do not regress)",
+        "role": "Primary visual impact and brand introduction above the fold."
+      },
+      {
+        "id": "new-arrivals",
+        "component": "src/components/landing/NewArrivals.tsx",
+        "eyebrowKey": "newArrivals.eyebrow",
+        "titleKey": "newArrivals.title",
+        "cta": { "labelKey": "newArrivals.cta", "href": "/shop" },
+        "dataSource": "Client fetch: GET /api/products?sort=newest&limit=5&hideOos=1",
+        "layout": {
+          "desktop": "3D rotating card row (center/near/far sizing + rotateY), active at xl; subtle horizontal drift on scroll",
+          "mobile": "Horizontal scroll-snap carousel with dots (below xl), card width capped for small screens",
+          "fallback": "5 placeholder monogram cards while loading/empty"
+        },
+        "cardContent": ["Product image", "Product name", "Price in DH", "Link to /shop/[slug]"],
+        "notes": [
+          "Shows real products from DB (currently may be few items)",
+          "No quick-add, no color/size cues, no badges beyond product presence"
+        ]
+      },
+      {
+        "id": "the-look",
+        "component": "src/components/landing/TheLook.tsx",
+        "eyebrowKey": "theLook.eyebrow",
+        "titleKey": "theLook.title",
+        "cta": { "labelKey": "theLook.cta", "href": "/shop" },
+        "content": {
+          "source": "src/lib/landing-content.ts + landing image slot",
+          "imageSlot": "look (Cloudinary target lyzane/landing/look.jpg)",
+          "imageType": "Brand model/staged editorial shot (no handle line)"
+        },
+        "layout": "Split layout: large portrait image + copy block, decorative giant 'L' ghost letter, stacks on small screens.",
+        "notes": ["Depends on uploaded landing slot image; fallback monogram if missing."]
+      },
+      {
+        "id": "categories",
+        "component": "src/components/landing/CategoryTriptych.tsx",
+        "titleKey": "categories.title (sr-only)",
+        "cards": [
+          {
+            "id": "tuxedo",
+            "labelKey": "categories.tuxedo",
+            "href": "/shop?category=tuxedo",
+            "slot": "category-tuxedo"
+          },
+          {
+            "id": "moccasin",
+            "labelKey": "categories.moccasin",
+            "href": "/shop?category=moccasin",
+            "slot": "category-moccasin"
+          },
+          {
+            "id": "accessories",
+            "labelKey": "categories.accessories",
+            "href": "/shop?category=accessories",
+            "slot": "category-accessories"
+          }
+        ],
+        "layout": "3-up category image cards (1-col mobile, 3-col desktop) with bottom label bar.",
+        "interaction": "On hover-capable devices images are grayscale at rest and become color on hover/focus; touch devices remain color.",
+        "notes": ["Uses landing image slots; monogram fallback when missing."]
+      },
+      {
+        "id": "promise",
+        "component": "src/components/landing/Promise.tsx",
+        "titleKey": "promise.title",
+        "image": {
+          "slot": "promise-atelier",
+          "type": "Atelier/craftsmanship image in Fez"
+        },
+        "benefits": [
+          { "key": "delivery", "titleKey": "promise.benefits.delivery.title", "bodyKey": "promise.benefits.delivery.body" },
+          { "key": "returns", "titleKey": "promise.benefits.returns.title", "bodyKey": "promise.benefits.returns.body" },
+          { "key": "handStitched", "titleKey": "promise.benefits.handStitched.title", "bodyKey": "promise.benefits.handStitched.body" },
+          { "key": "whatsapp", "titleKey": "promise.benefits.whatsapp.title", "bodyKey": "promise.benefits.whatsapp.body", "href": "https://wa.me/<NEXT_PUBLIC_WHATSAPP_NUMBER>" }
+        ],
+        "layout": "Benefits grid + atelier image; responsive two-column at xl with image on right (top on mobile).",
+        "notes": ["WhatsApp number is env-driven with default fallback in code."]
+      }
+    ],
+    "legacyComponentsPresentButNotRendered": [
+      "ArtOfShoe.tsx",
+      "CraftSection.tsx",
+      "BrandGrid.tsx",
+      "SplitFeature.tsx",
+      "LandingPreview.tsx (admin preview, older layout)"
+    ]
+  },
+  "storePages": {
+    "shopListing": {
+      "route": "/shop",
+      "files": [
+        "src/app/(shop)/shop/page.tsx",
+        "src/app/(shop)/shop/ShopContent.tsx",
+        "src/components/shop/ProductCard.tsx"
+      ],
+      "purpose": "Browse/filter catalog and add products to cart",
+      "data": {
+        "serverInitialLoad": "fetchShopPageData + fetchShopFilters (categories/sizes) based on URL params",
+        "clientLoadMore": "GET /api/products?page=&limit=24&...&hideOos=1"
+      },
+      "filtersAndControls": [
+        "Category tabs (All + dynamic categories)",
+        "Search query chip (removable) when search param exists",
+        "Sort select (newest, price asc, price desc)",
+        "Size select (dynamic sizes)",
+        "Min/max price inputs",
+        "Load more pagination button"
+      ],
+      "productCard": {
+        "content": ["image", "category", "name", "price", "like count", "wishlist heart", "size selection/add-to-cart"],
+        "actions": [
+          "Like/unlike (wishlist store + API like count sync)",
+          "Add to cart (requires size when product has sizes)",
+          "Navigate to product detail"
+        ],
+        "notes": [
+          "Quick add is inline but basic (size picker appears after add attempt if none selected)",
+          "No color selection on listing",
+          "No stock/out-of-stock indicator on card except data filtering hideOos on fetch"
+        ]
+      },
+      "uxNotes": [
+        "Functional but utilitarian; could feel more premium/editorial",
+        "No empty-state merchandising beyond 'no products' style handling in content",
+        "No sticky filter bar / no active filter summary count"
+      ]
+    },
+    "productDetail": {
+      "route": "/shop/[slug]",
+      "files": [
+        "src/app/(shop)/shop/[slug]/page.tsx",
+        "src/components/shop/ProductDetail.tsx",
+        "src/components/shop/ProductGallery.tsx"
+      ],
+      "purpose": "Evaluate a product and purchase",
+      "data": {
+        "server": "fetchProductBySlug, trackProductView, fetchRelatedProducts",
+        "seo": "generateMetadata + Product JSON-LD schema"
+      },
+      "content": [
+        "Image gallery",
+        "Name, price, out-of-stock label (when applicable)",
+        "Trust microcopy (free delivery, 14-day returns)",
+        "Color selector (if product has colors)",
+        "Size selector (with stock-aware availability)",
+        "Add to cart and buy now actions",
+        "Wishlist/like action",
+        "Details/delivery accordions or expandable info",
+        "Related products (fetched)"
+      ],
+      "purchaseFlow": [
+        "Select size (required when sizes exist)",
+        "Add to cart updates zustand cart and tracks Meta AddToCart",
+        "Buy now adds item then routes to /checkout"
+      ],
+      "notes": [
+        "Size guide is referenced in state/UI area; product detail is feature-rich but can be visually refined",
+        "No reviews/social proof beyond like count/rating schema logic"
+      ]
+    },
+    "checkout": {
+      "route": "/checkout",
+      "file": "src/app/(shop)/checkout/page.tsx",
+      "purpose": "Collect delivery/customer details and place order",
+      "formFields": ["name", "email", "phone", "address", "delivery map position (lat/lng)"],
+      "behavior": [
+        "Uses react-hook-form + zod validation",
+        "Dynamic Leaflet delivery map (client-only) with default Casablanca coordinates",
+        "Tracks InitiateCheckout once per non-empty cart visit",
+        "POSTs order to /api/orders",
+        "Handles OUT_OF_STOCK code with user-facing error",
+        "Clears cart and redirects to /order/[id] on success"
+      ],
+      "uxNotes": [
+        "Simple COD/order-request style checkout",
+        "No payment step, shipping options, coupon, or order summary prominence shown in first section (rest of page not fully reviewed here)"
+      ]
+    },
+    "orderConfirmation": {
+      "route": "/order/[id]",
+      "status": "Exists in app routes; not fully reviewed in this spec pass",
+      "purpose": "Show placed order confirmation/status"
+    }
+  },
+  "keyUserFlows": [
+    "Landing hero -> scroll to new arrivals/categories -> shop",
+    "Shop listing -> filter/sort -> product detail",
+    "Product detail -> choose size/color -> add to cart or buy now",
+    "Cart drawer -> checkout",
+    "Checkout form + map pin -> place order -> order confirmation",
+    "Wishlist/like products from cards/detail"
+  ],
+  "constraintsForRedesign": [
+    "Keep brand identity premium/warm (cream, charcoal, brass, burgundy) unless intentionally evolved",
+    "Preserve i18n (en/ar/fr) and RTL behavior",
+    "Preserve core commerce flows (browse, filter, cart, checkout, order)",
+    "Preserve tracking hooks (Meta events) and SEO/structured data on product pages",
+    "Do not break mobile usability; landing already has responsive safeguards",
+    "Landing hero/intro are sensitive/established; treat with care",
+    "Product imagery may be missing in some slots/products; designs must handle placeholders gracefully"
+  ],
+  "designOpportunities": [
+    "Make landing storytelling more cohesive (hero -> arrivals -> look -> categories -> craft/promise -> footer) with stronger editorial rhythm",
+    "Improve shop listing premium feel (filters, product cards, spacing, hover states, quick-buy UX)",
+    "Strengthen product detail purchase confidence (size/stock clarity, delivery/returns, sticky CTA on mobile, richer gallery)",
+    "Improve cart drawer (real product thumbnails, clearer totals/shipping messaging, stronger CTA)",
+    "Make checkout feel trustworthy and calm (clear steps, summary, address/map UX, validation feedback)",
+    "Create a clearer system for empty/loading/missing-image states",
+    "Improve conversion paths from landing sections to category/product pages",
+    "Add stronger social proof/craft proof where authentic (atelier, reviews/UGC, guarantees)"
+  ],
+  "filesForReference": [
+    "src/app/page.tsx",
+    "src/components/landing/HeroCarousel.tsx",
+    "src/components/landing/LandingSections.tsx",
+    "src/components/landing/NewArrivals.tsx",
+    "src/components/landing/TheLook.tsx",
+    "src/components/landing/CategoryTriptych.tsx",
+    "src/components/landing/Promise.tsx",
+    "src/components/landing/LandingImage.tsx",
+    "src/lib/landing-content.ts",
+    "src/app/(shop)/shop/page.tsx",
+    "src/app/(shop)/shop/ShopContent.tsx",
+    "src/components/shop/ProductCard.tsx",
+    "src/app/(shop)/shop/[slug]/page.tsx",
+    "src/components/shop/ProductDetail.tsx",
+    "src/components/shop/ProductGallery.tsx",
+    "src/components/shop/CartDrawer.tsx",
+    "src/app/(shop)/checkout/page.tsx",
+    "src/components/layout/Navbar.tsx",
+    "src/components/layout/Footer.tsx",
+    "src/stores/cart.ts",
+    "src/stores/wishlist.ts",
+    "src/app/globals.css",
+    "src/locales/en.json",
+    "src/locales/ar.json",
+    "src/locales/fr.json"
+  ]
+}

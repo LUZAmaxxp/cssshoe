@@ -345,14 +345,14 @@ export function LandingImagesManager() {
       <input
         ref={singleInputRef}
         type="file"
-        accept={IMAGE_ACCEPT}
+        accept={selectedSlot.accept === "media" ? MEDIA_ACCEPT : IMAGE_ACCEPT}
         className="hidden"
         onChange={handleSingleInputChange}
       />
       <input
         ref={multiInputRef}
         type="file"
-        accept={IMAGE_ACCEPT}
+        accept={MEDIA_ACCEPT}
         multiple
         className="hidden"
         onChange={handleMultiInputChange}
@@ -402,6 +402,7 @@ export function LandingImagesManager() {
           <div className="mt-5">
             <LandingPreview
               images={previewImages}
+              mediaTypes={mediaTypes}
               editable
               selectedSlotId={selectedSlotId}
               uploadingSlots={uploadingSlots}
