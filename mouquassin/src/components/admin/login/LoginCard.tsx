@@ -165,10 +165,10 @@ export function LoginCard() {
           className="relative h-[220px]"
           style={{ background: "linear-gradient(160deg, #1f1a15, #0d0c0a 65%)" }}
         >
-          <div className="absolute top-0 left-0 w-[380px] p-6">
+          <div className="absolute top-0 left-0 right-0 p-6">
             <p className="font-brand text-[15px] text-cream">Lyzane</p>
             <p className="text-[11px] tracking-[0.3em] uppercase text-brass">Manager portal</p>
-            <h1 className="font-heading text-4xl leading-[1.05] text-cream">Welcome back</h1>
+            <h1 className="font-heading text-2xl leading-[1.05] text-cream">Welcome back</h1>
           </div>
           <Sphere size={130} className="absolute bottom-0 right-0" />
         </div>
