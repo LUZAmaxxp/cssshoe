@@ -31,12 +31,13 @@ async function postNtfy(input: {
 
   for (const baseUrl of bases) {
     try {
+      const clean = (v: string) => v.replace(/[\r\n]+/g, " ").trim();
       const headers: Record<string, string> = {
-        Title: input.title,
-        Priority: input.priority ?? "high",
-        Tags: input.tags ?? "",
+        Title: clean(input.title),
+        Priority: clean(input.priority ?? "high"),
+        Tags: clean(input.tags ?? ""),
       };
-      if (input.click) headers["Click"] = input.click;
+      if (input.click) headers["Click"] = clean(input.click);
       const token = process.env.NTFY_TOKEN?.trim();
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
