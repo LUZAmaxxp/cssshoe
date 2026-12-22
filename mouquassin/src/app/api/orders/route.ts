@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import Order from "@/models/Order";
 import AnalyticsEvent from "@/models/AnalyticsEvent";
@@ -164,6 +165,8 @@ export async function POST(request: NextRequest) {
     }
 
     invalidate("products:");
+    revalidatePath("/shop");
+    revalidatePath("/");
 
     let order;
     try {

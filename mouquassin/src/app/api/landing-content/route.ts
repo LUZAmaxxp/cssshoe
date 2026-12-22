@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import LandingContent from "@/models/LandingContent";
 import { requireAdmin } from "@/lib/api-auth";
@@ -88,6 +89,7 @@ export async function POST(request: NextRequest) {
       { $set: { key: "main", data: merged } },
       { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
+    revalidatePath("/");
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to save landing content:", error);

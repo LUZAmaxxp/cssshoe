@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import Product from "@/models/Product";
 import { productSchema } from "@/lib/validations/product";
@@ -110,6 +111,9 @@ export async function PATCH(
     });
 
     invalidate("products:");
+    revalidatePath("/shop");
+    revalidatePath("/");
+    revalidatePath(`/shop/${id}`);
 
     return NextResponse.json(updated);
   } catch (error) {
@@ -147,6 +151,9 @@ export async function DELETE(
     }
 
     invalidate("products:");
+    revalidatePath("/shop");
+    revalidatePath("/");
+    revalidatePath(`/shop/${id}`);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to delete product:", error);

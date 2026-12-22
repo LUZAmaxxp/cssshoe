@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import Product from "@/models/Product";
 import { productSchema } from "@/lib/validations/product";
@@ -136,6 +137,8 @@ export async function POST(request: NextRequest) {
     const slug = await generateUniqueSlug(parsed.data.name);
     const product = await Product.create({ ...parsed.data, slug });
     invalidate("products:");
+    revalidatePath("/shop");
+    revalidatePath("/");
     return NextResponse.json(product, { status: 201 });
   } catch (error) {
     console.error("Failed to create product:", error);

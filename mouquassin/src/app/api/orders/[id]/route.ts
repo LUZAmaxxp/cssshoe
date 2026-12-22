@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
 import Order from "@/models/Order";
@@ -96,6 +97,8 @@ export async function PATCH(
       if (nextStatus === "cancelled") {
         await restockOrderItems(existing.items as Array<{ productId?: string; size?: string; qty?: number }>);
         invalidate("products:");
+        revalidatePath("/shop");
+        revalidatePath("/");
       }
     }
 

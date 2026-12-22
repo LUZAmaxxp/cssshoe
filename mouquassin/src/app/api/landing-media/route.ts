@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import LandingMedia from "@/models/LandingMedia";
 import { requireAdmin } from "@/lib/api-auth";
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest) {
       { $set: { slotId, url, mediaType } },
       { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
+    revalidatePath("/");
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to save landing media:", error);
