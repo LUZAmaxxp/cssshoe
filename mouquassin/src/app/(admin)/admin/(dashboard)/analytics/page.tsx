@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Heart, Package, TrendingUp } from "lucide-react";
+import { Clock3, Eye, Heart, Package, ShoppingBag, TrendingUp, Users } from "lucide-react";
 import { LoadingBlock, ErrorBlock } from "@/components/admin/AdminStates";
 import { Card } from "@/components/admin/ui/Card";
 import { PageHeader } from "@/components/admin/ui/PageHeader";
@@ -24,8 +24,13 @@ interface Order {
 
 interface EventStats {
   dailyViews: { date: string; count: number }[];
-  totals: { product_view: number; wishlist_add: number; order_placed: number };
+  totals: { product_view: number; wishlist_add: number; order_placed: number; page_view?: number; page_duration?: number };
   days: number;
+  topReferrers?: { host: string; count: number }[];
+  topPages?: { path: string; count: number }[];
+  longestPages?: { path: string; avgDurationMs: number; samples: number }[];
+  mostViewedProducts?: { productId: string; name: string; count: number }[];
+  mostPurchasedProducts?: { productId: string; name: string; qty: number; revenue: number }[];
 }
 
 type Metric = "views" | "likes";
@@ -39,6 +44,19 @@ function buildDailySeries(daily: EventStats["dailyViews"], days: number) {
       .slice(0, 10);
     return { date, count: byDate.get(date) ?? 0 };
   });
+}
+
+function formatDuration(ms: number) {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes === 0) return `${seconds}s`;
+  return `${minutes}m ${seconds}s`;
+}
+
+function prettyPath(path: string) {
+  if (!path || path === "/") return "Home";
+  return path;
 }
 
 async function fetchAnalyticsData(): Promise<{
@@ -162,6 +180,13 @@ export default function AnalyticsPage() {
   const previousPath = linePath(previousViews.map((item) => item.count), comparisonMax);
   const areaPath = `${currentPath} L 1000 220 L 0 220 Z`;
 
+  const topReferrers = events.topReferrers || [];
+  const topPages = events.topPages || [];
+  const longestPages = events.longestPages || [];
+  const mostPurchased = events.mostPurchasedProducts || [];
+  const mostViewedEvents = events.mostViewedProducts || [];
+  const pageViews30d = events.totals.page_view ?? 0;
+
   return (
     <div>
       <PageHeader title="Analytics" subtitle="Overview of your store performance" />
@@ -187,9 +212,10 @@ export default function AnalyticsPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5">
         {[
           { label: "Total Views", value: totalViews, icon: Eye },
+          { label: "Page Views (30d)", value: pageViews30d, icon: Users },
           { label: "Total Likes", value: totalLikes, icon: Heart },
           { label: "Revenue", value: `${totalRevenue} DH`, icon: TrendingUp },
           { label: "Orders", value: orders.length, icon: Package },
@@ -294,12 +320,158 @@ export default function AnalyticsPage() {
         </Card>
       </div>
 
-      <Card className="admin-rise lift mt-5 p-5 sm:p-6" style={staggerDelay(6, 45)}>
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(6, 45)}>
+          <div className="mb-5 flex items-center gap-2">
+            <ShoppingBag className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-medium text-charcoal">Most purchased products</h2>
+              <p className="mt-1 text-xs text-admin-muted">By quantity sold (excluding cancelled orders)</p>
+            </div>
+          </div>
+          {mostPurchased.length === 0 ? (
+            <p className="py-8 text-center text-sm text-admin-muted">No purchases yet</p>
+          ) : (
+            <div className="space-y-3">
+              {mostPurchased.map((p, index) => {
+                const max = Math.max(...mostPurchased.map((x) => x.qty), 1);
+                return (
+                  <div key={p.productId + index}>
+                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm text-charcoal">{p.name}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-admin-muted">{p.qty} sold � {p.revenue} DH</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"}`} style={{ width: `${(p.qty / max) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(7, 45)}>
+          <div className="mb-5">
+            <h2 className="text-sm font-medium text-charcoal">Most viewed products (last 30 days)</h2>
+            <p className="mt-1 text-xs text-admin-muted">From tracked product view events</p>
+          </div>
+          {mostViewedEvents.length === 0 ? (
+            <p className="py-8 text-center text-sm text-admin-muted">No tracked views yet</p>
+          ) : (
+            <div className="space-y-3">
+              {mostViewedEvents.map((p, index) => {
+                const max = Math.max(...mostViewedEvents.map((x) => x.count), 1);
+                return (
+                  <div key={p.productId + index}>
+                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm text-charcoal">{p.name}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{p.count}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"}`} style={{ width: `${(p.count / max) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(8, 45)}>
+          <div className="mb-5 flex items-center gap-2">
+            <Users className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-medium text-charcoal">Traffic sources</h2>
+              <p className="mt-1 text-xs text-admin-muted">Where visitors came from (last 30 days)</p>
+            </div>
+          </div>
+          {topReferrers.length === 0 ? (
+            <p className="py-8 text-center text-sm text-admin-muted">No referrer data yet</p>
+          ) : (
+            <div className="space-y-3">
+              {topReferrers.map((r) => {
+                const max = Math.max(...topReferrers.map((x) => x.count), 1);
+                return (
+                  <div key={r.host}>
+                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm text-charcoal">{r.host}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{r.count}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full origin-left rounded-full bg-brass/85" style={{ width: `${(r.count / max) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(9, 45)}>
+          <div className="mb-5">
+            <h2 className="text-sm font-medium text-charcoal">Top pages</h2>
+            <p className="mt-1 text-xs text-admin-muted">Most visited pages (last 30 days)</p>
+          </div>
+          {topPages.length === 0 ? (
+            <p className="py-8 text-center text-sm text-admin-muted">No page data yet</p>
+          ) : (
+            <div className="space-y-3">
+              {topPages.map((p) => {
+                const max = Math.max(...topPages.map((x) => x.count), 1);
+                return (
+                  <div key={p.path}>
+                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm text-charcoal" title={p.path}>{prettyPath(p.path)}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{p.count}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full origin-left rounded-full bg-burgundy/80" style={{ width: `${(p.count / max) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(10, 45)}>
+          <div className="mb-5 flex items-center gap-2">
+            <Clock3 className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-medium text-charcoal">Longest time on page</h2>
+              <p className="mt-1 text-xs text-admin-muted">Average active time (last 30 days)</p>
+            </div>
+          </div>
+          {longestPages.length === 0 ? (
+            <p className="py-8 text-center text-sm text-admin-muted">No time-on-page data yet</p>
+          ) : (
+            <div className="space-y-3">
+              {longestPages.map((p) => (
+                <div key={p.path} className="flex items-center justify-between gap-3 border-b border-border/50 pb-2 last:border-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm text-charcoal" title={p.path}>{prettyPath(p.path)}</p>
+                    <p className="text-[11px] text-admin-muted">{p.samples} samples</p>
+                  </div>
+                  <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{formatDuration(p.avgDurationMs)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <Card className="admin-rise lift mt-5 p-5 sm:p-6" style={staggerDelay(11, 45)}>
         <h2 className="text-sm font-medium text-charcoal">Tracked activity</h2>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-admin-muted">
+          <span>{events.totals.product_view} product views</span>
+          <span>{pageViews30d} page views</span>
           <span>{events.totals.wishlist_add} wishlist adds</span>
           <span>{events.totals.order_placed} orders tracked</span>
         </div>
+        <p className="mt-3 text-xs text-admin-muted">Source/time-on-page data starts collecting after this update is deployed.</p>
       </Card>
     </div>
   );

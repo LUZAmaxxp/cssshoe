@@ -4,6 +4,7 @@ import { HeroCarousel } from "@/components/landing/HeroCarousel";
 import { IntroReveal } from "@/components/landing/IntroReveal";
 import { LandingSections } from "@/components/landing/LandingSections";
 import { Analytics } from "@vercel/analytics/next";
+import { SiteTracker } from "@/components/analytics/SiteTracker";
 
 export default function HomePage() {
   return (
@@ -15,6 +16,7 @@ export default function HomePage() {
       </main>
       <Footer />
       <Analytics />
+      <SiteTracker />
     </IntroReveal>
   );
 }

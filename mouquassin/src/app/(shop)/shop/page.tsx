@@ -17,9 +17,18 @@ interface ShopPageProps {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
+  const title = t("shop.collectionTitle");
+  const description = t("shop.subtitle");
   return {
-    title: t("shop.collectionTitle"),
-    description: t("shop.subtitle"),
+    title,
+    description,
+    alternates: { canonical: "/shop" },
+    openGraph: {
+      title,
+      description,
+      url: "/shop",
+      type: "website",
+    },
   };
 }
 

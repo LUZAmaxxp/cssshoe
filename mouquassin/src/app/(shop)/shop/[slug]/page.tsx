@@ -21,12 +21,17 @@ export async function generateMetadata({
     return { title: "Product not found" };
   }
 
+  const description = product.description.slice(0, 160);
+  const canonical = `/shop/${product.slug || product._id}`;
   return {
     title: product.name,
-    description: product.description.slice(0, 160),
+    description,
+    alternates: { canonical },
     openGraph: {
       title: product.name,
-      description: product.description.slice(0, 160),
+      description,
+      url: canonical,
+      type: "website",
       images: product.images[0] ? [{ url: product.images[0] }] : [],
     },
   };

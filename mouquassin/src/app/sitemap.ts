@@ -15,12 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     await connectToDatabase();
     const products = await Product.find({ isArchived: false })
-      .select("_id slug")
+      .select("_id slug updatedAt createdAt")
       .limit(500)
       .lean();
     productPages = products.map((p) => ({
       url: `${BASE_URL}/shop/${p.slug || p._id.toString()}`,
-      lastModified: new Date(),
+      lastModified: p.updatedAt || p.createdAt || new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     }));

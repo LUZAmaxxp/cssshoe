@@ -125,7 +125,7 @@ export default function RootLayout({
               "@type": "ShoeStore",
               name: "Lyzane",
               description: "Handcrafted tuxedo and mocassin shoes. Premium Italian leather, timeless elegance.",
-    url: "https://lyzane.ma",
+              url: "https://lyzane.ma",
               logo: "https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804013/lyzane/logo1v1.png",
               image: "https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804012/lyzane/logo.jpg",
               address: {
@@ -137,7 +137,23 @@ export default function RootLayout({
                 "https://www.instagram.com/lyzane.co",
                 "https://www.facebook.com/share/1BvUC9CRxt",
               ],
-              priceRange: "$$",
+              priceRange: "$",
+            }),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Lyzane",
+              url: "https://lyzane.ma",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: "https://lyzane.ma/shop?search={search_term_string}",
+                "query-input": "required name=search_term_string",
+              },
             }),
           }}
         />

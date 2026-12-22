@@ -6,6 +6,7 @@ import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { VideoAutoplay } from "@/components/layout/VideoAutoplay";
 import { CustomerChat } from "@/components/chat/CustomerChat";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
         <LanguageSelector />
         <VideoAutoplay />
         <MetaPixel />
+        <GoogleAnalytics />
         {children}
         <CustomerChat />
       </I18nProvider>

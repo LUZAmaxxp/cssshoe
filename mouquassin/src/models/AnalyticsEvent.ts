@@ -4,6 +4,8 @@ export type EventType =
   | "product_view"
   | "wishlist_add"
   | "order_placed"
+  | "page_view"
+  | "page_duration"
   /** @deprecated legacy name for order_placed — still accepted for old docs. */
   | "whatsapp_redirect";
 
@@ -18,7 +20,7 @@ const analyticsEventSchema = new Schema<IAnalyticsEvent>(
   {
     type: {
       type: String,
-      enum: ["product_view", "wishlist_add", "order_placed", "whatsapp_redirect"],
+      enum: ["product_view", "wishlist_add", "order_placed", "page_view", "page_duration", "whatsapp_redirect"],
       required: true,
     },
     productId: { type: String },
@@ -28,6 +30,7 @@ const analyticsEventSchema = new Schema<IAnalyticsEvent>(
 );
 
 analyticsEventSchema.index({ type: 1, createdAt: -1 });
+analyticsEventSchema.index({ type: 1, "meta.path": 1, createdAt: -1 });
 analyticsEventSchema.index({ productId: 1 });
 
 const AnalyticsEvent: Model<IAnalyticsEvent> =

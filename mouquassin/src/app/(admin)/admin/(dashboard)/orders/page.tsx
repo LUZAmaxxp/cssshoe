@@ -87,9 +87,31 @@ export default function OrdersPage() {
   const [filter, setFilter] = useState<OrderFilter>("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [hiddenIds, setHiddenIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("lyzane-admin-hidden-orders");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  });
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
   const { toast, show, close, pause, resume } = useToast();
+
+  const hideCancelledOrder = (id: string) => {
+    setHiddenIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try { window.localStorage.setItem("lyzane-admin-hidden-orders", JSON.stringify(next)); } catch {}
+      return next;
+    });
+    setSelectedId((current) => (current === id ? null : current));
+    show("Order removed from list");
+  };
   const filterRef = useRubberBandX<HTMLDivElement>();
   const tableRef = useRubberBandX<HTMLDivElement>();
   const reducedMotion = useReducedMotion() ?? false;
@@ -121,19 +143,24 @@ export default function OrdersPage() {
     };
   }, []);
 
-  const counts = useMemo(() => {
-    const base: Record<string, number> = { all: orders.length };
-    for (const s of ORDER_STATUSES) base[s] = orders.filter((o) => o.status === s).length;
-    return base;
-  }, [orders]);
-
   const visibleOrders = useMemo(
-    () =>
-      orders.filter((o) => (filter === "all" || o.status === filter) && matchesSearch(o, query)),
-    [filter, orders, query]
+    () => orders.filter((o) => !hiddenIds.includes(o._id)),
+    [orders, hiddenIds]
   );
 
-  const selectedOrder = orders.find((o) => o._id === selectedId) || null;
+  const counts = useMemo(() => {
+    const base: Record<string, number> = { all: visibleOrders.length };
+    for (const s of ORDER_STATUSES) base[s] = visibleOrders.filter((o) => o.status === s).length;
+    return base;
+  }, [visibleOrders]);
+
+  const filtered = useMemo(
+    () =>
+      visibleOrders.filter((o) => (filter === "all" || o.status === filter) && matchesSearch(o, query)),
+    [filter, visibleOrders, query]
+  );
+
+  const selectedOrder = visibleOrders.find((o) => o._id === selectedId) || null;
 
   useEffect(() => {
     if (!selectedOrder) return;
@@ -161,6 +188,7 @@ export default function OrdersPage() {
         throw new Error(typeof data?.error === "string" ? data.error : `Request failed: ${res.status}`);
       }
       setOrders((current) => current.map((o) => (o._id === orderId ? { ...o, status: next } : o)));
+      setConfirmCancel(false);
       if (showUndo)
         show(`Order marked ${statusStyles[next].label.toLowerCase()}`, {
           undoLabel: "Undo",
@@ -295,7 +323,7 @@ export default function OrdersPage() {
               </table>
             </div>
             <div className="space-y-3 p-3 md:hidden">
-              {visibleOrders.map((order, index) => {
+              {filtered.map((order, index) => {
                 const status = order.status as OrderStatus;
                 const selected = selectedId === order._id;
                 return (
@@ -479,6 +507,46 @@ export default function OrdersPage() {
                       {statusStyles[
                         nextStatus[selectedOrder.status as OrderStatus] as OrderStatus
                       ].label.toLowerCase()}
+                    </button>
+                  )}
+                  {(["new", "contacted", "confirmed"] as OrderStatus[]).includes(selectedOrder.status as OrderStatus) && (
+                    confirmCancel ? (
+                      <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-3">
+                        <p className="w-full text-xs text-admin-muted">Cancel this order? Stock will be restored.</p>
+                        <button
+                          type="button"
+                          disabled={updatingId === selectedOrder._id}
+                          onClick={() => void updateStatus(selectedOrder._id, "cancelled")}
+                          className="press inline-flex min-h-11 items-center rounded-full bg-destructive px-5 text-sm text-white hover:bg-destructive/90 disabled:opacity-50"
+                        >
+                          Confirm cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCancel(false)}
+                          className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                        >
+                          Keep order
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={updatingId === selectedOrder._id}
+                        onClick={() => setConfirmCancel(true)}
+                        className="press inline-flex min-h-11 items-center rounded-full border border-destructive/30 px-5 text-sm text-destructive hover:bg-destructive/[0.06] disabled:opacity-50"
+                      >
+                        Cancel order
+                      </button>
+                    )
+                  )}
+                  {selectedOrder.status === "cancelled" && (
+                    <button
+                      type="button"
+                      onClick={() => hideCancelledOrder(selectedOrder._id)}
+                      className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                    >
+                      Remove from list
                     </button>
                   )}
                   {whatsappHref(selectedOrder.phone) ? (
