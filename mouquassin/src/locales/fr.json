@@ -269,7 +269,10 @@
       "shipped": "Expédiée",
       "cancelled": "Annulée"
     },
-    "continueShopping": "Continuer vos achats"
+    "continueShopping": "Continuer vos achats",
+    "total": "Total",
+    "size": "Taille",
+    "qty": "Qté"
   },
   "footer": {
     "tagline": "Intemporel par nature",

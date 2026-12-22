@@ -119,7 +119,7 @@ export function OrderConfirmation({ order, locale }: Props) {
             </div>
 
             <div className="mt-6 border-t border-border pt-5">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{t("order.deliveryAddress")}</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{t("order.deliveryTo")}</p>
               <p className="mt-2 text-sm leading-6 text-charcoal">{order.deliveryAddress}</p>
             </div>
           </div>

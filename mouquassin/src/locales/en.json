@@ -269,7 +269,10 @@
       "shipped": "Shipped",
       "cancelled": "Cancelled"
     },
-    "continueShopping": "Continue shopping"
+    "continueShopping": "Continue shopping",
+    "total": "Total",
+    "size": "Size",
+    "qty": "Qty"
   },
   "footer": {
     "tagline": "Timeless by nature",

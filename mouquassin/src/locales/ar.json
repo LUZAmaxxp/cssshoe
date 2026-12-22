@@ -269,7 +269,10 @@
       "shipped": "تم الشحن",
       "cancelled": "ملغي"
     },
-    "continueShopping": "متابعة التسوق"
+    "continueShopping": "متابعة التسوق",
+    "total": "المجموع",
+    "size": "المقاس",
+    "qty": "الكمية"
   },
   "footer": {
     "tagline": "خالد بطبيعته",
