@@ -60,15 +60,13 @@ export function CraftSection({ id }: CraftSectionProps) {
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldLoadVideo(true);
-        }
+        if (entry.isIntersecting) setShouldLoadVideo(true);
         const video = videoRef.current;
         if (!video) return;
         if (entry.isIntersecting && !reduce) {
-          void video.play().catch(() => {});
+          if (video.paused) void video.play().catch(() => {});
         } else {
-          video.pause();
+          if (!video.paused) video.pause();
         }
       },
       { rootMargin: "200px 0px", threshold: 0.1 }

@@ -1,62 +1,49 @@
 "use client";
 
-import { useRef } from "react";
-import { useScroll, useTransform, motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/i18n/context";
 
 export function HeroCarousel() {
-  const containerRef = useRef<HTMLDivElement>(null);
   const { t } = useLocale();
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"],
-  });
-
-  const opacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 1, 0]);
-  const videoScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
+  const reduce = useReducedMotion() ?? false;
 
   return (
-    <section ref={containerRef} className="relative h-[100dvh] overflow-hidden bg-charcoal">
-      {/* Background video */}
-      <motion.div
-        style={{ scale: videoScale, willChange: "transform" }}
-        className="absolute inset-0 z-0"
-      >
+    <section className="relative h-[100dvh] overflow-hidden bg-charcoal">
+      <div className="absolute inset-0 z-0 bg-charcoal">
         <video
           autoPlay
           loop
           muted
           playsInline
           controls={false}
-          preload="metadata"
-          className="w-full h-full object-cover object-[center_70%]"
+          disablePictureInPicture
+          preload="auto"
+          poster="https://res.cloudinary.com/dzrsbjdma/video/upload/so_0,q_auto,f_jpg/v1784844238/lyzane/hero-video.jpg"
+          className="h-full w-full object-cover object-[center_70%]"
         >
-          <source src="https://res.cloudinary.com/dzrsbjdma/video/upload/v1784844238/lyzane/hero-video.mp4" type="video/mp4" />
+          <source
+            src="https://res.cloudinary.com/dzrsbjdma/video/upload/q_auto:eco,f_auto,vc_auto/v1784844238/lyzane/hero-video.mp4"
+            type="video/mp4"
+          />
         </video>
-      </motion.div>
+      </div>
 
-      {/* Dark gradient overlay for text legibility */}
       <div
         className="absolute inset-0 z-[1] pointer-events-none"
         style={{
-          background: "linear-gradient(90deg, rgba(13,12,10,0.75) 0%, rgba(13,12,10,0.2) 50%, transparent 80%)",
+          background:
+            "linear-gradient(90deg, rgba(13,12,10,0.75) 0%, rgba(13,12,10,0.2) 50%, transparent 80%)",
         }}
       />
 
-      {/* Text block - centered */}
-      <motion.div
-        style={{ opacity, willChange: "opacity" }}
-        className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 md:px-8"
-      >
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 md:px-8">
         <div className="text-center">
-          <h1 className="sr-only">Lyzane — Handcrafted Luxury Shoes</h1>
-          {/* Brand name */}
+          <h1 className="sr-only">Lyzane - Handcrafted Luxury Shoes</h1>
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={reduce ? false : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
             className="flex justify-center"
@@ -72,9 +59,8 @@ export function HeroCarousel() {
             />
           </motion.div>
 
-          {/* CTA link */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 1 }}
             className="mt-6"
@@ -88,7 +74,7 @@ export function HeroCarousel() {
             </Link>
           </motion.div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
