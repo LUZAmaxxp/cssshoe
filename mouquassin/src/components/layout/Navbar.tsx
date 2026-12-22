@@ -39,10 +39,17 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
   useEffect(() => {
     if (alwaysSolid) return;
+    let solid = false;
     const handleScroll = () => {
-      // Keep navbar transparent through the hero; switch only after hero has fully scrolled past.
-      const threshold = Math.max(window.innerHeight - 72, 120);
-      setScrolled(window.scrollY > threshold);
+      // Keep navbar transparent through hero; use hysteresis to avoid boundary flicker.
+      const enter = Math.max(window.innerHeight - 72, 120);
+      const exit = Math.max(window.innerHeight - 140, 80);
+      const y = window.scrollY;
+      const next = solid ? y > exit : y > enter;
+      if (next !== solid) {
+        solid = next;
+        setScrolled(next);
+      }
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });

@@ -61,13 +61,13 @@ export function IntroReveal({ children }: IntroRevealProps) {
 
             {/* Desktop: image background */}
             <motion.div
-              initial={{ opacity: 0, scale: 1.1 }}
+              initial={{ opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
+              transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
               className="hidden md:block relative w-full h-full"
             >
               <Image
-                src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784803992/lyzane/first.png"
+                src="/images/intro.PNG"
                 alt="Lyzane"
                 fill
                 className="object-cover"
@@ -78,7 +78,7 @@ export function IntroReveal({ children }: IntroRevealProps) {
               <div
                 className="absolute inset-0"
                 style={{
-                  background: "linear-gradient(to bottom, rgba(13,12,10,0.3) 0%, rgba(13,12,10,0.5) 100%)",
+                  background: "linear-gradient(to bottom, rgba(13,12,10,0.18) 0%, rgba(13,12,10,0.35) 100%)",
                 }}
               />
             </motion.div>
