@@ -1,0 +1,229 @@
+{
+  "name": "Lyzane Product / Cart / Checkout / Order Confirmation UI-UX Spec",
+  "scope": [
+    "src/app/(shop)/shop/[slug]/page.tsx",
+    "src/app/(shop)/shop/[slug]/loading.tsx",
+    "src/components/shop/ProductDetail.tsx",
+    "src/components/shop/ProductGallery.tsx",
+    "src/components/shop/CartDrawer.tsx",
+    "src/app/(shop)/checkout/page.tsx",
+    "src/app/(shop)/order/[id]/page.tsx",
+    "src/components/shop/OrderConfirmation.tsx",
+    "src/components/motion/*",
+    "src/lib/motion.ts",
+    "src/lib/store-config.ts"
+  ],
+  "designIntent": {
+    "brand": "Lyzane luxury Moroccan leather footwear (calm, editorial, tactile, premium)",
+    "tone": "Quiet confidence, handcrafted, clear and trustworthy commerce flow",
+    "principles": [
+      "Editorial hierarchy over noisy ecommerce UI",
+      "One clear primary action per step",
+      "Motion explains state changes (never decorative-only loops)",
+      "Mobile-first thumb reach and readability",
+      "Preserve existing business logic/i18n/data flow"
+    ]
+  },
+  "designTokensAndFoundations": {
+    "colors": {
+      "background": "cream / #f5f2ed / #faf7f2 for surfaces",
+      "textPrimary": "charcoal",
+      "textSecondary": "muted-foreground",
+      "accentLuxury": "brass / brass-dark",
+      "primaryCommerceCTA": "burgundy (checkout/place order) or charcoal (add to bag) depending on context",
+      "danger": "destructive/burgundy tones for errors/cancel states"
+    },
+    "typography": {
+      "display": "font-heading for product name, page titles, confirmation headline",
+      "ui": "sans/body for labels, controls, descriptions",
+      "eyebrow": "11px uppercase tracking-[0.14em..0.24em] for category/labels/steps"
+    },
+    "spacingAndLayout": {
+      "container": "max-w-[1400px] (PDP/cart context) / max-w-[1200px] checkout / max-w-3xl confirmation",
+      "pageTopOffset": "pt-24/pt-28 to clear fixed navbar",
+      "touchTargets": "minimum 44-52px for interactive controls"
+    },
+    "motion": {
+      "easing": "EASE = [0.25, 0.1, 0.25, 1]",
+      "durations": {
+        "feedback": 0.25,
+        "hover": 0.35,
+        "reveal": 0.9,
+        "progress": 0.6,
+        "draw": 0.7
+      },
+      "stagger": 0.1,
+      "drawerSpring": {
+        "type": "spring",
+        "damping": 30,
+        "stiffness": 300
+      },
+      "reducedMotion": "All key animations disable/shorten when prefers-reduced-motion is enabled"
+    },
+    "storeConfig": {
+      "FREE_DELIVERY_THRESHOLD": 1000,
+      "LOW_STOCK_THRESHOLD": 3,
+      "currencyDisplay": "MAD (DH suffix in UI)"
+    }
+  },
+  "sharedMotionComponents": {
+    "AddToBagButton": "Primary add CTA with idle->added label transition, aria-live feedback, disabled state for sold out",
+    "HeartButton": "Wishlist toggle with scale tap/like pulse, pressed state, accessible label",
+    "FreeDeliveryProgress": "Shows remaining amount or unlocked state + animated progress bar (subtotal/threshold)",
+    "DrawCheck": "SVG circle/check draw animation for order confirmation (final state when reduced motion)",
+    "Reveal": "Viewport reveal utility (opacity/y) for staged sections"
+  },
+  "productPage": {
+    "route": "/shop/[slug]",
+    "layout": {
+      "desktop": "2-column editorial grid: gallery left (sticky-capable media area) + details right (sticky on lg)",
+      "mobile": "Single column; gallery first, details below, sticky add-to-bag bar appears after inline CTA scrolls out"
+    },
+    "gallery": {
+      "desktop": "Thumbnail rail + main image, hover zoom (subtle scale), click/zoom button opens lightbox",
+      "mobile": "Swipe carousel (snap) with dot indicators and tap-to-open lightbox",
+      "lightbox": "Fullscreen dialog with close, prev/next, counter, keyboard (Esc/Arrows), body scroll lock"
+    },
+    "productInfoHierarchy": [
+      "Breadcrumb (Shop / Category / Product)",
+      "Category eyebrow",
+      "Product name (heading)",
+      "Price (+ sold out label when unavailable)",
+      "Trust/benefit strip (free delivery threshold, 14-day returns)",
+      "Color selector (when variants exist)",
+      "Size selector + size guide link",
+      "Primary actions (Add to bag + wishlist on desktop)",
+      "Secondary action (Buy now)",
+      "WhatsApp reassurance/contact link",
+      "Accordions (Details, Delivery & returns, Care)"
+    ],
+    "statesAndUX": {
+      "sizeRequired": "Inline error + subtle shake + scroll/focus attention on mobile if user adds without size",
+      "lowStock": "Shows remaining count for selected size when <= threshold",
+      "soldOut": "Disabled CTAs and unavailable size/color states",
+      "addToBagFeedback": "Button label changes to 'Added to bag' briefly; cart count bumps in navbar",
+      "wishlist": "Heart toggles optimistically with API sync/fallback rollback"
+    },
+    "stickyMobileBar": {
+      "trigger": "Appears when inline CTA leaves viewport and page is scrolled past gallery area",
+      "content": "Price + selected size/size prompt + Add to bag button",
+      "safeArea": "Bottom padding includes env(safe-area-inset-bottom)"
+    },
+    "seo": {
+      "metadata": "Dynamic title/description/canonical/openGraph image from product",
+      "structuredData": "Product JSON-LD (offers, availability, brand, image, priceCurrency MAD)"
+    },
+    "loading": "Skeleton matching gallery + info layout (no layout jump)"
+  },
+  "cartDrawer": {
+    "component": "src/components/shop/CartDrawer.tsx",
+    "layout": {
+      "desktop": "Right-side drawer (max-w 460px), spring slide-in",
+      "mobile": "Bottom sheet (92dvh, rounded top), drag handle to dismiss"
+    },
+    "content": [
+      "Header: 'Your bag (count)' + close button",
+      "Free delivery progress",
+      "Undo remove banner (temporary)",
+      "Line items: image, name, size, unit price, qty stepper, remove action",
+      "Subtotal + delivery reassurance",
+      "Primary CTA: Checkout with total",
+      "Secondary: Continue shopping"
+    ],
+    "uxRules": {
+      "focus": "Focus close button on open, trap tab focus, Esc closes",
+      "scroll": "Body scroll locked while open",
+      "remove": "Immediate remove with undo window (restores quantity)",
+      "emptyState": "Friendly empty message + browse collection CTA + quick category links"
+    }
+  },
+  "checkoutPage": {
+    "route": "/checkout",
+    "layout": {
+      "desktop": "2-column: step form left + sticky order summary right",
+      "mobile": "Single column with progress bar, collapsible summary, sticky bottom action bar"
+    },
+    "flow": {
+      "steps": [
+        "1 Contact (name, phone, optional email)",
+        "2 Delivery (map pin + use-my-location + address)",
+        "3 Review (summary, confirm, place order)"
+      ],
+      "stepUX": "Step cards show completion state, edit action for completed steps, validation on continue"
+    },
+    "formAndValidation": {
+      "library": "react-hook-form + zod resolver",
+      "validation": "Field-level messages from locale keys, inline errors, aria-invalid/aria-describedby",
+      "submit": "POST /api/orders, handles out-of-stock/size-required/validation errors"
+    },
+    "map": {
+      "component": "DeliveryMap (Leaflet, client-only dynamic import)",
+      "features": "Click to place pin, draggable marker, Use my location button, recenter on position change",
+      "mobileHeight": "170px; desktop 256px"
+    },
+    "summary": {
+      "content": "Line items with thumbnails, subtotal, total, free-delivery progress, reassurance text",
+      "mobile": "Collapsible accordion above form"
+    },
+    "stickyMobileBar": {
+      "content": "Total + Continue/Continue to review/Place order depending on step",
+      "safeArea": "Bottom padding includes env(safe-area-inset-bottom)"
+    },
+    "trustCopy": [
+      "No payment collected on site",
+      "Order confirmed by phone/WhatsApp before shipping"
+    ]
+  },
+  "orderConfirmationPage": {
+    "route": "/order/[id]",
+    "data": "Server-fetched public order fields only (no email/phone exposed)",
+    "layout": {
+      "desktopMobile": "Centered max-w-3xl narrative card layout"
+    },
+    "content": [
+      "DrawCheck success animation",
+      "Order received eyebrow with short order id",
+      "Thank-you headline with customer first name",
+      "Confirmation reassurance",
+      "Order summary card (status, date, items, subtotal/total, delivery address)",
+      "What happens next (3 steps, staggered reveal)",
+      "Continue shopping CTA + no-payment reassurance"
+    ],
+    "uxRules": {
+      "animation": "Staged reveal (check, heading, card, next steps) with reduced-motion fallback",
+      "tracking": "PurchaseTracker keeps existing Meta purchase event integration",
+      "fallbacks": "Missing item images use monogram placeholder"
+    }
+  },
+  "accessibility": {
+    "keyboard": "Dialogs/drawers support Escape and focus trapping where applicable",
+    "labels": "Interactive icon controls have localized aria-labels",
+    "liveRegions": "Add-to-bag feedback and progress/status messages exposed politely",
+    "semantics": "Breadcrumb nav, dialog roles, aria-modal, aria-pressed/expanded where relevant",
+    "reducedMotion": "useReducedMotion respected across motion components"
+  },
+  "i18n": {
+    "locales": [
+      "en",
+      "fr",
+      "ar"
+    ],
+    "direction": "LTR/RTL supported by existing app direction setup",
+    "coverage": "Product/cart/checkout/order UI strings and aria-labels added to locale files"
+  },
+  "implementationNotes": {
+    "noNewDependencies": true,
+    "businessLogicPreserved": [
+      "Cart store logic (ensureItem/updateQuantity/removeItem)",
+      "Checkout schema and /api/orders submit flow",
+      "Order tracking (Meta PurchaseTracker)",
+      "Wishlist toggle API behavior"
+    ],
+    "performanceConsiderations": [
+      "Hero scroll-linked transforms removed to reduce flicker/jank",
+      "Cart drawer body scroll locked only while open",
+      "Lazy/dynamic map loading for checkout",
+      "Optimized Cloudinary video/poster usage for landing hero/craft"
+    ]
+  }
+}
