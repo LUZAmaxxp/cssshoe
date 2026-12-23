@@ -9,103 +9,6 @@
     "exploreCollection": "اكتشف المجموعة",
     "scroll": "تمرير"
   },
-  "artOfShoe": {
-    "subtitle": "صناعة يدوية منذ اليوم الأول",
-    "title": "فن الحذاء.",
-    "body": "كل منحنى وكل غرزة وكل تشطيب مدروس.",
-    "cta": "فلسفتنا +"
-  },
-  "brandGrid": {
-    "items": [
-      {
-        "num": "01",
-        "title": "جلد إيطالي",
-        "desc": "جلد فاخر"
-      },
-      {
-        "num": "02",
-        "title": "التشطيبات",
-        "desc": "تفاصيل مخيطة يدوياً"
-      },
-      {
-        "num": "03",
-        "title": "الراحة",
-        "desc": "شعور طبيعي"
-      },
-      {
-        "num": "04",
-        "title": "الستايل",
-        "desc": "تصميم خالد"
-      },
-      {
-        "num": "05",
-        "title": "فن اللبس",
-        "desc": "يُلبس بثقة"
-      },
-      {
-        "num": "06",
-        "title": "الحضور",
-        "desc": "صورة مهيبة"
-      },
-      {
-        "num": "07",
-        "title": "الشخصية",
-        "desc": "معرّفة بالتفاصيل"
-      }
-    ]
-  },
-  "craft": {
-    "title": "الحرفة في الحركة.",
-    "body": "من أول قطع للجلد إلى التلميع النهائي، يقضي حرفيونا أكثر من 40 ساعة على كل زوج. يلف بناء الموكاسين القدم بقطعة جلد واحدة — بدون غرز، ناعم، لا يُنسى.",
-    "cta": "حرفتنا +"
-  },
-  "splitFeature": {
-    "title": "مصمم للحظات التي تهم.",
-    "occasions": "السهر الرسمي · حفلات الزفاف · غرف الاجتماعات",
-    "cta": "تسوق المجموعة +"
-  },
-  "newArrivals": {
-    "eyebrow": "هذا الموسم",
-    "title": "أحدث الإصدارات",
-    "cta": "اكتشف المجموعة"
-  },
-  "theLook": {
-    "eyebrow": "الإطلالة",
-    "title": "هكذا تُرتدى.",
-    "cta": "تسوق الإطلالة",
-    "alt": "عارض يرتدي حذاء Lyzane في إطلالة استوديو"
-  },
-  "categories": {
-    "title": "الفئات",
-    "tuxedo": "توكسيدو",
-    "moccasin": "موكاسين",
-    "accessories": "إكسسوارات",
-    "tuxedoAlt": "حذاء توكسيدو على خلفية استوديو محايدة",
-    "moccasinAlt": "حذاء موكاسين على خلفية استوديو محايدة",
-    "accessoriesAlt": "إكسسوارات جلدية على خلفية استوديو محايدة"
-  },
-  "promise": {
-    "title": "وعد Lyzane",
-    "alt": "حرفي يخيط الجلد في ورشة Lyzane بفاس",
-    "benefits": {
-      "delivery": {
-        "title": "توصيل مجاني",
-        "body": "على كل طلب يتجاوز 1000 DH."
-      },
-      "returns": {
-        "title": "إرجاع خلال 14 يوماً",
-        "body": "غيّرت رأيك؟ أعدها إلينا."
-      },
-      "handStitched": {
-        "title": "خياطة يدوية",
-        "body": "كل زوج يصنعه حرفي واحد."
-      },
-      "whatsapp": {
-        "title": "دعم واتساب",
-        "body": "تواصل مباشرة مع الورشة."
-      }
-    }
-  },
   "shop": {
     "title": "المتجر",
     "collectionTitle": "المجموعة",
@@ -151,20 +54,7 @@
     "addToCart": "أضف إلى السلة",
     "addedToCart": "تمت الإضافة إلى السلة",
     "outOfStock": "نفذ من المخزون",
-    "addToBag": "أضف إلى الحقيبة",
-    "addedToBag": "تمت الإضافة",
     "buyNow": "اشترِ الآن",
-    "freeDeliveryOver": "توصيل مجاني للطلبات فوق {threshold} درهم",
-    "returns14": "إرجاع خلال 14 يوماً",
-    "selectSize": "اختر المقاس للمتابعة",
-    "lowStock": "لم يتبقَّ سوى {count} في مقاس {size}.",
-    "whatsappQuestion": "لديك سؤال عن هذا الحذاء؟",
-    "whatsappLink": "اسأل الورشة عبر واتساب",
-    "detailsTitle": "التفاصيل",
-    "deliveryReturns": "التوصيل والإرجاع",
-    "care": "العناية",
-    "careInfo": "امسحه بقطعة قماش ناعمة وجافة بعد الارتداء. استخدم قالب خشب الأرز للحفاظ على الشكل. تجنب التعرض الطويل للرطوبة.",
-    "breadcrumbShop": "المتجر",
     "description": "الوصف",
     "readMore": "اقرأ المزيد",
     "showLess": "عرض أقل",
@@ -175,74 +65,17 @@
     "peopleLiked": "أعجبهم هذا المنتج",
     "youMayAlsoLike": "قد يعجبك أيضاً",
     "notFound": "المنتج غير موجود.",
-    "editorialDesc": "مصنوع يدوياً من الجلد الإيطالي النقي، مصمم للجريئين والأزليين.",
-    "closeSizeGuide": "إغلاق دليل المقاسات",
-    "sizeOption": "مقاس {size}",
-    "sizeUnavailable": "مقاس {size}، غير متوفر",
-    "viewedToday": "{n} مشاهدة اليوم",
-    "viewedTimes": "تمت مشاهدته {n} مرة",
-    "savedTimes": "{n} حفظ",
-    "soldThisMonth": "تم بيع {n} هذا الشهر",
-    "payOnDelivery": "الدفع عند الاستلام",
-    "returnsDays": "إرجاع خلال {days} يوماً",
-    "deliveredIn": "التوصيل خلال 2 إلى 5 أيام عمل",
-    "confirmedOnWhatsApp": "نؤكد الطلب عبر واتساب قبل الشحن",
-    "handStitchedInFez": "مخاط يدوياً في فاس، المغرب",
-    "notifyWhatsApp": "أبلغني عبر واتساب",
-    "soldOutSize": "هذا المقاس غير متوفر",
-    "shareOnWhatsApp": "مشاركة عبر واتساب",
-    "shareMessage": "لقد طلبت للتو من ليزان: {url}",
-    "selectedSizeLabel": "المقاس المحدد: {size}",
-    "recentlyViewed": "شوهدت مؤخراً",
-    "findMySize": "اعرف مقاسي",
-    "findMySizeNote": "دليل تقريبي. أكّد مع الورشة إذا كنت بين مقاسين.",
-    "footLength": "طول القدم",
-    "suggestedSize": "المقاس المقترح",
-    "sizeAvailable": "متوفر لهذا الموديل",
-    "reviews": "التقييمات",
-    "customerReviews": "آراء العملاء",
-    "reviewsCount": "تقييمات",
-    "reviewsComingSoon": "ستظهر تقييمات العملاء الموثقة هنا بعد التسليم.",
-    "verifiedPurchase": "عملية شراء موثقة"
+    "editorialDesc": "مصنوع يدوياً من الجلد الإيطالي النقي، مصمم للجريئين والأزليين."
   },
   "cart": {
     "title": "سلة التسوق",
-    "yourBag": "حقيبتك",
-    "yourBagCount": "حقيبتك ({count})",
-    "subtotal": "المجموع الفرعي",
-    "remove": "إزالة",
-    "undo": "تراجع",
-    "continueShopping": "متابعة التسوق",
-    "browseCollection": "تصفح المجموعة",
-    "deliveryFreeOver": "التوصيل مجاني للطلبات فوق {threshold} درهم.",
-    "freeDeliveryUnlocked": "حصلت على توصيل مجاني",
-    "freeDeliveryRemaining": "أضف {amount} درهم للحصول على توصيل مجاني",
-    "checkoutWithTotal": "إتمام الطلب — {total} درهم",
     "empty": "سلة التسوق فارغة",
     "size": "المقاس",
     "total": "المجموع",
-    "checkout": "إتمام عبر واتساب",
-    "closeBag": "إغلاق الحقيبة",
-    "decreaseQty": "تقليل كمية {name}",
-    "increaseQty": "زيادة كمية {name}",
-    "view": "عرض"
+    "checkout": "إتمام عبر واتساب"
   },
   "checkout": {
     "title": "إتمام الطلب",
-    "contact": "التواصل",
-    "deliveryStep": "التوصيل",
-    "review": "المراجعة",
-    "stepOf": "الخطوة {current} من {total}",
-    "continue": "متابعة",
-    "continueToReview": "المتابعة إلى المراجعة",
-    "edit": "تعديل",
-    "backToBag": "العودة إلى الحقيبة",
-    "orderSummary": "ملخص الطلب",
-    "useMyLocation": "استخدم موقعي",
-    "locationDenied": "لم يتم السماح بالوصول إلى الموقع. يمكنك وضع الدبوس على الخريطة.",
-    "placeOrderTotal": "تأكيد الطلب — {total} درهم",
-    "confirmBeforeShipping": "نؤكد كل طلب عبر الهاتف أو واتساب قبل الشحن.",
-    "subtotal": "المجموع الفرعي",
     "empty": "سلة التسوق فارغة.",
     "browseShop": "تصفح المتجر",
     "size": "المقاس",
@@ -270,18 +103,11 @@
     "errName": "يرجى إدخال اسمك الكامل",
     "errEmail": "يرجى إدخال بريد إلكتروني صالح",
     "errPhone": "يرجى إدخال رقم هاتف صالح",
-    "errAddress": "يرجى إدخال عنوان تسليم كامل",
-    "noPayment": "لا يتم تحصيل أي دفع على هذا الموقع. سنؤكد طلبك عبر الهاتف أو واتساب."
+    "errAddress": "يرجى إدخال عنوان تسليم كامل"
   },
   "order": {
     "title": "تأكيد الطلب",
     "thankYou": "شكراً لطلبك!",
-    "thankYouName": "شكراً لك، {name}.",
-    "received": "تم استلام طلبك رقم #{id}.",
-    "whatHappensNext": "ماذا بعد ذلك",
-    "nextStep1": "نتواصل معك هاتفياً أو عبر واتساب للتأكيد.",
-    "nextStep2": "يتم تجهيز حذائك في الورشة بفاس.",
-    "nextStep3": "يستغرق التوصيل من 2 إلى 5 أيام عمل.",
     "thankYouMessage": "تم استلام طلبك وسنتواصل معك قريباً لتأكيد تفاصيل التوصيل.",
     "orderNo": "رقم الطلب",
     "statusLabel": "الحالة",
@@ -294,11 +120,7 @@
       "confirmed": "مؤكد",
       "shipped": "تم الشحن",
       "cancelled": "ملغي"
-    },
-    "continueShopping": "متابعة التسوق",
-    "total": "المجموع",
-    "size": "المقاس",
-    "qty": "الكمية"
+    }
   },
   "footer": {
     "tagline": "خالد بطبيعته",
@@ -325,34 +147,28 @@
     "privacy": "سياسة الخصوصية",
     "terms": "الشروط"
   },
-  "common": {
-    "close": "إغلاق",
-    "breadcrumb": "مسار التنقل"
+  "newArrivals": {
+    "subtitle": "موسم جديد",
+    "title": "الوصولات الجديدة",
+    "cta": "اكتشف المجموعة"
   },
-  "gallery": {
-    "imageGallery": "معرض الصور",
-    "closeGallery": "إغلاق المعرض",
-    "previousImage": "الصورة السابقة",
-    "nextImage": "الصورة التالية",
-    "openGallery": "فتح معرض الصور",
-    "zoomImage": "تكبير الصورة",
-    "productImages": "صور المنتج",
-    "imageN": "الصورة {n}",
-    "goToImage": "الانتقال إلى الصورة {n}",
-    "openImage": "فتح الصورة {n}"
+  "theLook": {
+    "eyebrow": "النظرة",
+    "title": "كيف ارتديتها.",
+    "cta": "Shop the look"
   },
-  "review": {
-    "title": "شارك رأيك",
-    "subtitle": "ملاحظاتك تساعد العملاء الآخرين وتساعدنا على التحسين.",
-    "rating": "التقييم",
-    "name": "اسمك",
-    "city": "المدينة (اختياري)",
-    "text": "رأيك",
-    "submit": "إرسال التقييم",
-    "submitting": "جارٍ الإرسال...",
-    "success": "شكراً لك. تم إرسال تقييمك وسيظهر بعد المراجعة.",
-    "invalid": "رابط التقييم هذا غير صالح أو منتهي.",
-    "already": "تم إرسال هذا التقييم مسبقاً.",
-    "error": "تعذر إرسال التقييم."
+  "categories": {
+    "title": "الفئات"
+  },
+  "promise": {
+    "heading": "وعد Lyzane",
+    "benefit1Title": "توصيل مجاني",
+    "benefit1Body": "في كل طلب فوق 1000 DH.",
+    "benefit2Title": "إرجاع خلال 14 يومًا",
+    "benefit2Body": "غيّر رأيك؟ أرسلها مرة أخرى.",
+    "benefit3Title": "مخيقة يدويًا",
+    "benefit3Body": "مصنوع من artisan واحد.",
+    "benefit4Title": "دعم على واتساب",
+    "benefit4Body": "تحدث مع الورشة مباشرة."
   }
 }

@@ -2,9 +2,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroCarousel } from "@/components/landing/HeroCarousel";
 import { IntroReveal } from "@/components/landing/IntroReveal";
-import { LandingSections } from "@/components/landing/LandingSections";
+import { NewArrivals } from "@/components/landing/NewArrivals";
+import { TheLook } from "@/components/landing/TheLook";
+import { CategoryTriptych } from "@/components/landing/CategoryTriptych";
+import { Promise } from "@/components/landing/Promise";
 import { Analytics } from "@vercel/analytics/next";
-import { SiteTracker } from "@/components/analytics/SiteTracker";
 
 export default function HomePage() {
   return (
@@ -12,11 +14,14 @@ export default function HomePage() {
       <Navbar />
       <main>
         <HeroCarousel />
-        <LandingSections />
+
+        <NewArrivals />
+        <TheLook />
+        <CategoryTriptych />
+        <Promise />
       </main>
       <Footer />
       <Analytics />
-      <SiteTracker />
     </IntroReveal>
   );
 }

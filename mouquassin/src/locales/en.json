@@ -9,103 +9,6 @@
     "exploreCollection": "Explore Collection",
     "scroll": "Scroll"
   },
-  "artOfShoe": {
-    "subtitle": "Handcrafted since day one",
-    "title": "The art of the shoe.",
-    "body": "Every curve, every stitch, every finish is deliberate.",
-    "cta": "Our Philosophy +"
-  },
-  "brandGrid": {
-    "items": [
-      {
-        "num": "01",
-        "title": "Italian Leather",
-        "desc": "Premium hide"
-      },
-      {
-        "num": "02",
-        "title": "Finitions",
-        "desc": "Hand-stitched details"
-      },
-      {
-        "num": "03",
-        "title": "Comfort",
-        "desc": "Natural feel"
-      },
-      {
-        "num": "04",
-        "title": "Style",
-        "desc": "Timeless design"
-      },
-      {
-        "num": "05",
-        "title": "The Art of Wear",
-        "desc": "Worn with assurance"
-      },
-      {
-        "num": "06",
-        "title": "Presence",
-        "desc": "Commanding silhouette"
-      },
-      {
-        "num": "07",
-        "title": "Character",
-        "desc": "Defined by detail"
-      }
-    ]
-  },
-  "craft": {
-    "title": "Craftsmanship in motion.",
-    "body": "From the first cut of leather to the final polish, our artisans spend over 40 hours on each pair. The mocassin construction wraps the foot in a single piece of leather — seamless, supple, unforgettable.",
-    "cta": "Our Craft +"
-  },
-  "splitFeature": {
-    "title": "Built for moments that matter.",
-    "occasions": "Black-tie · Weddings · Boardrooms",
-    "cta": "Shop Collection +"
-  },
-  "newArrivals": {
-    "eyebrow": "This season",
-    "title": "The new arrivals",
-    "cta": "Explore the collection"
-  },
-  "theLook": {
-    "eyebrow": "The look",
-    "title": "Worn like this.",
-    "cta": "Shop the look",
-    "alt": "Model wearing Lyzane shoes in a staged studio look"
-  },
-  "categories": {
-    "title": "Categories",
-    "tuxedo": "Tuxedo",
-    "moccasin": "Moccasin",
-    "accessories": "Accessories",
-    "tuxedoAlt": "Tuxedo shoe on a plain studio backdrop",
-    "moccasinAlt": "Moccasin shoe on a plain studio backdrop",
-    "accessoriesAlt": "Leather accessories on a plain studio backdrop"
-  },
-  "promise": {
-    "title": "The Lyzane promise",
-    "alt": "Artisan stitching leather in the Lyzane atelier in Fez",
-    "benefits": {
-      "delivery": {
-        "title": "Free delivery",
-        "body": "On every order over 1000 DH."
-      },
-      "returns": {
-        "title": "14-day returns",
-        "body": "Changed your mind? Send them back."
-      },
-      "handStitched": {
-        "title": "Hand-stitched",
-        "body": "Each pair made by one artisan."
-      },
-      "whatsapp": {
-        "title": "WhatsApp support",
-        "body": "Talk to the atelier directly."
-      }
-    }
-  },
   "shop": {
     "title": "Shop",
     "collectionTitle": "The Collection",
@@ -151,20 +54,7 @@
     "addToCart": "Add to Cart",
     "addedToCart": "Added to Cart",
     "outOfStock": "Out of stock",
-    "addToBag": "Add to bag",
-    "addedToBag": "Added to bag",
     "buyNow": "Buy Now",
-    "freeDeliveryOver": "Free delivery over {threshold} DH",
-    "returns14": "14-day returns",
-    "selectSize": "Select a size to continue",
-    "lowStock": "Only {count} left in size {size}.",
-    "whatsappQuestion": "Questions about this pair?",
-    "whatsappLink": "Ask the atelier on WhatsApp",
-    "detailsTitle": "Details",
-    "deliveryReturns": "Delivery and returns",
-    "care": "Care",
-    "careInfo": "Wipe with a soft dry cloth after wear. Use cedar shoe trees to preserve shape. Avoid prolonged exposure to moisture.",
-    "breadcrumbShop": "Shop",
     "description": "Description",
     "readMore": "Read more",
     "showLess": "Show less",
@@ -175,74 +65,17 @@
     "peopleLiked": "people liked this",
     "youMayAlsoLike": "You may also like",
     "notFound": "Product not found.",
-    "editorialDesc": "Handcrafted with pure Italian leather, designed for the bold and the timeless.",
-    "closeSizeGuide": "Close size guide",
-    "sizeOption": "Size {size}",
-    "sizeUnavailable": "Size {size}, unavailable",
-    "viewedToday": "{n} viewed today",
-    "viewedTimes": "Viewed {n} times",
-    "savedTimes": "{n} saved",
-    "soldThisMonth": "{n} sold this month",
-    "payOnDelivery": "Pay when it arrives",
-    "returnsDays": "{days}-day returns",
-    "deliveredIn": "Delivered in 2-5 business days",
-    "confirmedOnWhatsApp": "Order confirmed on WhatsApp before it ships",
-    "handStitchedInFez": "Hand-stitched in Fez, Morocco",
-    "notifyWhatsApp": "Notify me on WhatsApp",
-    "soldOutSize": "This size is sold out",
-    "shareOnWhatsApp": "Share on WhatsApp",
-    "shareMessage": "I just ordered from Lyzane: {url}",
-    "selectedSizeLabel": "Selected size: {size}",
-    "recentlyViewed": "Recently viewed",
-    "findMySize": "Find my size",
-    "findMySizeNote": "Approximate guide. Confirm with the atelier if you are between sizes.",
-    "footLength": "Foot length",
-    "suggestedSize": "Suggested size",
-    "sizeAvailable": "Available in this style",
-    "reviews": "Reviews",
-    "customerReviews": "Customer reviews",
-    "reviewsCount": "reviews",
-    "reviewsComingSoon": "Verified customer reviews will appear here after delivery.",
-    "verifiedPurchase": "Verified purchase"
+    "editorialDesc": "Handcrafted with pure Italian leather, designed for the bold and the timeless."
   },
   "cart": {
     "title": "Cart",
-    "yourBag": "Your bag",
-    "yourBagCount": "Your bag ({count})",
-    "subtotal": "Subtotal",
-    "remove": "Remove",
-    "undo": "Undo",
-    "continueShopping": "Continue shopping",
-    "browseCollection": "Browse the collection",
-    "deliveryFreeOver": "Delivery is free over {threshold} DH.",
-    "freeDeliveryUnlocked": "You have free delivery",
-    "freeDeliveryRemaining": "Add {amount} DH for free delivery",
-    "checkoutWithTotal": "Checkout — {total} DH",
     "empty": "Your cart is empty",
     "size": "Size",
     "total": "Total",
-    "checkout": "Checkout",
-    "closeBag": "Close bag",
-    "decreaseQty": "Decrease quantity for {name}",
-    "increaseQty": "Increase quantity for {name}",
-    "view": "View"
+    "checkout": "Checkout"
   },
   "checkout": {
     "title": "Checkout",
-    "contact": "Contact",
-    "deliveryStep": "Delivery",
-    "review": "Review",
-    "stepOf": "Step {current} of {total}",
-    "continue": "Continue",
-    "continueToReview": "Continue to review",
-    "edit": "Edit",
-    "backToBag": "Back to bag",
-    "orderSummary": "Order summary",
-    "useMyLocation": "Use my location",
-    "locationDenied": "Location access was not granted. You can still place the pin on the map.",
-    "placeOrderTotal": "Place order — {total} DH",
-    "confirmBeforeShipping": "We confirm every order by phone or WhatsApp before it ships.",
-    "subtotal": "Subtotal",
     "empty": "Your cart is empty.",
     "browseShop": "Browse Shop",
     "size": "Size",
@@ -270,18 +103,11 @@
     "errName": "Please enter your full name",
     "errEmail": "Please enter a valid email address",
     "errPhone": "Please enter a valid phone number",
-    "errAddress": "Please enter a full delivery address",
-    "noPayment": "No payment is collected on this site. We will confirm your order by phone or WhatsApp."
+    "errAddress": "Please enter a full delivery address"
   },
   "order": {
     "title": "Order Confirmation",
     "thankYou": "Thank you for your order!",
-    "thankYouName": "Thank you, {name}.",
-    "received": "Your order #{id} has been received.",
-    "whatHappensNext": "What happens next",
-    "nextStep1": "We contact you by phone or WhatsApp to confirm.",
-    "nextStep2": "Your pair is prepared in the atelier in Fez.",
-    "nextStep3": "Delivery takes 2 to 5 business days.",
     "thankYouMessage": "We've received your order and will contact you shortly to confirm delivery details.",
     "orderNo": "Order number",
     "statusLabel": "Status",
@@ -294,11 +120,7 @@
       "confirmed": "Confirmed",
       "shipped": "Shipped",
       "cancelled": "Cancelled"
-    },
-    "continueShopping": "Continue shopping",
-    "total": "Total",
-    "size": "Size",
-    "qty": "Qty"
+    }
   },
   "footer": {
     "tagline": "Timeless by nature",
@@ -325,34 +147,28 @@
     "privacy": "Privacy Policy",
     "terms": "Terms"
   },
-  "common": {
-    "close": "Close",
-    "breadcrumb": "Breadcrumb"
+  "newArrivals": {
+    "subtitle": "This season",
+    "title": "The new arrivals",
+    "cta": "Explore the collection"
   },
-  "gallery": {
-    "imageGallery": "Image gallery",
-    "closeGallery": "Close gallery",
-    "previousImage": "Previous image",
-    "nextImage": "Next image",
-    "openGallery": "Open image gallery",
-    "zoomImage": "Zoom image",
-    "productImages": "Product images",
-    "imageN": "Image {n}",
-    "goToImage": "Go to image {n}",
-    "openImage": "Open image {n}"
+  "theLook": {
+    "eyebrow": "The look",
+    "title": "Worn like this.",
+    "cta": "Shop the look"
   },
-  "review": {
-    "title": "Share your review",
-    "subtitle": "Your feedback helps other customers and helps us improve.",
-    "rating": "Rating",
-    "name": "Your name",
-    "city": "City (optional)",
-    "text": "Your review",
-    "submit": "Submit review",
-    "submitting": "Submitting...",
-    "success": "Thank you. Your review was submitted and will appear after approval.",
-    "invalid": "This review link is invalid or expired.",
-    "already": "This review was already submitted.",
-    "error": "Could not submit review."
+  "categories": {
+    "title": "Categories"
+  },
+  "promise": {
+    "heading": "The Lyzane promise",
+    "benefit1Title": "Free delivery",
+    "benefit1Body": "on every order over 1000 DH.",
+    "benefit2Title": "14-day returns",
+    "benefit2Body": "changed your mind? Send them back.",
+    "benefit3Title": "Hand-stitched",
+    "benefit3Body": "each pair made by one artisan.",
+    "benefit4Title": "WhatsApp support",
+    "benefit4Body": "talk to the atelier directly."
   }
 }
