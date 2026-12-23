@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
 import { DrawCheck } from "@/components/motion/DrawCheck";
 import { EASE, durations, STAGGER } from "@/lib/motion";
 import { useLocale } from "@/i18n/context";
@@ -38,17 +38,19 @@ export function OrderConfirmation({ order, locale }: Props) {
   const steps = [t("order.nextStep1"), t("order.nextStep2"), t("order.nextStep3")];
 
   const block = (delay: number, className: string, children: React.ReactNode) => (
-    <motion.div
+    <m.div
       className={className}
       initial={reduce ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduce ? { duration: 0 } : { duration: durations.reveal * 0.7, ease: EASE, delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 
   return (
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">
     <main className="bg-cream pb-20">
       <div className="mx-auto max-w-3xl px-4 pt-28 md:pt-32">
         <div className="text-center">
@@ -130,7 +132,7 @@ export function OrderConfirmation({ order, locale }: Props) {
             <h2 className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("order.whatHappensNext")}</h2>
             <ol className="mt-5 space-y-4">
               {steps.map((step, i) => (
-                <motion.li
+                <m.li
                   key={i}
                   className="flex gap-4 text-sm text-muted-foreground"
                   initial={reduce ? false : { opacity: 0, y: 10 }}
@@ -139,7 +141,7 @@ export function OrderConfirmation({ order, locale }: Props) {
                 >
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] text-charcoal">{i + 1}</span>
                   <span className="pt-0.5 leading-6">{step}</span>
-                </motion.li>
+                </m.li>
               ))}
             </ol>
           </div>
@@ -150,10 +152,20 @@ export function OrderConfirmation({ order, locale }: Props) {
             <Link href="/shop" className="inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal">
               {t("order.continueShopping")}
             </Link>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`Lyzane order ${order._id.slice(-6).toUpperCase()}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream"
+            >
+              {t("product.shareOnWhatsApp")}
+            </a>
             <p className="text-xs text-muted-foreground">{t("checkout.noPayment")}</p>
           </>
         ))}
       </div>
     </main>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

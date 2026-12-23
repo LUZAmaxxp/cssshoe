@@ -21,6 +21,7 @@ export interface IOrder extends Document {
   totalPrice: number;
   status: OrderStatus;
   createdAt: Date;
+  reviewRequestSentAt?: Date;
   updatedAt: Date;
 }
 

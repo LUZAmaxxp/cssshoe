@@ -61,6 +61,10 @@ async function postNtfy(input: {
   console.error("All ntfy notification attempts failed");
 }
 
+export async function sendNtfyMessage(input: { title: string; message: string; tags?: string; priority?: string; click?: string; topic?: string; }) {
+  await postNtfy(input);
+}
+
 export async function sendOrderNotification(order: {
   _id: string;
   customerName: string;

@@ -5,9 +5,9 @@ import { useCartStore, type CartItem } from "@/stores/cart";
 import { X, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion, useDragControls } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation, m, AnimatePresence, useReducedMotion, useDragControls } from "motion/react";
 import { useLocale } from "@/i18n/context";
-import { FREE_DELIVERY_THRESHOLD } from "@/lib/store-config";
+import { FREE_DELIVERY_THRESHOLD, WHATSAPP_CONFIRM_BEFORE_SHIP } from "@/lib/store-config";
 import { drawerSpring, EASE } from "@/lib/motion";
 import { FreeDeliveryProgress } from "@/components/motion/FreeDeliveryProgress";
 
@@ -92,6 +92,37 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const count = totalItems();
   const total = totalPrice();
   const title = t("cart.yourBagCount").replace("{count}", String(count));
+  const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - total);
+  type Suggestion = { _id: string; name: string; price: number; image: string; slug?: string; sizes: string[] };
+  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+
+  useEffect(() => {
+    if (!open || remainingForFreeDelivery <= 0) return;
+    const exclude = new Set(items.map((i) => i.productId));
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/products?limit=24&sort=newest');
+        if (!res.ok) return;
+        const data = await res.json() as { products?: Array<{ _id: string; name: string; price: number; coverImage?: string; images?: string[]; slug?: string; sizes?: string[] }> };
+        const products = Array.isArray(data.products) ? data.products : [];
+        const candidates = products
+          .filter((p) => p && !exclude.has(p._id) && typeof p.price === 'number' && p.price > 0)
+          .map((p) => ({ _id: String(p._id), name: String(p.name || ''), price: Number(p.price || 0), image: String(p.coverImage || p.images?.[0] || ''), slug: p.slug, sizes: Array.isArray(p.sizes) ? p.sizes : [] }))
+          .map((p) => ({ p, diff: p.price - remainingForFreeDelivery }))
+          .filter((x) => x.p.price <= Math.max(remainingForFreeDelivery * 2, remainingForFreeDelivery + 500))
+          .sort((a, b) => {
+            const sa = a.diff >= 0 ? a.diff : Math.abs(a.diff) + 100000;
+            const sb = b.diff >= 0 ? b.diff : Math.abs(b.diff) + 100000;
+            return sa - sb || a.p.price - b.p.price;
+          });
+        if (!cancelled) setSuggestion(candidates[0]?.p ?? null);
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, [open, remainingForFreeDelivery, items]);
+
+  const visibleSuggestion = open && remainingForFreeDelivery > 0 ? suggestion : null;
 
   const body = (
     <>
@@ -104,15 +135,37 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
 
       <div className="flex-1 overflow-y-auto px-5 py-5">
         {items.length > 0 && (
-          <FreeDeliveryProgress
-            subtotal={total}
-            threshold={FREE_DELIVERY_THRESHOLD}
-            className="mb-6"
-            labels={{
-              remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)),
-              unlocked: t("cart.freeDeliveryUnlocked"),
-            }}
-          />
+          <div className="mb-6">
+            <FreeDeliveryProgress
+              subtotal={total}
+              threshold={FREE_DELIVERY_THRESHOLD}
+              labels={{
+                remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)),
+                unlocked: t("cart.freeDeliveryUnlocked"),
+              }}
+            />
+            {visibleSuggestion && (
+              <div className="mt-4 border border-border bg-white/50 p-3">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("cart.freeDeliveryRemaining").replace("{amount}", String(remainingForFreeDelivery))}</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <div className="relative h-14 w-11 shrink-0 overflow-hidden bg-[#ece7df]">
+                    {visibleSuggestion.image ? <Image src={visibleSuggestion.image} alt={visibleSuggestion.name} fill className="object-cover" sizes="44px" /> : null}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-charcoal">{visibleSuggestion.name}</p>
+                    <p className="text-xs text-muted-foreground">{visibleSuggestion.price} DH</p>
+                  </div>
+                  {visibleSuggestion.sizes && visibleSuggestion.sizes.length > 0 ? (
+                    <Link href={`/shop/${visibleSuggestion.slug || visibleSuggestion._id}`} onClick={onClose} className="inline-flex min-h-10 items-center border border-charcoal px-3 text-[10px] uppercase tracking-[0.12em] text-charcoal hover:bg-charcoal hover:text-cream">
+                      {t("cart.view")}
+                    </Link>
+                  ) : (
+                    <button type="button" onClick={() => { ensureItem({productId:visibleSuggestion._id,name:visibleSuggestion.name,price:visibleSuggestion.price,size:"One Size",image:visibleSuggestion.image}); }} className="inline-flex min-h-10 items-center border border-charcoal px-3 text-[10px] uppercase tracking-[0.12em] text-charcoal hover:bg-charcoal hover:text-cream">+</button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         )}
 
         {pending && (
@@ -138,7 +191,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
           <div className="space-y-5">
             <AnimatePresence initial={false}>
               {items.map((item, index) => (
-                <motion.div
+                <m.div
                   key={`${item.productId}-${item.size}`}
                   initial={reduce ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -176,7 +229,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                       </button>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               ))}
             </AnimatePresence>
           </div>
@@ -190,6 +243,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             <span className="font-medium text-charcoal">{total} DH</span>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{t("cart.deliveryFreeOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD))}</p>
+          {WHATSAPP_CONFIRM_BEFORE_SHIP && <p className="mt-1 text-xs text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>}
           <Link href="/checkout" onClick={onClose} className="mt-5 flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
             {t("cart.checkoutWithTotal").replace("{total}", String(total))}
           </Link>
@@ -202,10 +256,12 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   );
 
   return (
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">
     <AnimatePresence>
       {open && (
         <>
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -215,7 +271,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
           />
 
           {/* Desktop drawer */}
-          <motion.div
+          <m.div
             ref={panelRef}
             data-cart-panel="true"
             role="dialog"
@@ -228,10 +284,10 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             className="fixed inset-y-0 end-0 z-50 hidden w-full max-w-[460px] flex-col bg-[#faf7f2] shadow-2xl md:flex"
           >
             {body}
-          </motion.div>
+          </m.div>
 
           {/* Mobile bottom sheet */}
-          <motion.div
+          <m.div
             data-cart-panel="true"
             role="dialog"
             aria-modal="true"
@@ -252,9 +308,11 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
               <span className="h-1 w-10 rounded-full bg-charcoal/15" aria-hidden="true" />
             </div>
             {body}
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

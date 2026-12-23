@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { ORIGIN_BOTTOM_LEFT, popIn } from "@/components/admin/animation";
 import { ErrorBlock } from "@/components/admin/AdminStates";

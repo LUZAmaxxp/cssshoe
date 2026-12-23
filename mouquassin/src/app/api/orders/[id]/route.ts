@@ -7,6 +7,7 @@ import Product from "@/models/Product";
 import { rateLimiters, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 import { requireAdmin } from "@/lib/api-auth";
 import { invalidate } from "@/lib/cache";
+import { buildReviewLinksForOrder, sendReviewRequestEmailIfPossible, sendReviewRequestNtfy } from "@/lib/review-request";
 
 const orderUpdateSchema = z.object({
   status: z.enum(["new", "contacted", "confirmed", "shipped", "cancelled"]),
@@ -104,6 +105,31 @@ export async function PATCH(
 
     existing.status = nextStatus;
     await existing.save();
+
+    // Auto review request when order is shipped (best-effort, once).
+    if (nextStatus === "shipped" && currentStatus !== "shipped" && !(existing as unknown as { reviewRequestSentAt?: Date }).reviewRequestSentAt) {
+      try {
+        const links = buildReviewLinksForOrder({ _id: String(existing._id), items: existing.items as Array<{ productId?: string; name?: string }> });
+        if (links.length > 0) {
+          const emailResult = await sendReviewRequestEmailIfPossible({
+            email: String((existing as unknown as { email?: string }).email || ""),
+            customerName: String(existing.customerName || ""),
+            links,
+          });
+          await sendReviewRequestNtfy({
+            orderId: String(existing._id),
+            customerName: String(existing.customerName || ""),
+            phone: String(existing.phone || ""),
+            links,
+            emailed: Boolean(emailResult.emailed),
+          });
+          (existing as unknown as { reviewRequestSentAt?: Date }).reviewRequestSentAt = new Date();
+          await existing.save();
+        }
+      } catch (e) {
+        console.error("Review request automation failed:", e);
+      }
+    }
 
     return NextResponse.json(existing.toObject());
   } catch (error) {

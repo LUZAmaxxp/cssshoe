@@ -4,23 +4,29 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
 import { ChevronDown, Truck, RefreshCw } from "lucide-react";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import { useCartStore } from "@/stores/cart";
 import { useWishlistStore, useWishlistHydrated } from "@/stores/wishlist";
 import { useLocale } from "@/i18n/context";
 import { trackMetaEvent } from "@/lib/meta-pixel";
-import { FREE_DELIVERY_THRESHOLD, LOW_STOCK_THRESHOLD } from "@/lib/store-config";
+import { FREE_DELIVERY_THRESHOLD, LOW_STOCK_THRESHOLD, PROOF_MIN_LIFETIME_VIEWS, PROOF_MIN_SAVES, PROOF_MIN_SOLD_30D, PROOF_MIN_VIEWS_24H, PAY_ON_DELIVERY, RETURN_DAYS, WHATSAPP_CONFIRM_BEFORE_SHIP, SHOW_DELIVERY_WINDOW, SHOW_FREE_DELIVERY_CLAIM, SHOW_RECENTLY_VIEWED, SHOW_SIZE_HELPER, REVIEW_MIN_COUNT } from "@/lib/store-config";
+import { RecentlyViewed, trackRecentlyViewed } from "@/components/product/RecentlyViewed";
+import { SizeHelper } from "@/components/product/SizeHelper";
 import { useAddFeedback } from "@/components/motion/useAddFeedback";
 import { AddToBagButton } from "@/components/motion/AddToBagButton";
 import { HeartButton } from "@/components/motion/HeartButton";
 import { EASE } from "@/lib/motion";
 import type { Product, ShopProduct } from "@/lib/types";
+import type { ProductProof, ProductReview, ProductReviewsResult } from "@/lib/shop-data";
 
 interface ProductDetailProps {
   product: Product;
   related: ShopProduct[];
+  proof: ProductProof;
+  reviews: ProductReview[];
+  reviewSummary: ProductReviewsResult["summary"];
 }
 
 type AccordionKey = "details" | "delivery" | "care";
@@ -52,7 +58,7 @@ function Accordion({
         <span>{title}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-charcoal transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
-      <motion.div
+      <m.div
         id={`${id}-panel`}
         role="region"
         aria-labelledby={`${id}-button`}
@@ -62,12 +68,12 @@ function Accordion({
         className="overflow-hidden"
       >
         <div className="pb-5 text-sm leading-7 text-muted-foreground">{children}</div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }
 
-export function ProductDetail({ product, related }: ProductDetailProps) {
+export function ProductDetail({ product, related, proof, reviews, reviewSummary }: ProductDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
   const reduce = useReducedMotion() ?? false;
@@ -98,6 +104,17 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
       currency: "MAD",
     });
   }, [product._id, product.name, product.price]);
+
+  useEffect(() => {
+    if (!SHOW_RECENTLY_VIEWED) return;
+    trackRecentlyViewed({
+      _id: product._id,
+      slug: product.slug,
+      name: product.name,
+      price: product.price,
+      image: product.coverImage || product.images?.[0] || "",
+    });
+  }, [product._id, product.slug, product.name, product.price, product.coverImage, product.images]);
 
   useEffect(() => {
     const el = inlineCtaRef.current;
@@ -201,6 +218,39 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
     });
   };
 
+  const flyToBag = () => {
+    if (reduce) return;
+    const source = document.querySelector('[data-pdp-main-image="true"]') as HTMLElement | null;
+    const targets = Array.from(document.querySelectorAll('[data-cart-target]')) as HTMLElement[];
+    const target = targets.find((el) => el.offsetParent !== null) || targets[0];
+    if (!source || !target) return;
+    const sRect = source.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    const clone = document.createElement('img');
+    clone.src = displayImages[0] || '';
+    clone.alt = '';
+    clone.setAttribute('aria-hidden', 'true');
+    clone.style.position = 'fixed';
+    clone.style.left = sRect.left + 'px';
+    clone.style.top = sRect.top + 'px';
+    clone.style.width = sRect.width + 'px';
+    clone.style.height = sRect.height + 'px';
+    clone.style.objectFit = 'cover';
+    clone.style.borderRadius = '2px';
+    clone.style.zIndex = '9999';
+    clone.style.pointerEvents = 'none';
+    clone.style.opacity = '0.9';
+    document.body.appendChild(clone);
+    const dx = tRect.left + tRect.width / 2 - (sRect.left + sRect.width / 2);
+    const dy = tRect.top + tRect.height / 2 - (sRect.top + sRect.height / 2);
+    const anim = clone.animate([
+      { transform: 'translate(0px,0px) scale(1)', opacity: 0.9 },
+      { transform: `translate(${dx * 0.5}px,${dy - 80}px) scale(0.45)`, opacity: 0.7, offset: 0.6 },
+      { transform: `translate(${dx}px,${dy}px) scale(0.18)`, opacity: 0.2 }
+    ], { duration: 600, easing: 'cubic-bezier(0.25,0.1,0.25,1)', fill: 'forwards' });
+    anim.onfinish = () => clone.remove();
+  };
+
   const handleAddToCart = () => {
     if (soldOut) return;
     if (allSizes.length > 0 && !selectedSize) {
@@ -208,6 +258,7 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
       return;
     }
     addCurrentToCart();
+    flyToBag();
     addFeedback.trigger();
   };
 
@@ -228,6 +279,8 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
   ];
 
   return (
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
     <>
       <script
         type="application/ld+json"
@@ -248,7 +301,20 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
             seller: { "@type": "Organization", name: "Lyzane" },
           },
           category: product.category,
-          aggregateRating: product.likeCount > 0 ? { "@type": "AggregateRating", ratingValue: "4.8", reviewCount: String(product.likeCount) } : undefined,
+          ...(reviewSummary.count >= REVIEW_MIN_COUNT ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: Number(reviewSummary.average.toFixed(1)),
+              reviewCount: String(reviewSummary.count),
+            },
+            review: reviews.slice(0, 5).map((r) => ({
+              "@type": "Review",
+              author: { "@type": "Person", name: r.customerName },
+              datePublished: r.createdAt.slice(0, 10),
+              reviewBody: r.text,
+              reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5" },
+            })),
+          } : {}),
         }) }}
       />
 
@@ -280,10 +346,35 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
                 {soldOut && <p className="text-[11px] uppercase tracking-[0.16em] text-burgundy">{t("product.outOfStock")}</p>}
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-y border-border py-4 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><Truck className="h-3.5 w-3.5" aria-hidden="true" />{t("product.freeDeliveryOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD))}</span>
-                <span className="inline-flex items-center gap-2"><RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />{t("product.returns14")}</span>
-              </div>
+              {(SHOW_FREE_DELIVERY_CLAIM || RETURN_DAYS > 0) && (
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-y border-border py-4 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  {SHOW_FREE_DELIVERY_CLAIM && <span className="inline-flex items-center gap-2"><Truck className="h-3.5 w-3.5" aria-hidden="true" />{t("product.freeDeliveryOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD))}</span>}
+                  {RETURN_DAYS > 0 && <span className="inline-flex items-center gap-2"><RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />{t("product.returnsDays").replace("{days}", String(RETURN_DAYS))}</span>}
+                </div>
+              )}
+
+              {(() => {
+                const locale = typeof document !== "undefined" ? document.documentElement.lang || "en" : "en";
+                const fmt = new Intl.NumberFormat(locale);
+                const items: { key: string; text: string; dot?: boolean }[] = [];
+                if (proof.views24h >= PROOF_MIN_VIEWS_24H) items.push({ key: "v24", text: t("product.viewedToday").replace("{n}", fmt.format(proof.views24h)), dot: true });
+                else if ((product.viewCount ?? 0) >= PROOF_MIN_LIFETIME_VIEWS) items.push({ key: "vt", text: t("product.viewedTimes").replace("{n}", fmt.format(product.viewCount ?? 0)) });
+                if ((product.likeCount ?? 0) >= PROOF_MIN_SAVES) items.push({ key: "s", text: t("product.savedTimes").replace("{n}", fmt.format(product.likeCount ?? 0)) });
+                if (proof.sold30d >= PROOF_MIN_SOLD_30D) items.push({ key: "sold", text: t("product.soldThisMonth").replace("{n}", fmt.format(proof.sold30d)) });
+                if (items.length === 0) return null;
+                return (
+                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Product proof">
+                    {items.map((item) => (
+                      <span key={item.key} className="inline-flex items-center gap-2">
+                        {item.dot ? <span className="inline-block h-1.5 w-1.5 rounded-full bg-brass animate-pulse" aria-hidden="true" /> : <span className="inline-block h-1 w-1 rounded-full bg-charcoal/30" aria-hidden="true" />}
+                        <span>{item.text}</span>
+                      </span>
+                    ))}
+                  </div>
+                );
+              })()}
+
+              <p className="mt-4 text-xs tracking-[0.04em] text-muted-foreground">{t("product.handStitchedInFez")}</p>
 
               {hasColors && product.colors.length > 1 && (
                 <div className="mt-8">
@@ -322,7 +413,8 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
                       {t("product.sizeGuide")}
                     </button>
                   </div>
-                  <motion.div
+                  {SHOW_SIZE_HELPER && <SizeHelper availableSizes={allSizes.filter(isSizeAvailable)} onSelect={(s) => { setSelectedSize(s); setShowSizeError(false); }} />}
+                  <m.div
                     key={sizeShake}
                     animate={sizeShake > 0 && !reduce ? { x: [0, 6, -6, 4, -4, 0] } : { x: 0 }}
                     transition={{ duration: 0.3 }}
@@ -353,7 +445,7 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
                         </button>
                       );
                     })}
-                  </motion.div>
+                  </m.div>
                   <div className="mt-3 min-h-5" aria-live="polite">
                     {showSizeError && !selectedSize && (
                       <p role="alert" className="text-xs text-burgundy">{t("product.selectSize")}</p>
@@ -398,6 +490,38 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
                 {t("product.whatsappQuestion")} <span className="ms-1 text-charcoal">{t("product.whatsappLink")}</span>
               </a>
 
+              {allSizes.length > 0 && selectedSize && !isSizeAvailable(selectedSize) && (
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello, please notify me when ${product.name} (size ${selectedSize}) is back in stock.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex text-sm text-burgundy underline decoration-burgundy/30 underline-offset-4"
+                >
+                  {t("product.notifyWhatsApp")}
+                </a>
+              )}
+
+              {(() => {
+                const lines: string[] = [];
+                if (PAY_ON_DELIVERY) lines.push(t("product.payOnDelivery"));
+                if (RETURN_DAYS > 0) lines.push(t("product.returnsDays").replace("{days}", String(RETURN_DAYS)));
+                if (SHOW_FREE_DELIVERY_CLAIM) lines.push(t("product.freeDeliveryOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD)));
+                if (SHOW_DELIVERY_WINDOW) lines.push(t("product.deliveredIn"));
+                if (WHATSAPP_CONFIRM_BEFORE_SHIP) lines.push(t("product.confirmedOnWhatsApp"));
+                return (
+                  <div className="mt-6 border border-border bg-[#faf7f2] px-4 py-4">
+                    <ul className="space-y-2 text-xs text-muted-foreground">
+                      {lines.map((line) => (
+                        <li key={line} className="flex items-start gap-2">
+                          <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
+
               <div className="mt-8 border-b border-border">
                 {accordionItems.map((item) => (
                   <Accordion
@@ -413,6 +537,40 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
               </div>
             </div>
           </div>
+
+          <section className="mx-auto mt-16 max-w-[1400px] border-t border-border px-4 pt-10 sm:px-6 lg:px-8" aria-labelledby="pdp-reviews-heading">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">{t("product.reviews")}</p>
+                <h2 id="pdp-reviews-heading" className="mt-3 font-heading text-3xl text-charcoal md:text-4xl">{t("product.customerReviews")}</h2>
+              </div>
+              {reviewSummary.count >= REVIEW_MIN_COUNT && (
+                <p className="text-sm text-charcoal">
+                  <span className="text-brass">{"★".repeat(Math.round(reviewSummary.average))}</span>
+                  <span className="ms-2 text-muted-foreground">{reviewSummary.average.toFixed(1)} / 5 · {reviewSummary.count} {t("product.reviewsCount")}</span>
+                </p>
+              )}
+            </div>
+
+            {reviewSummary.count < REVIEW_MIN_COUNT ? (
+              <p className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground">{t("product.reviewsComingSoon")}</p>
+            ) : (
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                {reviews.map((r) => (
+                  <article key={r._id} className="border border-border bg-[#faf7f2] p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-charcoal">{r.customerName}{r.city ? ` · ${r.city}` : ""}</p>
+                      <p className="text-sm text-brass" aria-label={`${r.rating} / 5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{r.text}</p>
+                    <div className="mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                      {r.verifiedPurchase && <span>{t("product.verifiedPurchase")}</span>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
 
           {related.length > 0 && (
             <div className="mt-20 border-t border-border pt-12">
@@ -436,6 +594,7 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
               </div>
             </div>
           )}
+          {SHOW_RECENTLY_VIEWED && <RecentlyViewed currentId={product._id} />}
         </div>
       </main>
 
@@ -478,5 +637,7 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
         </div>
       )}
     </>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { Heart } from "lucide-react";
 
 interface HeartButtonProps {
@@ -16,7 +16,7 @@ export function HeartButton({ liked, onToggle, label, className = "", size = "lg
   const box = size === "lg" ? "h-[52px] w-[52px]" : "h-11 w-11";
 
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={onToggle}
       aria-label={label}
@@ -28,15 +28,15 @@ export function HeartButton({ liked, onToggle, label, className = "", size = "lg
       } ${className}`}
       whileTap={reduce ? undefined : { scale: 0.96 }}
     >
-      <motion.span
+      <m.span
         animate={reduce ? undefined : liked ? { scale: [1, 1.25, 1] } : { scale: 1 }}
         transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
         className="relative inline-flex"
       >
         <Heart className={`h-5 w-5 ${liked ? "fill-current" : ""}`} />
-      </motion.span>
+      </m.span>
       {liked && !reduce && (
-        <motion.span
+        <m.span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 border border-burgundy/30"
           initial={{ opacity: 0.6, scale: 1 }}
@@ -44,6 +44,6 @@ export function HeartButton({ liked, onToggle, label, className = "", size = "lg
           transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
         />
       )}
-    </motion.button>
+    </m.button>
   );
 }

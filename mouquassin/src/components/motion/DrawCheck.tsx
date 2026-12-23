@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { durations, EASE } from "@/lib/motion";
 
 export function DrawCheck({ className = "" }: { className?: string }) {
@@ -8,7 +8,7 @@ export function DrawCheck({ className = "" }: { className?: string }) {
 
   return (
     <svg viewBox="0 0 72 72" className={className} aria-hidden="true" fill="none">
-      <motion.circle
+      <m.circle
         cx="36"
         cy="36"
         r="28"
@@ -18,7 +18,7 @@ export function DrawCheck({ className = "" }: { className?: string }) {
         animate={{ pathLength: 1 }}
         transition={{ duration: durations.draw, ease: EASE }}
       />
-      <motion.path
+      <m.path
         d="M22 36.5 32 46l18-20"
         stroke="#c9a876"
         strokeWidth="1.8"

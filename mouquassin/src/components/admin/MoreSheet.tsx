@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BarChart3, ImagePlus, LogOut, Plus, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { EASE_IN, drawerSpring } from "@/components/admin/animation";

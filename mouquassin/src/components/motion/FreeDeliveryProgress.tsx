@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { durations, EASE } from "@/lib/motion";
 import { FREE_DELIVERY_THRESHOLD } from "@/lib/store-config";
 
@@ -35,7 +35,7 @@ export function FreeDeliveryProgress({
         {unlocked ? labels.unlocked : labels.remaining(remaining)}
       </p>
       <div className="mt-2 h-[3px] w-full bg-[#e6dfd3]" aria-hidden="true">
-        <motion.div
+        <m.div
           className={`h-full ${unlocked ? "bg-charcoal" : "bg-brass"}`}
           initial={false}
           animate={{ width: `${progress * 100}%` }}

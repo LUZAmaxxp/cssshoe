@@ -6,6 +6,7 @@ export const durations = {
   reveal: 0.9,
   progress: 0.6,
   draw: 0.7,
+  fly: 0.6,
 } as const;
 
 export const STAGGER = 0.1;
@@ -15,3 +16,8 @@ export const drawerSpring = {
   damping: 30,
   stiffness: 300,
 };
+
+export const tiltSpring = {
+  stiffness: 150,
+  damping: 20,
+} as const;

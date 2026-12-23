@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { useLocale } from "@/i18n/context";
 import { LandingImage } from "@/components/landing/LandingImage";
 import { LANDING_PROMISE_CONTENT } from "@/lib/landing-content";

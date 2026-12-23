@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig } from "motion/react";
 import { AmbientBackground } from "@/components/admin/AmbientBackground";
 import { MobileTabBar } from "@/components/admin/MobileTabBar";
 import { PillNav } from "@/components/admin/PillNav";

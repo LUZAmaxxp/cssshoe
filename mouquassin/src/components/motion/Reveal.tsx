@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { durations, EASE } from "@/lib/motion";
 import type { ReactNode } from "react";
 
@@ -15,7 +15,7 @@ export function Reveal({
 }) {
   const reduce = useReducedMotion() ?? false;
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={reduce ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -23,6 +23,6 @@ export function Reveal({
       transition={reduce ? { duration: 0 } : { duration: durations.reveal, ease: EASE, delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

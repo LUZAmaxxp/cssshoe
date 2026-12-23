@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { Menu, X, ShoppingBag, User, Globe } from "lucide-react";
 import { useCartStore } from "@/stores/cart";
 import { CartDrawer } from "@/components/shop/CartDrawer";
@@ -147,7 +147,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                     </div>
                   )}
                 </div>
-                <button onClick={() => setCartOpen(true)} className="relative p-2 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
+                <button onClick={() => setCartOpen(true)} data-cart-target="desktop" className="relative p-2 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
                   <ShoppingBag className="h-4 w-4" />
                   {cartHydrated && totalItemsCount > 0 && (
                     <motion.span
@@ -174,7 +174,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               </Link>
 
               <div className="flex items-center gap-1 text-cream/80">
-                <button onClick={() => setCartOpen(true)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
+                <button onClick={() => setCartOpen(true)} data-cart-target="mobile" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label="Shopping cart">
                   <ShoppingBag className="h-[18px] w-[18px]" />
                   {cartHydrated && totalItemsCount > 0 && (
                     <motion.span

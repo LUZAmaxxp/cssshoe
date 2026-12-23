@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Search, X } from "lucide-react";
 import { LoadingBlock, ErrorBlock } from "@/components/admin/AdminStates";
 import { Card } from "@/components/admin/ui/Card";
@@ -111,6 +111,31 @@ export default function OrdersPage() {
     });
     setSelectedId((current) => (current === id ? null : current));
     show("Order removed from list");
+  };
+
+  const sendReviewRequest = async (order: Order) => {
+    try {
+      const res = await fetch("/api/reviews/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order._id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        show(data?.error || "Failed to generate review request");
+        return;
+      }
+      const msg = String(data?.message || "");
+      const href = whatsappHref(String(data?.phone || order.phone || ""));
+      if (href && msg) {
+        window.open(`${href}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      } else if (msg) {
+        await navigator.clipboard?.writeText(msg);
+      }
+      show(data?.emailed ? "Review email sent + WhatsApp ready" : "Review request ready (email not sent)");
+    } catch {
+      show("Failed to generate review request");
+    }
   };
   const filterRef = useRubberBandX<HTMLDivElement>();
   const tableRef = useRubberBandX<HTMLDivElement>();
@@ -549,6 +574,13 @@ export default function OrdersPage() {
                       Remove from list
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => void sendReviewRequest(selectedOrder)}
+                    className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                  >
+                    Send review request
+                  </button>
                   {whatsappHref(selectedOrder.phone) ? (
                     <a
                       href={whatsappHref(selectedOrder.phone) as string}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Ellipsis, House, MessageSquare, Package, ShoppingBag } from "lucide-react";
 import { BADGE_BOUNCE, EASE, pillSpring } from "@/components/admin/animation";
 import { MoreSheet } from "@/components/admin/MoreSheet";

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
   fetchProductBySlug,
+  fetchProductProof,
+  fetchProductReviews,
   fetchRelatedProducts,
   trackProductView,
 } from "@/lib/shop-data";
@@ -49,8 +51,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
     redirect(`/shop/${product.slug}`);
   }
 
-  await trackProductView(product._id);
-  const related = await fetchRelatedProducts(product._id, product.category);
+  // Fire-and-forget: don't block render on the analytics write.
+  trackProductView(product._id);
 
-  return <ProductDetail product={product} related={related} />;
+  // Same-category products for the "Complete the look" section.
+  const [related, proof, reviewsData] = await Promise.all([
+    fetchRelatedProducts(product._id, product.category),
+    fetchProductProof(product._id),
+    fetchProductReviews(product._id),
+  ]);
+
+  return <ProductDetail product={product} related={related} proof={proof} reviews={reviewsData.reviews} reviewSummary={reviewsData.summary} />;
 }

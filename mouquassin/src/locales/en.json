@@ -178,7 +178,32 @@
     "editorialDesc": "Handcrafted with pure Italian leather, designed for the bold and the timeless.",
     "closeSizeGuide": "Close size guide",
     "sizeOption": "Size {size}",
-    "sizeUnavailable": "Size {size}, unavailable"
+    "sizeUnavailable": "Size {size}, unavailable",
+    "viewedToday": "{n} viewed today",
+    "viewedTimes": "Viewed {n} times",
+    "savedTimes": "{n} saved",
+    "soldThisMonth": "{n} sold this month",
+    "payOnDelivery": "Pay when it arrives",
+    "returnsDays": "{days}-day returns",
+    "deliveredIn": "Delivered in 2-5 business days",
+    "confirmedOnWhatsApp": "Order confirmed on WhatsApp before it ships",
+    "handStitchedInFez": "Hand-stitched in Fez, Morocco",
+    "notifyWhatsApp": "Notify me on WhatsApp",
+    "soldOutSize": "This size is sold out",
+    "shareOnWhatsApp": "Share on WhatsApp",
+    "shareMessage": "I just ordered from Lyzane: {url}",
+    "selectedSizeLabel": "Selected size: {size}",
+    "recentlyViewed": "Recently viewed",
+    "findMySize": "Find my size",
+    "findMySizeNote": "Approximate guide. Confirm with the atelier if you are between sizes.",
+    "footLength": "Foot length",
+    "suggestedSize": "Suggested size",
+    "sizeAvailable": "Available in this style",
+    "reviews": "Reviews",
+    "customerReviews": "Customer reviews",
+    "reviewsCount": "reviews",
+    "reviewsComingSoon": "Verified customer reviews will appear here after delivery.",
+    "verifiedPurchase": "Verified purchase"
   },
   "cart": {
     "title": "Cart",
@@ -199,7 +224,8 @@
     "checkout": "Checkout",
     "closeBag": "Close bag",
     "decreaseQty": "Decrease quantity for {name}",
-    "increaseQty": "Increase quantity for {name}"
+    "increaseQty": "Increase quantity for {name}",
+    "view": "View"
   },
   "checkout": {
     "title": "Checkout",
@@ -314,5 +340,19 @@
     "imageN": "Image {n}",
     "goToImage": "Go to image {n}",
     "openImage": "Open image {n}"
+  },
+  "review": {
+    "title": "Share your review",
+    "subtitle": "Your feedback helps other customers and helps us improve.",
+    "rating": "Rating",
+    "name": "Your name",
+    "city": "City (optional)",
+    "text": "Your review",
+    "submit": "Submit review",
+    "submitting": "Submitting...",
+    "success": "Thank you. Your review was submitted and will appear after approval.",
+    "invalid": "This review link is invalid or expired.",
+    "already": "This review was already submitted.",
+    "error": "Could not submit review."
   }
 }

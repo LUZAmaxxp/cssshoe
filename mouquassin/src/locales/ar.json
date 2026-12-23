@@ -178,7 +178,32 @@
     "editorialDesc": "مصنوع يدوياً من الجلد الإيطالي النقي، مصمم للجريئين والأزليين.",
     "closeSizeGuide": "إغلاق دليل المقاسات",
     "sizeOption": "مقاس {size}",
-    "sizeUnavailable": "مقاس {size}، غير متوفر"
+    "sizeUnavailable": "مقاس {size}، غير متوفر",
+    "viewedToday": "{n} مشاهدة اليوم",
+    "viewedTimes": "تمت مشاهدته {n} مرة",
+    "savedTimes": "{n} حفظ",
+    "soldThisMonth": "تم بيع {n} هذا الشهر",
+    "payOnDelivery": "الدفع عند الاستلام",
+    "returnsDays": "إرجاع خلال {days} يوماً",
+    "deliveredIn": "التوصيل خلال 2 إلى 5 أيام عمل",
+    "confirmedOnWhatsApp": "نؤكد الطلب عبر واتساب قبل الشحن",
+    "handStitchedInFez": "مخاط يدوياً في فاس، المغرب",
+    "notifyWhatsApp": "أبلغني عبر واتساب",
+    "soldOutSize": "هذا المقاس غير متوفر",
+    "shareOnWhatsApp": "مشاركة عبر واتساب",
+    "shareMessage": "لقد طلبت للتو من ليزان: {url}",
+    "selectedSizeLabel": "المقاس المحدد: {size}",
+    "recentlyViewed": "شوهدت مؤخراً",
+    "findMySize": "اعرف مقاسي",
+    "findMySizeNote": "دليل تقريبي. أكّد مع الورشة إذا كنت بين مقاسين.",
+    "footLength": "طول القدم",
+    "suggestedSize": "المقاس المقترح",
+    "sizeAvailable": "متوفر لهذا الموديل",
+    "reviews": "التقييمات",
+    "customerReviews": "آراء العملاء",
+    "reviewsCount": "تقييمات",
+    "reviewsComingSoon": "ستظهر تقييمات العملاء الموثقة هنا بعد التسليم.",
+    "verifiedPurchase": "عملية شراء موثقة"
   },
   "cart": {
     "title": "سلة التسوق",
@@ -199,7 +224,8 @@
     "checkout": "إتمام عبر واتساب",
     "closeBag": "إغلاق الحقيبة",
     "decreaseQty": "تقليل كمية {name}",
-    "increaseQty": "زيادة كمية {name}"
+    "increaseQty": "زيادة كمية {name}",
+    "view": "عرض"
   },
   "checkout": {
     "title": "إتمام الطلب",
@@ -314,5 +340,19 @@
     "imageN": "الصورة {n}",
     "goToImage": "الانتقال إلى الصورة {n}",
     "openImage": "فتح الصورة {n}"
+  },
+  "review": {
+    "title": "شارك رأيك",
+    "subtitle": "ملاحظاتك تساعد العملاء الآخرين وتساعدنا على التحسين.",
+    "rating": "التقييم",
+    "name": "اسمك",
+    "city": "المدينة (اختياري)",
+    "text": "رأيك",
+    "submit": "إرسال التقييم",
+    "submitting": "جارٍ الإرسال...",
+    "success": "شكراً لك. تم إرسال تقييمك وسيظهر بعد المراجعة.",
+    "invalid": "رابط التقييم هذا غير صالح أو منتهي.",
+    "already": "تم إرسال هذا التقييم مسبقاً.",
+    "error": "تعذر إرسال التقييم."
   }
 }

@@ -178,7 +178,32 @@
     "editorialDesc": "Artisanal en cuir italien pur, conçu pour les audacieux et les intemporels.",
     "closeSizeGuide": "Fermer le guide des tailles",
     "sizeOption": "Taille {size}",
-    "sizeUnavailable": "Taille {size}, indisponible"
+    "sizeUnavailable": "Taille {size}, indisponible",
+    "viewedToday": "{n} vues aujourd’hui",
+    "viewedTimes": "Vu {n} fois",
+    "savedTimes": "{n} enregistrés",
+    "soldThisMonth": "{n} vendus ce mois-ci",
+    "payOnDelivery": "Payez à la livraison",
+    "returnsDays": "Retours sous {days} jours",
+    "deliveredIn": "Livré en 2 à 5 jours ouvrables",
+    "confirmedOnWhatsApp": "Commande confirmée sur WhatsApp avant l’expédition",
+    "handStitchedInFez": "Cousu main à Fès, Maroc",
+    "notifyWhatsApp": "Prévenez-moi sur WhatsApp",
+    "soldOutSize": "Cette taille est épuisée",
+    "shareOnWhatsApp": "Partager sur WhatsApp",
+    "shareMessage": "Je viens de commander chez Lyzane : {url}",
+    "selectedSizeLabel": "Taille sélectionnée : {size}",
+    "recentlyViewed": "Vu récemment",
+    "findMySize": "Trouver ma taille",
+    "findMySizeNote": "Guide approximatif. Confirmez avec l’atelier si vous êtes entre deux tailles.",
+    "footLength": "Longueur du pied",
+    "suggestedSize": "Taille suggérée",
+    "sizeAvailable": "Disponible pour ce modèle",
+    "reviews": "Avis",
+    "customerReviews": "Avis clients",
+    "reviewsCount": "avis",
+    "reviewsComingSoon": "Les avis clients vérifiés apparaîtront ici après la livraison.",
+    "verifiedPurchase": "Achat vérifié"
   },
   "cart": {
     "title": "Panier",
@@ -199,7 +224,8 @@
     "checkout": "Commander",
     "closeBag": "Fermer le sac",
     "decreaseQty": "Diminuer la quantité pour {name}",
-    "increaseQty": "Augmenter la quantité pour {name}"
+    "increaseQty": "Augmenter la quantité pour {name}",
+    "view": "Voir"
   },
   "checkout": {
     "title": "Commande",
@@ -314,5 +340,19 @@
     "imageN": "Image {n}",
     "goToImage": "Aller à l'image {n}",
     "openImage": "Ouvrir l'image {n}"
+  },
+  "review": {
+    "title": "Partagez votre avis",
+    "subtitle": "Votre avis aide les autres clients et nous aide à nous améliorer.",
+    "rating": "Note",
+    "name": "Votre nom",
+    "city": "Ville (optionnel)",
+    "text": "Votre avis",
+    "submit": "Envoyer l’avis",
+    "submitting": "Envoi...",
+    "success": "Merci. Votre avis a été envoyé et sera visible après validation.",
+    "invalid": "Ce lien d’avis est invalide ou expiré.",
+    "already": "Cet avis a déjà été envoyé.",
+    "error": "Impossible d’envoyer l’avis."
   }
 }

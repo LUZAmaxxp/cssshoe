@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { useLocale } from "@/i18n/context";
 import { SignInForm } from "./SignInForm";
 import { Sphere } from "./Sphere";

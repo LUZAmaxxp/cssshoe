@@ -1,7 +1,7 @@
 "use client";
 
 import { Send, ArrowLeft } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { QUICK_REPLIES } from "@/lib/quick-replies";
 import { useChatMessages } from "@/hooks/useChatMessages";
 import { MessageList } from "./MessageList";

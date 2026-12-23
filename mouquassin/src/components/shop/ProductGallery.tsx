@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { useLocale } from "@/i18n/context";
 
 interface ProductGalleryProps {
@@ -17,9 +17,15 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
   const { t } = useLocale();
   const [selected, setSelected] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const reduce = useReducedMotion() ?? false;
   const mobileRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const tiltCardRef = useRef<HTMLDivElement>(null);
+  const tiltGlowRef = useRef<HTMLDivElement>(null);
+  const tiltTarget = useRef({ rx: 0, ry: 0, scale: 1, gx: 50, gy: 50 });
+  const tiltCurrent = useRef({ rx: 0, ry: 0, scale: 1, gx: 50, gy: 50 });
+  const tiltVel = useRef({ rx: 0, ry: 0, scale: 0, gx: 0, gy: 0 });
+  const tiltRaf = useRef<number | null>(null);
 
   const count = images.length;
   const safeSelected = count === 0 ? 0 : Math.min(selected, count - 1);
@@ -65,6 +71,83 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, [count, safeSelected, onIndexChange]);
+
+  const canTilt = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !reduce;
+
+  const applyTiltFrame = () => {
+    const card = tiltCardRef.current;
+    const glow = tiltGlowRef.current;
+    if (!card) return;
+    const c = tiltCurrent.current;
+    card.style.transform = `perspective(1200px) rotateX(${c.rx}deg) rotateY(${c.ry}deg) scale(${c.scale})`;
+    if (glow) {
+      glow.style.background = `radial-gradient(circle at ${c.gx}% ${c.gy}%, rgba(255,255,255,0.16), transparent 45%)`;
+    }
+  };
+
+  const stopTiltRaf = () => {
+    if (tiltRaf.current !== null) {
+      cancelAnimationFrame(tiltRaf.current);
+      tiltRaf.current = null;
+    }
+  };
+
+  const startTiltRaf = () => {
+    if (tiltRaf.current !== null) return;
+    const stiffness = 150;
+    const damping = 20;
+    const mass = 0.5;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.032); // cap dt
+      last = now;
+      const t = tiltTarget.current;
+      const c = tiltCurrent.current;
+      const v = tiltVel.current;
+      let moving = false;
+      (["rx", "ry", "scale", "gx", "gy"] as const).forEach((k) => {
+        const disp = c[k] - t[k];
+        const spring = -stiffness * disp;
+        const damper = -damping * v[k];
+        const acc = (spring + damper) / mass;
+        v[k] += acc * dt;
+        c[k] += v[k] * dt;
+        if (Math.abs(c[k] - t[k]) > 0.01 || Math.abs(v[k]) > 0.01) moving = true;
+      });
+      applyTiltFrame();
+      if (moving) {
+        tiltRaf.current = requestAnimationFrame(step);
+      } else {
+        // snap to target
+        (["rx", "ry", "scale", "gx", "gy"] as const).forEach((k) => { c[k] = t[k]; v[k] = 0; });
+        applyTiltFrame();
+        tiltRaf.current = null;
+      }
+    };
+    tiltRaf.current = requestAnimationFrame(step);
+  };
+
+  useEffect(() => () => stopTiltRaf(), []);
+
+  const onTiltMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canTilt() || !tiltRef.current) return;
+    const r = tiltRef.current.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5; // -0.5..0.5
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    tiltTarget.current.rx = py * -6;
+    tiltTarget.current.ry = px * 6;
+    tiltTarget.current.scale = 1.01;
+    tiltTarget.current.gx = (px + 0.5) * 100;
+    tiltTarget.current.gy = (py + 0.5) * 100;
+    startTiltRaf();
+  };
+  const onTiltLeave = () => {
+    tiltTarget.current = { rx: 0, ry: 0, scale: 1, gx: 50, gy: 50 };
+    startTiltRaf();
+  };
 
   const scrollToMobile = (idx: number) => {
     const el = mobileRef.current;
@@ -134,9 +217,8 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
           </div>
         ) : <div />}
         <div
+          data-pdp-main-image="true"
           className="relative aspect-[4/5] overflow-hidden bg-[#f5f2ed]"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
         >
           <button
             type="button"
@@ -146,16 +228,32 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
           >
             <span className="sr-only">Open image gallery</span>
           </button>
-          {images[safeSelected] && (
-            <Image
-              src={images[safeSelected]}
-              alt={name}
-              fill
-              priority
-              className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${hovered && !reduce ? "scale-[1.03]" : "scale-100"}`}
-              sizes="(max-width: 1024px) 60vw, 720px"
-            />
-          )}
+          <div ref={tiltRef} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave} className="absolute inset-0" style={{ perspective: 1200 }}>
+            <div
+              ref={tiltCardRef}
+              className="absolute inset-0"
+              style={{ transform: "perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1)", transformStyle: "preserve-3d", willChange: "transform" }}
+            >
+              {images[safeSelected] && (
+                <Image
+                  src={images[safeSelected]}
+                  alt={name}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 60vw, 720px"
+                />
+              )}
+              {!reduce && (
+                <div
+                  ref={tiltGlowRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-[2]"
+                  style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.16), transparent 45%)", opacity: 0.9 }}
+                />
+              )}
+            </div>
+          </div>
           <div className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-full bg-cream/92 px-3 py-1.5 text-[10px] tracking-[0.14em] text-charcoal" dir="ltr">
             {safeSelected + 1} / {count}
           </div>

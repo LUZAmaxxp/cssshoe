@@ -12,7 +12,7 @@ import { useCartStore } from "@/stores/cart";
 import { useLocale } from "@/i18n/context";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { checkoutSchema, type CheckoutFormValues } from "@/lib/validations/checkout";
-import { FREE_DELIVERY_THRESHOLD } from "@/lib/store-config";
+import { FREE_DELIVERY_THRESHOLD, PAY_ON_DELIVERY, RETURN_DAYS, SHOW_DELIVERY_WINDOW, SHOW_FREE_DELIVERY_CLAIM, WHATSAPP_CONFIRM_BEFORE_SHIP } from "@/lib/store-config";
 import { FreeDeliveryProgress } from "@/components/motion/FreeDeliveryProgress";
 import type { LatLng } from "@/components/shop/DeliveryMap";
 
@@ -66,6 +66,13 @@ export default function CheckoutPage() {
 
   const total = totalPrice();
   const fmt = (n: number) => `${n} DH`;
+  const reassuranceLines = [
+    SHOW_FREE_DELIVERY_CLAIM ? t("product.freeDeliveryOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD)) : null,
+    SHOW_DELIVERY_WINDOW ? t("product.deliveredIn") : null,
+    WHATSAPP_CONFIRM_BEFORE_SHIP ? t("checkout.confirmBeforeShipping") : null,
+    PAY_ON_DELIVERY ? t("product.payOnDelivery") : null,
+    RETURN_DAYS > 0 ? t("product.returnsDays").replace("{days}", String(RETURN_DAYS)) : null,
+  ].filter(Boolean) as string[];
 
   const stepLabel = (s: Step) => s === 1 ? t("checkout.contact") : s === 2 ? t("checkout.deliveryStep") : t("checkout.review");
   const canGoNext = async (current: Step) => {
@@ -313,8 +320,10 @@ export default function CheckoutPage() {
                     <FreeDeliveryProgress subtotal={total} threshold={FREE_DELIVERY_THRESHOLD} labels={{ remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)), unlocked: t("cart.freeDeliveryUnlocked") }} />
                   </div>
                   {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-                  <p className="text-xs text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>
-                  <p className="text-xs text-muted-foreground">{t("checkout.noPayment")}</p>
+                  <ul className="space-y-1.5 text-xs text-muted-foreground">
+                    {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
+                    <li className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{t("checkout.noPayment")}</li>
+                  </ul>
                   <button type="submit" disabled={loading} className="hidden h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50 md:inline-flex">
                     {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
                   </button>
@@ -334,8 +343,10 @@ export default function CheckoutPage() {
               <button type="submit" disabled={loading || step !== 3} className="mt-6 inline-flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50">
                 {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
               </button>
-              <p className="mt-4 text-xs leading-5 text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">{t("checkout.noPayment")}</p>
+              <ul className="mt-4 space-y-1.5 text-xs leading-5 text-muted-foreground">
+                {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
+                <li className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{t("checkout.noPayment")}</li>
+              </ul>
               {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
             </div>
           </aside>

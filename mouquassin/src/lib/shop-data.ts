@@ -3,6 +3,8 @@ import { connectToDatabase } from "./db";
 import { cached } from "./cache";
 import Product from "@/models/Product";
 import AnalyticsEvent from "@/models/AnalyticsEvent";
+import Order from "@/models/Order";
+import Review from "@/models/Review";
 import {
   applyOosVisibility,
   buildProductFilter,
@@ -184,5 +186,133 @@ export async function trackProductView(productId: string): Promise<void> {
     ]);
   } catch {
     // Analytics must never break the page
+  }
+}
+
+export interface ProductProof {
+  views24h: number;
+  sold30d: number;
+}
+
+/** Honest social-proof counts. Cached briefly per product. */
+export async function fetchProductProof(productId: string): Promise<ProductProof> {
+  try {
+    return await cached(`products:proof:${productId}`, 60_000, async () => {
+      await connectToDatabase();
+      const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+      const [views24h, soldRows] = await Promise.all([
+        AnalyticsEvent.countDocuments({ type: "product_view", productId, createdAt: { $gte: since24h } }),
+        Order.aggregate<{ qty: number }>([
+          { $match: { status: { $ne: "cancelled" }, createdAt: { $gte: since30d } } },
+          { $unwind: "$items" },
+          { $match: { "items.productId": productId } },
+          { $group: { _id: null, qty: { $sum: { $ifNull: ["$items.qty", 0] } } } },
+        ]),
+      ]);
+
+      return {
+        views24h,
+        sold30d: soldRows[0]?.qty ?? 0,
+      };
+    });
+  } catch {
+    return { views24h: 0, sold30d: 0 };
+  }
+}
+
+export interface SuggestedCartProduct {
+  _id: string;
+  name: string;
+  price: number;
+  image: string;
+  slug?: string;
+  sizes: string[];
+}
+
+/** Pick one in-stock product to close the free-delivery gap. */
+export async function fetchFreeDeliverySuggestion(excludeIds: string[], remaining: number): Promise<SuggestedCartProduct | null> {
+  if (remaining <= 0) return null;
+  return cached(`products:upsell:${remaining}:${excludeIds.slice().sort().join(",")}`, 120_000, async () => {
+    await connectToDatabase();
+    const rows = await Product.find({ isArchived: false, _id: { $nin: excludeIds } })
+      .select("_id name price coverImage images sizes slug stock")
+      .sort({ createdAt: -1 })
+      .limit(40)
+      .lean();
+    type UpsellRow = { _id: unknown; name?: string; price?: number; coverImage?: string; images?: string[]; sizes?: string[]; slug?: string; stock?: Map<string, number> | Record<string, number> };
+    const candidates = (rows as unknown as UpsellRow[])
+      .map((p) => {
+        const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+        const stock = p.stock instanceof Map ? Object.fromEntries(p.stock) : p.stock;
+        const inStock = !stock || sizes.length === 0 ? true : sizes.some((s: string) => typeof (stock as Record<string, number> | undefined)?.[s] === "number" ? (stock as Record<string, number>)[s] > 0 : true);
+        return {
+          _id: String(p._id),
+          name: String(p.name || ""),
+          price: Number(p.price || 0),
+          image: String(p.coverImage || p.images?.[0] || ""),
+          slug: p.slug,
+          sizes,
+          inStock,
+        };
+      })
+      .filter((p) => p.inStock && p.price > 0);
+
+    // closest to remaining, prefer >= remaining, avoid far above (2x)
+    const ranked = candidates
+      .map((p) => {
+        const diff = p.price - remaining;
+        const score = diff >= 0 ? diff : Math.abs(diff) + 100000; // prefer covering gap
+        return { p, diff, score };
+      })
+      .filter((x) => x.p.price <= Math.max(remaining * 2, remaining + 500))
+      .sort((a, b) => a.score - b.score || a.p.price - b.p.price);
+
+    const best = ranked[0]?.p;
+    if (!best) return null;
+    return { _id: best._id, name: best.name, price: best.price, image: best.image, slug: best.slug, sizes: best.sizes };
+  });
+}
+
+
+export interface ProductReview {
+  _id: string;
+  customerName: string;
+  city?: string;
+  rating: number;
+  text: string;
+  verifiedPurchase: boolean;
+  createdAt: string;
+}
+
+export interface ProductReviewsResult {
+  reviews: ProductReview[];
+  summary: { count: number; average: number };
+}
+
+export async function fetchProductReviews(productId: string): Promise<ProductReviewsResult> {
+  try {
+    return await cached(`products:reviews:${productId}`, 120_000, async () => {
+      await connectToDatabase();
+      const rows = await Review.find({ productId, status: "approved" })
+        .sort({ createdAt: -1 })
+        .limit(20)
+        .lean();
+      const reviews = rows.map((r) => ({
+        _id: String(r._id),
+        customerName: String(r.customerName || ""),
+        city: r.city ? String(r.city) : undefined,
+        rating: Number(r.rating || 0),
+        text: String(r.text || ""),
+        verifiedPurchase: Boolean(r.verifiedPurchase),
+        createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt || ""),
+      }));
+      const count = reviews.length;
+      const average = count ? reviews.reduce((sum, r) => sum + r.rating, 0) / count : 0;
+      return { reviews, summary: { count, average } };
+    });
+  } catch {
+    return { reviews: [], summary: { count: 0, average: 0 } };
   }
 }
