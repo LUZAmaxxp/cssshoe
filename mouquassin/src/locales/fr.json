@@ -245,7 +245,9 @@
     "errEmail": "Veuillez saisir une adresse e-mail valide",
     "errPhone": "Veuillez saisir un numéro de téléphone valide",
     "errAddress": "Veuillez saisir une adresse de livraison complète",
-    "noPayment": "Aucun paiement n'est collecté sur ce site. Nous confirmerons votre commande par téléphone ou WhatsApp."
+    "noPayment": "Aucun paiement n'est collecté sur ce site. Nous confirmerons votre commande par téléphone ou WhatsApp.",
+    "information": "Vos informations",
+    "reviewConfirm": "Vérifier et confirmer"
   },
   "order": {
     "title": "Confirmation de commande",
