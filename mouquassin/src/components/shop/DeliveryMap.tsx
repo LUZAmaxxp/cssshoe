@@ -43,7 +43,7 @@ interface DeliveryMapProps {
 /** Click the map or drag the pin to set the delivery point. */
 export function DeliveryMap({ position, onPick }: DeliveryMapProps) {
   return (
-    <div className="overflow-hidden border border-border">
+    <div className="relative z-0 isolate overflow-hidden border border-border">
       <MapContainer
         center={[position.lat, position.lng]}
         zoom={13}
