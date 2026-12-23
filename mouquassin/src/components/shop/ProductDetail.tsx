@@ -547,7 +547,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary 
                 <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">{t("product.reviews")}</p>
                 <h2 id="pdp-reviews-heading" className="mt-3 font-heading text-3xl text-charcoal md:text-4xl">{t("product.customerReviews")}</h2>
               </div>
-              {reviewSummary.count >= REVIEW_MIN_COUNT && (
+              {reviewSummary.count > 0 && (
                 <p className="text-sm text-charcoal">
                   <span className="text-brass">{"★".repeat(Math.round(reviewSummary.average))}</span>
                   <span className="ms-2 text-muted-foreground">{reviewSummary.average.toFixed(1)} / 5 · {reviewSummary.count} {t("product.reviewsCount")}</span>
@@ -555,7 +555,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary 
               )}
             </div>
 
-            {reviewSummary.count < REVIEW_MIN_COUNT ? (
+            {reviewSummary.count === 0 ? (
               <p className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground">{t("product.reviewsComingSoon")}</p>
             ) : (
               <div className="mt-8 grid gap-4 md:grid-cols-2">

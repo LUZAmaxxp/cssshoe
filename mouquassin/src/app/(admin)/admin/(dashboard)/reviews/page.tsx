@@ -98,7 +98,7 @@ export default function AdminReviewsPage() {
         <div className="mt-8 border border-border bg-white p-5">
           <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Generate signed review link (WhatsApp after delivery)</p>
           <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-            <input value={orderId} onChange={(e)=>setOrderId(e.target.value)} placeholder="Order ID" className="h-11 border border-border px-3 text-sm" />
+            <input value={orderId} onChange={(e)=>setOrderId(e.target.value)} placeholder="Order ID (full or last 8, e.g. FF94D2AB)" className="h-11 border border-border px-3 text-sm" />
             <input value={productId} onChange={(e)=>setProductId(e.target.value)} placeholder="Product ID" className="h-11 border border-border px-3 text-sm" />
             <button type="button" onClick={() => void generateLink()} className="h-11 border border-charcoal bg-charcoal px-4 text-[11px] uppercase tracking-[0.12em] text-cream">Generate & copy</button>
           </div>
