@@ -181,7 +181,7 @@ export function CustomerChat() {
             onKeyDown={(e) => e.key === "Enter" && handleSetName()}
             placeholder="Your name"
             aria-label="Your name"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring/50"
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-ring/50"
             autoFocus
           />
           <button
@@ -243,7 +243,7 @@ export function CustomerChat() {
                 placeholder="Type a message..."
                 aria-label="Message"
                 rows={1}
-                className="flex-1 resize-none rounded-lg border border-border bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/50 max-h-20"
+                className="flex-1 resize-none rounded-lg border border-border bg-background px-3 py-1.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-ring/50 max-h-20"
               />
               <button
                 onClick={sendMessage}

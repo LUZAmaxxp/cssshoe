@@ -110,7 +110,7 @@ export function SignInForm() {
         </div>
 
         {error && (
-          <p className="text-sm text-burgundy bg-burgundy/10 p-3 rounded-xl" role="alert">
+          <p className="text-base md:text-sm text-burgundy bg-burgundy/10 p-3 rounded-xl" role="alert">
             {error}
           </p>
         )}
@@ -118,7 +118,7 @@ export function SignInForm() {
         <button
           type="submit"
           disabled={loading}
-          className="press w-full min-h-11 bg-burgundy text-cream py-2.5 rounded-full text-sm font-medium hover:bg-charcoal disabled:opacity-50 flex items-center justify-center gap-2"
+          className="press w-full min-h-11 bg-burgundy text-cream py-2.5 rounded-full text-base md:text-sm font-medium hover:bg-charcoal disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

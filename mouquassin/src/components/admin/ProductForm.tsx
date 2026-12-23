@@ -423,7 +423,7 @@ export function ProductForm({ productId }: ProductFormProps) {
       </div>
 
       {error && (
-        <p className="mb-4 rounded-xl bg-burgundy/10 p-3 text-sm text-burgundy" role="alert">
+        <p className="mb-4 rounded-xl bg-burgundy/10 p-3 text-base md:text-sm text-burgundy" role="alert">
           {error}
         </p>
       )}
@@ -561,7 +561,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                 <button
                   type="button"
                   onClick={addColor}
-                  className="flex items-center gap-1 px-3 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:border-charcoal hover:text-charcoal transition-colors"
+                  className="flex items-center gap-1 px-3 py-2 rounded-lg border border-dashed border-border text-base md:text-sm text-muted-foreground hover:border-charcoal hover:text-charcoal transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Color
                 </button>
@@ -723,14 +723,14 @@ export function ProductForm({ productId }: ProductFormProps) {
                             addSizeToColor(activeColorIdx);
                           }
                         }}
-                        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass transition-colors"
+                        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass transition-colors"
                         placeholder="e.g. 42"
                         {...register(`colors.${activeColorIdx}.sizeInput`)}
                       />
                       <button
                         type="button"
                         onClick={() => addSizeToColor(activeColorIdx)}
-                        className="min-h-11 px-4 py-2.5 border border-border rounded-xl text-sm font-medium hover:bg-muted transition-colors flex-shrink-0"
+                        className="min-h-11 px-4 py-2.5 border border-border rounded-xl text-base md:text-sm font-medium hover:bg-muted transition-colors flex-shrink-0"
                       >
                         Add
                       </button>
@@ -740,7 +740,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                         {(colorsValues[activeColorIdx]?.sizes ?? []).map((s) => (
                           <span
                             key={s}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted rounded-full text-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted rounded-full text-base md:text-sm"
                           >
                             {s}
                             <button
@@ -832,7 +832,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                     {colorsValues.map((c, i) => (
                       <span
                         key={i}
-                        className="inline-flex items-center gap-1.5 px-2 py-1 bg-muted rounded text-xs"
+                        className="inline-flex items-center gap-1.5 px-2 py-1 bg-muted rounded text-base md:text-xs"
                       >
                         <span
                           className="w-3 h-3 rounded-full border"
@@ -859,7 +859,7 @@ export function ProductForm({ productId }: ProductFormProps) {
           <button
             type="button"
             onClick={() => (step === 0 ? router.back() : setStep(step - 1))}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-charcoal transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 text-base md:text-sm font-medium text-muted-foreground hover:text-charcoal transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             {step === 0 ? "Cancel" : "Back"}
@@ -868,7 +868,7 @@ export function ProductForm({ productId }: ProductFormProps) {
           {step < steps.length - 1 ? (
             <button
               type="submit"
-              className="flex min-h-11 items-center gap-2 px-6 py-2.5 bg-burgundy text-cream text-sm font-medium rounded-full hover:bg-charcoal transition-colors"
+              className="flex min-h-11 items-center gap-2 px-6 py-2.5 bg-burgundy text-cream text-base md:text-sm font-medium rounded-full hover:bg-charcoal transition-colors"
             >
               Continue
               <ChevronRight className="w-4 h-4" />
@@ -877,7 +877,7 @@ export function ProductForm({ productId }: ProductFormProps) {
             <button
               type="submit"
               disabled={saving}
-              className="flex min-h-11 items-center gap-2 px-6 py-2.5 bg-burgundy text-cream text-sm font-medium rounded-full hover:bg-charcoal transition-colors disabled:opacity-50"
+              className="flex min-h-11 items-center gap-2 px-6 py-2.5 bg-burgundy text-cream text-base md:text-sm font-medium rounded-full hover:bg-charcoal transition-colors disabled:opacity-50"
             >
               {saving ? (
                 <>

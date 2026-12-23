@@ -142,7 +142,7 @@ export default function CheckoutPage() {
   ) : null;
 
   const inputClass = (name: keyof CheckoutFormValues) =>
-    `h-12 w-full border bg-white px-3 text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors[name] ? "border-red-500" : "border-border"}`;
+    `h-12 w-full border bg-white px-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors[name] ? "border-red-500" : "border-border"}`;
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212631604905";
 
@@ -188,8 +188,26 @@ export default function CheckoutPage() {
     </div>
   );
 
-  const Stepper = () => (
-    <div className="mt-8">
+
+
+  return (
+    <main className="bg-cream pb-28 md:pb-16">
+      <div className="border-b border-border bg-cream">
+        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 md:px-8">
+          <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-charcoal">
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+            <span className="hidden sm:inline">{t("checkout.backToBag")}</span>
+          </Link>
+          <span className="font-heading text-lg tracking-[0.08em] text-charcoal">Lyzane</span>
+          <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-charcoal">WhatsApp</a>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1200px] px-4 pt-8 md:px-8 md:pt-12">
+        <h1 className="font-heading text-3xl text-charcoal md:text-4xl">{t("checkout.title")}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>
+
+        <div className="mt-8">
       <div className="flex items-center gap-3">
         {STEPS.map((s, idx) => {
           const done = step > s;
@@ -216,26 +234,6 @@ export default function CheckoutPage() {
         {t("checkout.stepOf").replace("{current}", String(step)).replace("{total}", "2")} — {stepLabel(step)}
       </p>
     </div>
-  );
-
-  return (
-    <main className="bg-cream pb-28 md:pb-16">
-      <div className="border-b border-border bg-cream">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 md:px-8">
-          <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-charcoal">
-            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-            <span className="hidden sm:inline">{t("checkout.backToBag")}</span>
-          </Link>
-          <span className="font-heading text-lg tracking-[0.08em] text-charcoal">Lyzane</span>
-          <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-charcoal">WhatsApp</a>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-[1200px] px-4 pt-8 md:px-8 md:pt-12">
-        <h1 className="font-heading text-3xl text-charcoal md:text-4xl">{t("checkout.title")}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>
-
-        <Stepper />
 
         {/* Mobile summary */}
         <div className="mt-6 border border-border bg-[#faf7f2] md:hidden">
@@ -290,7 +288,7 @@ export default function CheckoutPage() {
 
                     <div className="mt-4">
                       <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.address")}</label>
-                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
+                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
                       {errors.address && <p id="err-address" className="mt-1 text-xs text-red-600" role="alert">{t(errors.address.message ?? "checkout.error")}</p>}
                     </div>
                   </div>

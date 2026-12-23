@@ -92,7 +92,7 @@ export function Footer() {
               <input
                 type="email"
                 placeholder={t("footer.connected.emailPlaceholder")}
-                className="flex-1 bg-transparent border border-cream/20 md:border-border px-3 py-2 text-xs text-cream md:text-charcoal placeholder:text-cream/40 md:placeholder:text-muted-foreground focus:outline-none focus:border-brass transition-colors"
+                className="flex-1 bg-transparent border border-cream/20 md:border-border px-3 py-2 text-base md:text-xs text-cream md:text-charcoal placeholder:text-cream/40 md:placeholder:text-muted-foreground focus:outline-none focus:border-brass transition-colors"
               />
               <button
                 className="bg-cream text-charcoal md:bg-charcoal md:text-cream px-4 py-2 text-[10px] tracking-[0.15em] uppercase hover:bg-brass hover:text-charcoal transition-colors"
