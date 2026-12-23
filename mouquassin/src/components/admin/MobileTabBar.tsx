@@ -48,7 +48,9 @@ export function MobileTabBar() {
   }, []);
 
   const moreActive =
-    pathname.startsWith("/admin/analytics") || pathname.startsWith("/admin/landing-images");
+    pathname.startsWith("/admin/analytics") ||
+    pathname.startsWith("/admin/reviews") ||
+    pathname.startsWith("/admin/landing-images");
 
   const badge =
     unread > 0 ? (

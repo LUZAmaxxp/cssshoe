@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { getResendFromEmail } from "@/lib/email-from";
 
 let resendClient: Resend | null = null;
 
@@ -40,7 +41,7 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
     return;
   }
 
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "orders@lyzane.com";
+  const fromEmail = getResendFromEmail();
 
   const itemRows = order.items
     .map(
@@ -149,7 +150,7 @@ export async function sendAdminOrderEmail(order: OrderEmailData & { _id: string 
     return;
   }
 
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "orders@lyzane.com";
+  const fromEmail = getResendFromEmail();
   const adminEmail = "Yuubi.jad@email.com";
 
   const itemRows = order.items

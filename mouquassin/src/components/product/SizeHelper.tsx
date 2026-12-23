@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale } from "@/i18n/context";
 import { FOOT_LENGTH_TO_EU_SIZE } from "@/lib/store-config";
 
+function footLengthForSize(size?: string): number | undefined {
+  if (!size) return undefined;
+  const eu = Number(size);
+  if (Number.isNaN(eu)) return undefined;
+  return FOOT_LENGTH_TO_EU_SIZE.find((row) => row.eu === eu)?.cm;
+}
+
 export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availableSizes: string[]; onSelect?: (size: string) => void; selectedSize?: string }) {
   const { t } = useLocale();
-  const [cm, setCm] = useState(25);
-
-  useEffect(() => {
-    if (!selectedSize) return;
-    const eu = Number(selectedSize);
-    if (Number.isNaN(eu)) return;
-    const match = FOOT_LENGTH_TO_EU_SIZE.find((row) => row.eu === eu);
-    if (match) setCm(match.cm);
-  }, [selectedSize]);
+  // Slider adjustment is scoped to the size it was made for; picking a size resets it.
+  const [cmOverride, setCmOverride] = useState<{ size?: string; cm: number } | null>(null);
+  const sizeCm = footLengthForSize(selectedSize);
+  const cm = cmOverride && cmOverride.size === selectedSize ? cmOverride.cm : (sizeCm ?? 25);
+  const setCm = (next: number) => setCmOverride({ size: selectedSize, cm: next });
 
   const suggestion = useMemo(() => {
     // Approximate mapping - OWNER MUST CONFIRM against atelier lasts.

@@ -12,6 +12,7 @@ const navItems = [
   { href: "/admin/chat", label: "Messages" },
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/landing-images", label: "Landing images" },
 ];
 

@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { makeReviewToken } from "@/lib/review-token";
 import { sendNtfyMessage } from "@/lib/notify";
+import { getResendFromEmail } from "@/lib/email-from";
 
 let resendClient: Resend | null = null;
 function getResend(): Resend | null {
@@ -58,7 +59,7 @@ export async function sendReviewRequestEmailIfPossible(data: { email?: string; c
   const resend = getResend();
   if (!resend || !data.email || !data.links.length) return { emailed: false, reason: "missing_email_or_resend" as const };
 
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "orders@lyzane.com";
+  const fromEmail = getResendFromEmail();
   const rows = data.links
     .map(
       (l) => `

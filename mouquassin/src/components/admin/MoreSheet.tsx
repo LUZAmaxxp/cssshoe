@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BarChart3, ImagePlus, LogOut, Plus, X } from "lucide-react";
+import { BarChart3, ImagePlus, LogOut, Plus, Star, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { EASE_IN, drawerSpring } from "@/components/admin/animation";
 
@@ -14,6 +14,7 @@ interface MoreSheetProps {
 
 const items = [
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/landing-images", label: "Landing images", icon: ImagePlus },
   { href: "/admin/products/new", label: "Add product", icon: Plus },
 ];
