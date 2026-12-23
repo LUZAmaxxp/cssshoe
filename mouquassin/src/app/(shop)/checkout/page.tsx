@@ -20,12 +20,12 @@ const DeliveryMap = dynamic(
   () => import("@/components/shop/DeliveryMap").then((m) => m.DeliveryMap),
   {
     ssr: false,
-    loading: () => <div className="h-[170px] md:h-64 border border-border bg-muted animate-pulse" />,
+    loading: () => <div className="h-[180px] md:h-64 border border-border bg-muted animate-pulse" />,
   }
 );
 
-type Step = 1 | 2 | 3;
-const STEPS: Step[] = [1, 2, 3];
+type Step = 1 | 2;
+const STEPS: Step[] = [1, 2];
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -38,7 +38,6 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [redirecting, setRedirecting] = useState(false);
   const [step, setStep] = useState<Step>(1);
-  const [completed, setCompleted] = useState<Record<number, boolean>>({});
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [locationMsg, setLocationMsg] = useState("");
   const [deliveryPos, setDeliveryPos] = useState<LatLng>({ lat: 33.5731, lng: -7.5898 });
@@ -74,23 +73,19 @@ export default function CheckoutPage() {
     RETURN_DAYS > 0 ? t("product.returnsDays").replace("{days}", String(RETURN_DAYS)) : null,
   ].filter(Boolean) as string[];
 
-  const stepLabel = (s: Step) => s === 1 ? t("checkout.contact") : s === 2 ? t("checkout.deliveryStep") : t("checkout.review");
-  const canGoNext = async (current: Step) => {
-    if (current === 1) return trigger(["name", "phone", "email"]);
-    if (current === 2) return trigger(["address"]);
-    return true;
-  };
+  const stepLabel = (s: Step) => (s === 1 ? t("checkout.information") : t("checkout.reviewConfirm"));
 
   const goNext = async () => {
-    const ok = await canGoNext(step);
+    const ok = await trigger(["name", "phone", "email", "address"]);
     if (!ok) return;
-    setCompleted((p) => ({ ...p, [step]: true }));
-    const next = (step + 1) as Step;
-    setStep(next);
-    setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(`[data-step="${next}"] input, [data-step="${next}"] textarea, [data-step="${next}"] button`);
-      el?.focus();
-    }, 50);
+    setStep(2);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const goBack = () => {
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const useMyLocation = () => {
@@ -108,6 +103,10 @@ export default function CheckoutPage() {
 
   const onSubmit = async (formValues: CheckoutFormValues) => {
     if (items.length === 0) return;
+    if (step !== 2) {
+      await goNext();
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -143,7 +142,7 @@ export default function CheckoutPage() {
   ) : null;
 
   const inputClass = (name: keyof CheckoutFormValues) =>
-    `h-12 w-full border bg-white px-3 text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors[name] ? "border-red-500" : "border-border"}`;
+    `h-12 w-full border bg-white px-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors[name] ? "border-red-500" : "border-border"}`;
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212631604905";
 
@@ -177,7 +176,7 @@ export default function CheckoutPage() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-charcoal">{item.name}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{t("checkout.size")}: {item.size} � {item.quantity}</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{t("checkout.size")}: {item.size} ��� {item.quantity}</p>
           </div>
           <p className="text-sm text-charcoal">{item.price * item.quantity} DH</p>
         </div>
@@ -189,21 +188,7 @@ export default function CheckoutPage() {
     </div>
   );
 
-  const stepHeader = (n: Step, title: string) => {
-    const done = !!completed[n] && step !== n;
-    const active = step === n;
-    return (
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] ${done ? "border-charcoal bg-charcoal text-cream" : active ? "border-charcoal text-charcoal" : "border-border text-muted-foreground"}`}>
-            {done ? <Check className="h-3.5 w-3.5" /> : n}
-          </span>
-          <p className={`text-[11px] uppercase tracking-[0.16em] ${active || done ? "text-charcoal" : "text-muted-foreground"}`}>{title}</p>
-        </div>
-        {done && <button type="button" onClick={() => setStep(n)} className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline underline-offset-4 hover:text-charcoal">{t("checkout.edit")}</button>}
-      </div>
-    );
-  };
+
 
   return (
     <main className="bg-cream pb-28 md:pb-16">
@@ -222,15 +207,33 @@ export default function CheckoutPage() {
         <h1 className="font-heading text-3xl text-charcoal md:text-4xl">{t("checkout.title")}</h1>
         <p className="mt-3 text-sm text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>
 
-        {/* Mobile progress */}
-        <div className="mt-6 md:hidden">
-          <div className="flex gap-2">
-            {STEPS.map((s) => (
-              <div key={s} className={`h-[3px] flex-1 ${s <= step ? "bg-charcoal" : "bg-border"}`} />
-            ))}
-          </div>
-          <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("checkout.stepOf").replace("{current}", String(step)).replace("{total}", "3")} � {stepLabel(step)}</p>
-        </div>
+        <div className="mt-8">
+      <div className="flex items-center gap-3">
+        {STEPS.map((s, idx) => {
+          const done = step > s;
+          const active = step === s;
+          return (
+            <div key={s} className="flex flex-1 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => { if (s === 1) goBack(); }}
+                disabled={s === 2 && step === 1}
+                className="flex items-center gap-3 text-left disabled:cursor-default"
+              >
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] transition-colors ${done ? "border-charcoal bg-charcoal text-cream" : active ? "border-charcoal text-charcoal" : "border-border text-muted-foreground"}`}>
+                  {done ? <Check className="h-3.5 w-3.5" /> : s}
+                </span>
+                <span className={`text-[11px] uppercase tracking-[0.16em] ${active || done ? "text-charcoal" : "text-muted-foreground"}`}>{stepLabel(s)}</span>
+              </button>
+              {idx < STEPS.length - 1 && <div className={`h-px flex-1 ${step > s ? "bg-charcoal" : "bg-border"}`} aria-hidden="true" />}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground md:hidden">
+        {t("checkout.stepOf").replace("{current}", String(step)).replace("{total}", "2")} — {stepLabel(step)}
+      </p>
+    </div>
 
         {/* Mobile summary */}
         <div className="mt-6 border border-border bg-[#faf7f2] md:hidden">
@@ -245,42 +248,34 @@ export default function CheckoutPage() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14">
-          <div className="space-y-4">
-            {/* Step 1 */}
-            <section data-step="1" className={`border p-5 md:p-6 ${step === 1 ? "border-charcoal bg-[#faf7f2]" : "border-border bg-transparent"}`}>
-              {stepHeader(1, t("checkout.contact"))}
-              {step === 1 ? (
-                <div className="mt-6 space-y-4">
-                  <div>
-                    <label htmlFor="co-name" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.fullName")}</label>
-                    <input id="co-name" type="text" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "err-name" : undefined} className={inputClass("name")} placeholder={t("checkout.fullNamePlaceholder")} {...register("name")} />
-                    {errors.name && <p id="err-name" className="mt-1 text-xs text-red-600" role="alert">{t(errors.name.message ?? "checkout.error")}</p>}
+          <div className="space-y-6">
+            {step === 1 ? (
+              <>
+                <section className="border border-charcoal bg-[#faf7f2] p-5 md:p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-charcoal text-[11px] text-charcoal">1</span>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("checkout.information")}</p>
                   </div>
-                  <div>
-                    <label htmlFor="co-phone" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.phone")}</label>
-                    <input id="co-phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "err-phone" : undefined} className={inputClass("phone")} placeholder={t("checkout.phonePlaceholder")} {...register("phone")} />
-                    {errors.phone && <p id="err-phone" className="mt-1 text-xs text-red-600" role="alert">{t(errors.phone.message ?? "checkout.error")}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="co-email" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.email")} <span className="text-xs text-muted-foreground">({t("checkout.optional")})</span></label>
-                    <input id="co-email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} className={inputClass("email")} placeholder={t("checkout.emailPlaceholder")} {...register("email")} />
-                    {fieldError("email")}
-                  </div>
-                  <div className="pt-2">
-                    <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark md:w-auto">{t("checkout.continue")}</button>
-                  </div>
-                </div>
-              ) : completed[1] ? (
-                <p className="mt-4 text-sm text-muted-foreground">{values.name} � {values.phone}{values.email ? ` � ${values.email}` : ""}</p>
-              ) : null}
-            </section>
 
-            {/* Step 2 */}
-            <section data-step="2" className={`border p-5 md:p-6 ${step === 2 ? "border-charcoal bg-[#faf7f2]" : "border-border bg-transparent"}`}>
-              {stepHeader(2, t("checkout.deliveryStep"))}
-              {step === 2 ? (
-                <div className="mt-6 space-y-4">
-                  <div>
+                  <div className="mt-6 grid gap-4 md:grid-cols-2">
+                    <div className="md:col-span-2">
+                      <label htmlFor="co-name" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.fullName")}</label>
+                      <input id="co-name" type="text" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "err-name" : undefined} className={inputClass("name")} placeholder={t("checkout.fullNamePlaceholder")} {...register("name")} />
+                      {errors.name && <p id="err-name" className="mt-1 text-xs text-red-600" role="alert">{t(errors.name.message ?? "checkout.error")}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="co-phone" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.phone")}</label>
+                      <input id="co-phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "err-phone" : undefined} className={inputClass("phone")} placeholder={t("checkout.phonePlaceholder")} {...register("phone")} />
+                      {errors.phone && <p id="err-phone" className="mt-1 text-xs text-red-600" role="alert">{t(errors.phone.message ?? "checkout.error")}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="co-email" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.email")} <span className="text-xs text-muted-foreground">({t("checkout.optional")})</span></label>
+                      <input id="co-email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} className={inputClass("email")} placeholder={t("checkout.emailPlaceholder")} {...register("email")} />
+                      {fieldError("email")}
+                    </div>
+                  </div>
+
+                  <div className="mt-8 border-t border-border pt-6">
                     <p className="mb-1.5 flex items-center gap-2 text-sm font-medium text-charcoal"><MapPin className="h-4 w-4" />{t("checkout.mapTitle")}</p>
                     <p className="mb-3 text-xs text-muted-foreground">{t("checkout.mapHint")}</p>
                     <div className="relative">
@@ -290,46 +285,72 @@ export default function CheckoutPage() {
                       </button>
                     </div>
                     {locationMsg && <p className="mt-2 text-xs text-muted-foreground" role="status">{locationMsg}</p>}
+
+                    <div className="mt-4">
+                      <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.address")}</label>
+                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
+                      {errors.address && <p id="err-address" className="mt-1 text-xs text-red-600" role="alert">{t(errors.address.message ?? "checkout.error")}</p>}
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.address")}</label>
-                    <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
-                    {errors.address && <p id="err-address" className="mt-1 text-xs text-red-600" role="alert">{t(errors.address.message ?? "checkout.error")}</p>}
+
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark sm:w-auto">
+                      {t("checkout.continueToReview")}
+                    </button>
+                    <p className="text-xs text-muted-foreground">{t("checkout.noPayment")}</p>
                   </div>
-                  <div className="flex gap-3 pt-2">
-                    <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark md:w-auto">{t("checkout.continueToReview")}</button>
+                </section>
+              </>
+            ) : (
+              <section className="border border-charcoal bg-[#faf7f2] p-5 md:p-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-charcoal text-[11px] text-charcoal">2</span>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("checkout.reviewConfirm")}</p>
+                  </div>
+                  <button type="button" onClick={goBack} className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline underline-offset-4 hover:text-charcoal">{t("checkout.edit")}</button>
+                </div>
+
+                <div className="mt-6 grid gap-6 md:grid-cols-2">
+                  <div className="border border-border bg-white/60 p-4">
+                    <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("checkout.contact")}</p>
+                    <div className="mt-3 space-y-1.5 text-sm text-charcoal">
+                      <p>{values.name}</p>
+                      <p dir="ltr">{values.phone}</p>
+                      {values.email && <p>{values.email}</p>}
+                    </div>
+                  </div>
+                  <div className="border border-border bg-white/60 p-4">
+                    <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("checkout.deliveryStep")}</p>
+                    <p className="mt-3 text-sm leading-6 text-charcoal">{values.address}</p>
                   </div>
                 </div>
-              ) : completed[2] ? (
-                <p className="mt-4 text-sm text-muted-foreground">{values.address}</p>
-              ) : null}
-            </section>
 
-            {/* Step 3 */}
-            <section data-step="3" className={`border p-5 md:p-6 ${step === 3 ? "border-charcoal bg-[#faf7f2]" : "border-border bg-transparent"}`}>
-              {stepHeader(3, t("checkout.review"))}
-              {step === 3 && (
-                <div className="mt-6 space-y-5">
-                  <div className="space-y-2 text-sm text-muted-foreground">
-                    <p><span className="text-charcoal">{t("checkout.fullName")}:</span> {values.name}</p>
-                    <p><span className="text-charcoal">{t("checkout.phone")}:</span> <span dir="ltr">{values.phone}</span></p>
-                    {values.email && <p><span className="text-charcoal">{t("checkout.email")}:</span> {values.email}</p>}
-                    <p><span className="text-charcoal">{t("checkout.address")}:</span> {values.address}</p>
-                  </div>
-                  <div className="md:hidden">
+                <div className="mt-6 border-t border-border pt-6">
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("checkout.orderSummary")}</p>
+                  <div className="mt-4 md:hidden">{summary}</div>
+                  <div className="mt-5">
                     <FreeDeliveryProgress subtotal={total} threshold={FREE_DELIVERY_THRESHOLD} labels={{ remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)), unlocked: t("cart.freeDeliveryUnlocked") }} />
                   </div>
-                  {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-                  <ul className="space-y-1.5 text-xs text-muted-foreground">
-                    {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
-                    <li className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{t("checkout.noPayment")}</li>
-                  </ul>
-                  <button type="submit" disabled={loading} className="hidden h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50 md:inline-flex">
+                </div>
+
+                {error && <p className="mt-5 text-sm text-destructive" role="alert">{error}</p>}
+
+                <ul className="mt-6 space-y-1.5 text-xs text-muted-foreground">
+                  {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
+                  <li className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{t("checkout.noPayment")}</li>
+                </ul>
+
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <button type="button" onClick={goBack} className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream sm:w-auto">
+                    {t("checkout.edit")}
+                  </button>
+                  <button type="submit" disabled={loading} className="hidden h-[52px] flex-1 items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50 md:inline-flex">
                     {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
                   </button>
                 </div>
-              )}
-            </section>
+              </section>
+            )}
           </div>
 
           {/* Desktop summary */}
@@ -340,9 +361,17 @@ export default function CheckoutPage() {
               <div className="mt-6">
                 <FreeDeliveryProgress subtotal={total} threshold={FREE_DELIVERY_THRESHOLD} labels={{ remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)), unlocked: t("cart.freeDeliveryUnlocked") }} />
               </div>
-              <button type="submit" disabled={loading || step !== 3} className="mt-6 inline-flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50">
-                {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
-              </button>
+              <div className="mt-6">
+                {step === 1 ? (
+                  <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark">
+                    {t("checkout.continueToReview")}
+                  </button>
+                ) : (
+                  <button type="submit" disabled={loading} className="inline-flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50">
+                    {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
+                  </button>
+                )}
+              </div>
               <ul className="mt-4 space-y-1.5 text-xs leading-5 text-muted-foreground">
                 {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
                 <li className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{t("checkout.noPayment")}</li>
@@ -358,9 +387,9 @@ export default function CheckoutPage() {
                 <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">{t("checkout.total")}</p>
                 <p className="text-sm font-medium text-charcoal">{fmt(total)}</p>
               </div>
-              {step < 3 ? (
+              {step === 1 ? (
                 <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] flex-1 items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark">
-                  {step === 1 ? t("checkout.continue") : t("checkout.continueToReview")}
+                  {t("checkout.continueToReview")}
                 </button>
               ) : (
                 <button type="submit" disabled={loading} className="inline-flex h-[52px] flex-1 items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50">
@@ -368,7 +397,7 @@ export default function CheckoutPage() {
                 </button>
               )}
             </div>
-            {error && step === 3 && <p className="mt-2 text-xs text-destructive" role="alert">{error}</p>}
+            {error && step === 2 && <p className="mt-2 text-xs text-destructive" role="alert">{error}</p>}
           </div>
         </form>
       </div>

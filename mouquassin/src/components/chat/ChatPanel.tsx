@@ -140,7 +140,7 @@ export function ChatPanel({
               placeholder="Type a message..."
               aria-label="Message"
               rows={1}
-              className="max-h-24 min-h-11 flex-1 resize-none rounded-2xl border border-border bg-background/80 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40"
+              className="max-h-24 min-h-11 flex-1 resize-none rounded-2xl border border-border bg-background/80 px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-brass/40"
             />
             <button
               onClick={sendMessage}

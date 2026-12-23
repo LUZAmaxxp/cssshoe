@@ -248,7 +248,7 @@ export default function OrdersPage() {
             ariaLabel="Filter orders by status"
           />
         </div>
-        <label className="glass flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-admin-muted">
+        <label className="glass flex min-h-11 items-center gap-2 rounded-full px-4 text-base md:text-sm text-admin-muted">
           <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
           <input
             value={query}
@@ -261,7 +261,7 @@ export default function OrdersPage() {
 
       {statusError && (
         <div
-          className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-sm text-burgundy"
+          className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-burgundy/10 px-4 py-3 text-base md:text-sm text-burgundy"
           role="alert"
         >
           <span>{statusError}</span>
@@ -277,7 +277,7 @@ export default function OrdersPage() {
 
       <Card className="overflow-hidden p-0">
         {visibleOrders.length === 0 ? (
-          <p className="px-6 py-12 text-center text-sm text-admin-muted">No orders yet</p>
+          <p className="px-6 py-12 text-center text-base md:text-sm text-admin-muted">No orders yet</p>
         ) : (
           <>
             <div ref={tableRef} className="rb-x hidden overflow-x-auto md:block">
@@ -288,7 +288,7 @@ export default function OrdersPage() {
                       <th
                         key={h}
                         scope="col"
-                        className="px-4 py-3 text-start text-xs text-admin-muted"
+                        className="px-4 py-3 text-start text-base md:text-xs text-admin-muted"
                       >
                         {h}
                       </th>
@@ -323,19 +323,19 @@ export default function OrdersPage() {
                                 : undefined,
                         }}
                       >
-                        <td className="px-4 py-3 text-sm font-medium text-charcoal">
+                        <td className="px-4 py-3 text-base md:text-sm font-medium text-charcoal">
                           {order.customerName}
                         </td>
-                        <td className="px-4 py-3 text-sm text-admin-muted">
+                        <td className="px-4 py-3 text-base md:text-sm text-admin-muted">
                           {order.items.length} item(s)
                         </td>
-                        <td className="px-4 py-3 text-sm font-medium text-charcoal">
+                        <td className="px-4 py-3 text-base md:text-sm font-medium text-charcoal">
                           {order.totalPrice} DH
                         </td>
                         <td className="px-4 py-3">
                           <StatusPill status={status} />
                         </td>
-                        <td className="px-4 py-3 text-sm text-admin-muted">
+                        <td className="px-4 py-3 text-base md:text-sm text-admin-muted">
                           {new Date(order.createdAt).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
@@ -526,7 +526,7 @@ export default function OrdersPage() {
                           nextStatus[selectedOrder.status as OrderStatus] as OrderStatus
                         )
                       }
-                      className="press inline-flex min-h-11 items-center rounded-full bg-burgundy px-5 text-sm text-cream hover:bg-charcoal disabled:opacity-50"
+                      className="press inline-flex min-h-11 items-center rounded-full bg-burgundy px-5 text-base md:text-sm text-cream hover:bg-charcoal disabled:opacity-50"
                     >
                       Mark as{" "}
                       {statusStyles[
@@ -537,19 +537,19 @@ export default function OrdersPage() {
                   {(["new", "contacted", "confirmed"] as OrderStatus[]).includes(selectedOrder.status as OrderStatus) && (
                     confirmCancel ? (
                       <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-3">
-                        <p className="w-full text-xs text-admin-muted">Cancel this order? Stock will be restored.</p>
+                        <p className="w-full text-base md:text-xs text-admin-muted">Cancel this order? Stock will be restored.</p>
                         <button
                           type="button"
                           disabled={updatingId === selectedOrder._id}
                           onClick={() => void updateStatus(selectedOrder._id, "cancelled")}
-                          className="press inline-flex min-h-11 items-center rounded-full bg-destructive px-5 text-sm text-white hover:bg-destructive/90 disabled:opacity-50"
+                          className="press inline-flex min-h-11 items-center rounded-full bg-destructive px-5 text-base md:text-sm text-white hover:bg-destructive/90 disabled:opacity-50"
                         >
                           Confirm cancel
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmCancel(false)}
-                          className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                          className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-base md:text-sm text-charcoal hover:bg-white/80"
                         >
                           Keep order
                         </button>
@@ -559,7 +559,7 @@ export default function OrdersPage() {
                         type="button"
                         disabled={updatingId === selectedOrder._id}
                         onClick={() => setConfirmCancel(true)}
-                        className="press inline-flex min-h-11 items-center rounded-full border border-destructive/30 px-5 text-sm text-destructive hover:bg-destructive/[0.06] disabled:opacity-50"
+                        className="press inline-flex min-h-11 items-center rounded-full border border-destructive/30 px-5 text-base md:text-sm text-destructive hover:bg-destructive/[0.06] disabled:opacity-50"
                       >
                         Cancel order
                       </button>
@@ -569,7 +569,7 @@ export default function OrdersPage() {
                     <button
                       type="button"
                       onClick={() => hideCancelledOrder(selectedOrder._id)}
-                      className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                      className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-base md:text-sm text-charcoal hover:bg-white/80"
                     >
                       Remove from list
                     </button>
@@ -586,7 +586,7 @@ export default function OrdersPage() {
                       href={whatsappHref(selectedOrder.phone) as string}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-sm text-charcoal hover:bg-white/80"
+                      className="press inline-flex min-h-11 items-center rounded-full border border-border bg-white/50 px-5 text-base md:text-sm text-charcoal hover:bg-white/80"
                     >
                       Message on WhatsApp
                     </a>
@@ -594,7 +594,7 @@ export default function OrdersPage() {
                     <button
                       type="button"
                       disabled
-                      className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm text-admin-muted opacity-50"
+                      className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-base md:text-sm text-admin-muted opacity-50"
                     >
                       Message on WhatsApp
                     </button>

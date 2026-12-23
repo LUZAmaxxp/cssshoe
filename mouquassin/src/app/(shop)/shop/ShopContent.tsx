@@ -119,7 +119,7 @@ export function ShopContent({
   };
 
   const selectClass =
-    "text-xs tracking-[0.1em] uppercase bg-transparent border border-border rounded-full px-3 py-1.5 text-muted-foreground hover:text-charcoal transition-colors focus:outline-none focus:border-charcoal cursor-pointer";
+    "text-base md:text-xs tracking-[0.1em] uppercase bg-transparent border border-border rounded-full px-3 py-1.5 text-muted-foreground hover:text-charcoal transition-colors focus:outline-none focus:border-charcoal cursor-pointer";
 
   return (
     <>
@@ -209,7 +209,7 @@ export function ShopContent({
             onChange={(e) => setMinInput(e.target.value)}
             placeholder={t("shop.priceMin")}
             aria-label={t("shop.priceMin")}
-            className="w-24 text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-charcoal placeholder:text-muted-foreground/70 focus:outline-none focus:border-charcoal"
+            className="w-24 text-base md:text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-charcoal placeholder:text-muted-foreground/70 focus:outline-none focus:border-charcoal"
           />
           <span className="text-muted-foreground text-xs">–</span>
           <input
@@ -220,7 +220,7 @@ export function ShopContent({
             onChange={(e) => setMaxInput(e.target.value)}
             placeholder={t("shop.priceMax")}
             aria-label={t("shop.priceMax")}
-            className="w-24 text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-charcoal placeholder:text-muted-foreground/70 focus:outline-none focus:border-charcoal"
+            className="w-24 text-base md:text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-charcoal placeholder:text-muted-foreground/70 focus:outline-none focus:border-charcoal"
           />
           <button
             type="submit"

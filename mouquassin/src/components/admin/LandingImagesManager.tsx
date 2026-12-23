@@ -333,7 +333,7 @@ export function LandingImagesManager() {
             <button
               type="button"
               onClick={() => multiInputRef.current?.click()}
-              className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-charcoal px-5 py-2.5 text-sm text-cream transition-colors duration-[250ms] hover:bg-charcoal/85 motion-reduce:transition-none"
+              className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-charcoal px-5 py-2.5 text-base md:text-sm text-cream transition-colors duration-[250ms] hover:bg-charcoal/85 motion-reduce:transition-none"
             >
               <Upload className="h-4 w-4" aria-hidden="true" />
               Add several files
@@ -365,7 +365,7 @@ export function LandingImagesManager() {
       {notice && (
         <div
           role="status"
-          className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-border bg-admin-card px-4 py-3 text-sm text-charcoal"
+          className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-border bg-admin-card px-4 py-3 text-base md:text-sm text-charcoal"
         >
           <span>{notice}</span>
           <button
@@ -479,14 +479,14 @@ export function LandingImagesManager() {
                           value={value}
                           onChange={(e) => setTextValues((prev) => ({ ...prev, [key]: { ...(prev[key] ?? {}), [textLocale]: e.target.value } }))}
                           rows={3}
-                          className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-charcoal outline-none focus:border-charcoal/40"
+                          className="w-full rounded-lg border border-border bg-white px-3 py-2 text-base md:text-sm text-charcoal outline-none focus:border-charcoal/40"
                           dir={textLocale === "ar" ? "rtl" : "ltr"}
                         />
                       ) : (
                         <input
                           value={value}
                           onChange={(e) => setTextValues((prev) => ({ ...prev, [key]: { ...(prev[key] ?? {}), [textLocale]: e.target.value } }))}
-                          className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-charcoal outline-none focus:border-charcoal/40"
+                          className="w-full rounded-lg border border-border bg-white px-3 py-2 text-base md:text-sm text-charcoal outline-none focus:border-charcoal/40"
                           dir={textLocale === "ar" ? "rtl" : "ltr"}
                         />
                       )}

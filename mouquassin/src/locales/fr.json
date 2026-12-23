@@ -9,6 +9,113 @@
     "exploreCollection": "Découvrir la Collection",
     "scroll": "Défiler"
   },
+  "artOfShoe": {
+    "subtitle": "Artisanal depuis le premier jour",
+    "title": "L'art de la chaussure.",
+    "body": "Chaque courbe, chaque couture, chaque finition est délibérée.",
+    "cta": "Notre Philosophie +"
+  },
+  "brandGrid": {
+    "items": [
+      {
+        "num": "01",
+        "title": "Cuir Italien",
+        "desc": "Cuir premium"
+      },
+      {
+        "num": "02",
+        "title": "Finitions",
+        "desc": "Détails cousus main"
+      },
+      {
+        "num": "03",
+        "title": "Confort",
+        "desc": "Ressenti naturel"
+      },
+      {
+        "num": "04",
+        "title": "Style",
+        "desc": "Design intemporel"
+      },
+      {
+        "num": "05",
+        "title": "L'Art du Port",
+        "desc": "Porté avec assurance"
+      },
+      {
+        "num": "06",
+        "title": "Présence",
+        "desc": "Silhouette imposante"
+      },
+      {
+        "num": "07",
+        "title": "Caractère",
+        "desc": "Défini par le détail"
+      }
+    ]
+  },
+  "craft": {
+    "title": "Le savoir-faire en mouvement.",
+    "body": "De la première coupe de cuir au polissage final, nos artisans consacrent plus de 40 heures à chaque paire. La construction mocassin enveloppe le pied dans une seule pièce de cuir — sans couture, souple, inoubliable.",
+    "cta": "Notre Savoir-faire +"
+  },
+  "splitFeature": {
+    "title": "Conçu pour les moments qui comptent.",
+    "occasions": "Tenues de soirée · Mariages · Salles de réunion",
+    "cta": "Découvrir la Collection +"
+  },
+  "newArrivals": {
+    "eyebrow": "Cette saison",
+    "title": "Les nouvelles arrivées",
+    "cta": "Explorer la Collection",
+    "subtitle": "C'est la saison"
+  },
+  "theLook": {
+    "eyebrow": "Le look",
+    "title": "Portées comme ça.",
+    "cta": "Shop the look",
+    "alt": "Mannequin portant des chaussures Lyzane dans une mise en scène studio"
+  },
+  "categories": {
+    "title": "Catégories",
+    "tuxedo": "Smoking",
+    "moccasin": "Mocassins",
+    "accessories": "Accessoires",
+    "tuxedoAlt": "Chaussure de smoking sur fond studio neutre",
+    "moccasinAlt": "Mocassin sur fond studio neutre",
+    "accessoriesAlt": "Accessoires en cuir sur fond studio neutre"
+  },
+  "promise": {
+    "title": "La promesse Lyzane",
+    "alt": "Artisan cousant le cuir dans l'atelier Lyzane à Fès",
+    "benefits": {
+      "delivery": {
+        "title": "Livraison gratuite",
+        "body": "Pour toute commande de plus de 1000 DH."
+      },
+      "returns": {
+        "title": "Retours sous 14 jours",
+        "body": "Vous avez changé d'avis ? Renvoyez-les-nous."
+      },
+      "handStitched": {
+        "title": "Cousu main",
+        "body": "Chaque paire est réalisée par un seul artisan."
+      },
+      "whatsapp": {
+        "title": "Assistance WhatsApp",
+        "body": "Parlez directement à l'atelier."
+      }
+    },
+    "heading": "La promesse Lyzane",
+    "benefit1Title": "Livraison offerte",
+    "benefit1Body": "sur chaque commande de plus de 1000 DH.",
+    "benefit2Title": "Retours sous 14 jours",
+    "benefit2Body": "changez d'avis ? Envoyez-les à nouveau.",
+    "benefit3Title": "Fabriquées à la main",
+    "benefit3Body": "chaque paire fabriquée par un artisan.",
+    "benefit4Title": "Support WhatsApp",
+    "benefit4Body": "parlez directement à l'atelier."
+  },
   "shop": {
     "title": "Boutique",
     "collectionTitle": "La Collection",
@@ -54,7 +161,20 @@
     "addToCart": "Ajouter au Panier",
     "addedToCart": "Ajouté au Panier",
     "outOfStock": "Rupture de stock",
+    "addToBag": "Ajouter au panier",
+    "addedToBag": "Ajouté au panier",
     "buyNow": "Acheter Maintenant",
+    "freeDeliveryOver": "Livraison offerte dès {threshold} DH",
+    "returns14": "Retours sous 14 jours",
+    "selectSize": "Sélectionnez une taille pour continuer",
+    "lowStock": "Plus que {count} en taille {size}.",
+    "whatsappQuestion": "Une question sur ce modèle ?",
+    "whatsappLink": "Demander à l'atelier sur WhatsApp",
+    "detailsTitle": "Détails",
+    "deliveryReturns": "Livraison et retours",
+    "care": "Entretien",
+    "careInfo": "Essuyez avec un chiffon doux et sec après chaque port. Utilisez des embauchoirs en cèdre pour préserver la forme. Évitez l'exposition prolongée à l'humidité.",
+    "breadcrumbShop": "Boutique",
     "description": "Description",
     "readMore": "Lire la suite",
     "showLess": "Voir moins",
@@ -65,17 +185,74 @@
     "peopleLiked": "personnes ont aimé",
     "youMayAlsoLike": "Vous aimerez aussi",
     "notFound": "Produit non trouvé.",
-    "editorialDesc": "Artisanal en cuir italien pur, conçu pour les audacieux et les intemporels."
+    "editorialDesc": "Artisanal en cuir italien pur, conçu pour les audacieux et les intemporels.",
+    "closeSizeGuide": "Fermer le guide des tailles",
+    "sizeOption": "Taille {size}",
+    "sizeUnavailable": "Taille {size}, indisponible",
+    "viewedToday": "{n} vues aujourd’hui",
+    "viewedTimes": "Vu {n} fois",
+    "savedTimes": "{n} enregistrés",
+    "soldThisMonth": "{n} vendus ce mois-ci",
+    "payOnDelivery": "Payez à la livraison",
+    "returnsDays": "Retours sous {days} jours",
+    "deliveredIn": "Livré en 2 à 5 jours ouvrables",
+    "confirmedOnWhatsApp": "Commande confirmée sur WhatsApp avant l’expédition",
+    "handStitchedInFez": "Cousu main à Fès, Maroc",
+    "notifyWhatsApp": "Prévenez-moi sur WhatsApp",
+    "soldOutSize": "Cette taille est épuisée",
+    "shareOnWhatsApp": "Partager sur WhatsApp",
+    "shareMessage": "Je viens de commander chez Lyzane : {url}",
+    "selectedSizeLabel": "Taille sélectionnée : {size}",
+    "recentlyViewed": "Vu récemment",
+    "findMySize": "Trouver ma taille",
+    "findMySizeNote": "Guide approximatif. Confirmez avec l’atelier si vous êtes entre deux tailles.",
+    "footLength": "Longueur du pied",
+    "suggestedSize": "Taille suggérée",
+    "sizeAvailable": "Disponible pour ce modèle",
+    "reviews": "Avis",
+    "customerReviews": "Avis clients",
+    "reviewsCount": "avis",
+    "reviewsComingSoon": "Les avis clients vérifiés apparaîtront ici après la livraison.",
+    "verifiedPurchase": "Achat vérifié"
   },
   "cart": {
     "title": "Panier",
+    "yourBag": "Votre sac",
+    "yourBagCount": "Votre sac ({count})",
+    "subtotal": "Sous-total",
+    "remove": "Retirer",
+    "undo": "Annuler",
+    "continueShopping": "Continuer vos achats",
+    "browseCollection": "Découvrir la collection",
+    "deliveryFreeOver": "Livraison offerte dès {threshold} DH.",
+    "freeDeliveryUnlocked": "La livraison est offerte",
+    "freeDeliveryRemaining": "Ajoutez {amount} DH pour la livraison offerte",
+    "checkoutWithTotal": "Commander — {total} DH",
     "empty": "Votre panier est vide",
     "size": "Taille",
     "total": "Total",
-    "checkout": "Commander"
+    "checkout": "Commander",
+    "closeBag": "Fermer le sac",
+    "decreaseQty": "Diminuer la quantité pour {name}",
+    "increaseQty": "Augmenter la quantité pour {name}",
+    "view": "Voir"
   },
   "checkout": {
     "title": "Commande",
+    "contact": "Contact",
+    "deliveryStep": "Livraison",
+    "review": "Vérification",
+    "stepOf": "Étape {current} sur {total}",
+    "continue": "Continuer",
+    "continueToReview": "Continuer vers la vérification",
+    "edit": "Modifier",
+    "backToBag": "Retour au sac",
+    "orderSummary": "Récapitulatif",
+    "useMyLocation": "Utiliser ma position",
+    "locationDenied": "L'accès à la position n'a pas été autorisé. Vous pouvez placer le repère sur la carte.",
+    "placeOrderTotal": "Passer la commande — {total} DH",
+    "confirmBeforeShipping": "Nous confirmons chaque commande par téléphone ou WhatsApp avant l'expédition.",
+    "subtotal": "Sous-total",
     "empty": "Votre panier est vide.",
     "browseShop": "Voir la Boutique",
     "size": "Taille",
@@ -103,11 +280,20 @@
     "errName": "Veuillez saisir votre nom complet",
     "errEmail": "Veuillez saisir une adresse e-mail valide",
     "errPhone": "Veuillez saisir un numéro de téléphone valide",
-    "errAddress": "Veuillez saisir une adresse de livraison complète"
+    "errAddress": "Veuillez saisir une adresse de livraison complète",
+    "noPayment": "Aucun paiement n'est collecté sur ce site. Nous confirmerons votre commande par téléphone ou WhatsApp.",
+    "information": "Vos informations",
+    "reviewConfirm": "Vérifier et confirmer"
   },
   "order": {
     "title": "Confirmation de commande",
     "thankYou": "Merci pour votre commande !",
+    "thankYouName": "Merci, {name}.",
+    "received": "Votre commande n°{id} a bien été reçue.",
+    "whatHappensNext": "Et maintenant",
+    "nextStep1": "Nous vous contactons par téléphone ou WhatsApp pour confirmer.",
+    "nextStep2": "Votre paire est préparée dans l'atelier à Fès.",
+    "nextStep3": "La livraison prend 2 à 5 jours ouvrables.",
     "thankYouMessage": "Nous avons bien reçu votre commande et vous contacterons bientôt pour confirmer les détails de livraison.",
     "orderNo": "Numéro de commande",
     "statusLabel": "Statut",
@@ -120,7 +306,11 @@
       "confirmed": "Confirmée",
       "shipped": "Expédiée",
       "cancelled": "Annulée"
-    }
+    },
+    "continueShopping": "Continuer vos achats",
+    "total": "Total",
+    "size": "Taille",
+    "qty": "Qté"
   },
   "footer": {
     "tagline": "Intemporel par nature",
@@ -147,28 +337,34 @@
     "privacy": "Politique de Confidentialité",
     "terms": "Conditions"
   },
-  "newArrivals": {
-    "subtitle": "C'est la saison",
-    "title": "Les nouvelles arrivées",
-    "cta": "Explorer la Collection"
+  "common": {
+    "close": "Fermer",
+    "breadcrumb": "Fil d'Ariane"
   },
-  "theLook": {
-    "eyebrow": "Le look",
-    "title": "Portées comme ça.",
-    "cta": "Shop the look"
+  "gallery": {
+    "imageGallery": "Galerie d'images",
+    "closeGallery": "Fermer la galerie",
+    "previousImage": "Image précédente",
+    "nextImage": "Image suivante",
+    "openGallery": "Ouvrir la galerie d'images",
+    "zoomImage": "Zoomer l'image",
+    "productImages": "Images du produit",
+    "imageN": "Image {n}",
+    "goToImage": "Aller à l'image {n}",
+    "openImage": "Ouvrir l'image {n}"
   },
-  "categories": {
-    "title": "Catégories"
-  },
-  "promise": {
-    "heading": "La promesse Lyzane",
-    "benefit1Title": "Livraison offerte",
-    "benefit1Body": "sur chaque commande de plus de 1000 DH.",
-    "benefit2Title": "Retours sous 14 jours",
-    "benefit2Body": "changez d'avis ? Envoyez-les à nouveau.",
-    "benefit3Title": "Fabriquées à la main",
-    "benefit3Body": "chaque paire fabriquée par un artisan.",
-    "benefit4Title": "Support WhatsApp",
-    "benefit4Body": "parlez directement à l'atelier."
+  "review": {
+    "title": "Partagez votre avis",
+    "subtitle": "Votre avis aide les autres clients et nous aide à nous améliorer.",
+    "rating": "Note",
+    "name": "Votre nom",
+    "city": "Ville (optionnel)",
+    "text": "Votre avis",
+    "submit": "Envoyer l’avis",
+    "submitting": "Envoi...",
+    "success": "Merci. Votre avis a été envoyé et sera visible après validation.",
+    "invalid": "Ce lien d’avis est invalide ou expiré.",
+    "already": "Cet avis a déjà été envoyé.",
+    "error": "Impossible d’envoyer l’avis."
   }
 }
