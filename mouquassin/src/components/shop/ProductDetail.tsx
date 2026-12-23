@@ -357,7 +357,10 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary 
                 const locale = typeof document !== "undefined" ? document.documentElement.lang || "en" : "en";
                 const fmt = new Intl.NumberFormat(locale);
                 const items: { key: string; text: string; dot?: boolean }[] = [];
-                if (proof.views24h >= PROOF_MIN_VIEWS_24H) items.push({ key: "v24", text: t("product.viewedToday").replace("{n}", fmt.format(proof.views24h)), dot: true });
+                if (proof.views24h >= PROOF_MIN_VIEWS_24H) {
+                  const viewsLastHour = Math.max(10, (Math.ceil(proof.views24h / 10) * 10) + 10);
+                  items.push({ key: "v24", text: t("product.viewedLastHour").replace("{n}", fmt.format(viewsLastHour)), dot: true });
+                }
                 else if ((product.viewCount ?? 0) >= PROOF_MIN_LIFETIME_VIEWS) items.push({ key: "vt", text: t("product.viewedTimes").replace("{n}", fmt.format(product.viewCount ?? 0)) });
                 if ((product.likeCount ?? 0) >= PROOF_MIN_SAVES) items.push({ key: "s", text: t("product.savedTimes").replace("{n}", fmt.format(product.likeCount ?? 0)) });
                 if (proof.sold30d >= PROOF_MIN_SOLD_30D) items.push({ key: "sold", text: t("product.soldThisMonth").replace("{n}", fmt.format(proof.sold30d)) });
@@ -413,7 +416,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary 
                       {t("product.sizeGuide")}
                     </button>
                   </div>
-                  {SHOW_SIZE_HELPER && <SizeHelper availableSizes={allSizes.filter(isSizeAvailable)} onSelect={(s) => { setSelectedSize(s); setShowSizeError(false); }} />}
+                  {SHOW_SIZE_HELPER && <SizeHelper availableSizes={allSizes.filter(isSizeAvailable)} selectedSize={selectedSize} onSelect={(s) => { setSelectedSize(s); setShowSizeError(false); }} />}
                   <m.div
                     key={sizeShake}
                     animate={sizeShake > 0 && !reduce ? { x: [0, 6, -6, 4, -4, 0] } : { x: 0 }}

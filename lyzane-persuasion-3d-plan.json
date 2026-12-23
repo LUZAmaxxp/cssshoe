@@ -1,0 +1,311 @@
+{
+  "task": "Add honest persuasion hooks (views, saves, sales, reviews, stock, reassurance), 3D product interactions and a faster, motion.dev-based animation layer to the Lyzane product page, bag, checkout and order confirmation. Keep performance as a hard requirement.",
+  "design_reference": {
+    "canvas": "https://claude.ai/artifact/S3xwP3j4RNntsocN9fjmNW",
+    "boards": ["Product, desktop", "Product, mobile", "Bag", "Checkout and confirmation", "3D and motion lab (looping demos and the performance budget)"],
+    "note": "Visual reference only. Re-implement with the existing tokens, components and i18n. All numbers, names and reviews in the canvas are samples. Photo areas are placeholders."
+  },
+  "scope": {
+    "in": [
+      "src/app/(shop)/shop/[slug]/page.tsx and loading.tsx",
+      "src/components/shop/ProductDetail.tsx, ProductGallery.tsx, CartDrawer.tsx",
+      "src/app/(shop)/checkout/page.tsx",
+      "src/app/(shop)/order/[id]/page.tsx and src/components/shop/OrderConfirmation.tsx",
+      "src/components/motion/*, src/lib/motion.ts, src/lib/store-config.ts",
+      "New: src/components/product/* (proof strip, reviews, size helper, 3D components), a small data layer for counts",
+      "src/locales/{en,ar,fr}.json, src/app/globals.css",
+      "Optional release R (reviews backend and admin moderation), only after the owner approves"
+    ],
+    "out": [
+      "Hero, intro, landing sections, shop listing, navbar layout, footer",
+      "Existing order payload, cart and wishlist store shapes, Meta pixel and Vercel analytics events",
+      "Admin pages other than the review moderation page in release R"
+    ]
+  },
+  "first_step": "Read all files in scope, src/stores/cart.ts, wishlist.ts, the product and order models, the view tracking code (trackProductView), the like API, package.json and every import of framer-motion in the repo. Report: what counts exist today (total views, view timestamps, likes, orders per product), whether the current JSON-LD contains any hard-coded rating, how many files import framer-motion, and which hooks below are blocked by missing data. Record baseline checks and the current route sizes from next build before editing.",
+  "honesty_rules": [
+    "Every number or claim on the page must come from real data. No invented counts, ratings, timers, 'people viewing now', or fake scarcity.",
+    "Each hook has a minimum threshold below which it is hidden (see store-config). A product with little traffic shows fewer hooks, never padded ones.",
+    "No countdown timers and no 'reserved for you' claims unless the business really holds stock.",
+    "Reviews are shown only if real, from verified buyers, and approved. Until then the rating and the reviews section do not render.",
+    "Check the existing Product JSON-LD: if it contains a hard-coded aggregateRating (for example 4.8 when likes exist), remove it. Only emit aggregateRating from real approved reviews. Report what you found.",
+    "Claims like 'Pay when it arrives', 'Free delivery over 1000 DH' and '14-day returns' appear only after the owner confirms them. Keep them in one config and in locale keys."
+  ],
+  "persuasion_hooks": [
+    {
+      "id": "social_proof_strip",
+      "where": "PDP under the price (desktop row of three, mobile horizontally scrollable chips)",
+      "content": "'{n} viewed today' with a small live dot, '{n} saved', '{n} sold this month'",
+      "data": "Views in the last 24 hours (needs view timestamps or a daily counter; if only a lifetime total exists, show 'Viewed {n} times' once above the threshold), likes count (existing), units sold in the last 30 days from orders excluding cancelled (server-side aggregation, no personal data).",
+      "thresholds": "PROOF_MIN_VIEWS_24H = 20, PROOF_MIN_SAVES = 5, PROOF_MIN_SOLD_30D = 3 in store-config. Each item hides independently below its threshold. If none qualify, the strip is not rendered and no space is reserved.",
+      "delivery": "Fetch on the server in the product page, cached with unstable_cache for 60 seconds (tag per product). No client fetch, no spinner. The strip is part of the initial HTML."
+    },
+    {
+      "id": "rating_summary",
+      "where": "PDP next to the category eyebrow and the reviews section",
+      "content": "Five stars, average (one decimal), review count linking to #reviews",
+      "data": "Approved verified reviews (release R). Show only when count >= REVIEW_MIN_COUNT (3).",
+      "a11y": "aria-label '4.9 out of 5, 38 reviews'. Stars are decorative."
+    },
+    {
+      "id": "reviews_section",
+      "where": "PDP below the fold, id='reviews'",
+      "content": "Summary (large average, stars, count, distribution bars 5 to 1), three review cards in a row (title, text, first name and initial, relative date, 'Verified purchase' chip, 'Size 42, true to size'), 'Write a review' button. Mobile: summary then a horizontal scroll-snap row of cards.",
+      "behavior": "Distribution bars fill on first view (600ms, once). List is paginated (6 per page, 'Show more'). Render as a server component with Suspense and a skeleton; the interactive part is only the pagination.",
+      "keep_out": "No fake or imported reviews, no star ratings without text unless allowed by the data model."
+    },
+    {
+      "id": "low_stock",
+      "where": "PDP under the size grid, bag line item",
+      "content": "'Only {n} left in size {size}.' with a brass dot",
+      "data": "Existing per-size stock, shown only when 1 to LOW_STOCK_THRESHOLD."
+    },
+    {
+      "id": "back_in_stock_whatsapp",
+      "where": "PDP, for a sold-out size when the shopper selects or taps it",
+      "content": "Link 'Notify me on WhatsApp' that opens wa.me with a prefilled message naming the product, colour and size.",
+      "data": "No backend. Uses the existing env-driven WhatsApp number."
+    },
+    {
+      "id": "find_my_size",
+      "where": "PDP next to 'Size guide' (modal or bottom sheet)",
+      "content": "Input for foot length in cm (with a short 'how to measure' illustration slot), returns the suggested EU size and highlights it in the grid on confirm.",
+      "data": "A static chart in store-config (cm to EU size). The owner must confirm the chart against the atelier's lasts. Include the note that the size is a suggestion."
+    },
+    {
+      "id": "promise_box",
+      "where": "PDP under the CTAs, bag footer line, checkout summary",
+      "content": "Pay when it arrives, 14-day returns, delivered in 2 to 5 business days (free over the threshold), order confirmed on WhatsApp before it ships.",
+      "data": "Locale keys plus store-config flags (PAY_ON_DELIVERY, RETURN_DAYS, FREE_DELIVERY_THRESHOLD). Hidden items when a flag is off."
+    },
+    {
+      "id": "craft_line",
+      "where": "PDP under the proof strip, and the 'Hand-stitched in Fez' badge on the gallery",
+      "content": "One localized sentence about the artisan and leather. Do not add specifics (hours, artisan names) unless the owner supplies them as product fields."
+    },
+    {
+      "id": "unlock_free_delivery",
+      "where": "Bag, under the progress bar",
+      "content": "A single suggested product that closes the gap to free delivery, with an 'Add' button.",
+      "logic": "From existing related or newest products, in stock, not already in the bag, price closest to the remaining amount without being far above it. For products with sizes the button opens the product instead of adding. Hide when the threshold is reached or no suitable product exists. Pure function with unit tests.",
+      "data": "Existing endpoints only."
+    },
+    {
+      "id": "checkout_reassurance",
+      "where": "Checkout summary (desktop sticky card, mobile summary and last step)",
+      "content": "Total, promise lines, and one real approved review quote with 'Verified buyer' when available. Place order button stays the single burgundy action."
+    },
+    {
+      "id": "confirmation_extras",
+      "where": "Order confirmation",
+      "content": "'Share on WhatsApp' (wa.me link with the product URL). Optional opt-in 'Ask me how my pair feels after delivery' checkbox, checked state only if the owner enables release R.",
+      "data": "The opt-in needs a stored consent flag on the order and clear wording. If release R is not approved, omit the checkbox."
+    }
+  ],
+  "three_d": {
+    "principle": "Depth should explain the product, not decorate. Everything is transform and opacity only, runs on the GPU, loads lazily and has a static fallback.",
+    "components": [
+      {
+        "name": "TiltFrame",
+        "where": "PDP main image (desktop)",
+        "behavior": "The image tilts up to 6 degrees on X and Y toward the pointer with a spring (stiffness 150, damping 20), perspective 1200px, a soft moving highlight (radial gradient overlay) and a shadow offset that follows the tilt. Leaves with a spring back to flat.",
+        "implementation": "motion values (useMotionValue, useSpring, useTransform) written directly to style on pointermove, so there are no React re-renders. Pointer events with rAF throttling. Enabled only when matchMedia('(hover: hover) and (pointer: fine)') matches and reduced motion is off. contain: paint on the frame. will-change: transform only while the pointer is inside. Do not apply the transform to an ancestor that contains position: fixed elements or the lightbox trigger hit area.",
+        "fallback": "Flat image, hover zoom is not combined with the tilt (choose tilt on the main image, lightbox for zoom)."
+      },
+      {
+        "name": "Spin360",
+        "where": "PDP gallery, opened from a 'View in 360°' button (desktop) or '360°' chip (mobile)",
+        "behavior": "Dragging or swiping rotates the product through about 24 frames with light inertia. Arrow keys step one frame. Shows the first frame immediately as a poster, loads the remaining frames after the user taps, with a thin progress line.",
+        "data": "Only rendered if the product has frames: add an optional spinImages array (or a Cloudinary folder convention such as lyzane/spin/{slug}/01 to 24) without breaking products that lack it. If none exist, the button is not rendered.",
+        "implementation": "Dynamic import (next/dynamic, ssr false) triggered on first tap. Load every fourth frame first, then the rest. Draw on a canvas or swap an img src. Use pointer events with touch-action: pan-y so vertical page scroll still works. Release image memory when closed.",
+        "optimization_rules": [
+          "Frames come from Cloudinary as f_auto,q_auto:eco,w_640 (about 30 kB each, about 700 kB total, loaded only on demand).",
+          "Skip the viewer (hide the button) when navigator.connection.saveData is true or effectiveType is 2g or slow-2g.",
+          "Cancel pending frame requests when the viewer closes.",
+          "Under reduced motion, no inertia; the viewer still works by drag and keys because the user chose it."
+        ],
+        "assets_needed": "A turntable photo shoot per product: 24 frames, 15 degrees apart, neutral background, same light, source at least 1200x1500. Until the photos exist the feature stays hidden."
+      },
+      {
+        "name": "FlyToBag",
+        "where": "After a successful add to bag on PDP (desktop and mobile)",
+        "behavior": "A small copy of the product photo arcs from the main image to the bag icon in the navbar, shrinking to about a quarter size over about 600ms, then the badge bumps. The add has already happened, so this is purely visual.",
+        "implementation": "Measure the source and target rects once with getBoundingClientRect, render a fixed pointer-events-none clone in a portal, animate with the motion library's animate (x with ease-in, y with ease-out for the arc, scale and opacity), remove it on completion. Needs an id or ref on the bag icon. aria-hidden. Skipped under reduced motion, and skipped if the target is not visible.",
+        "constraint": "The only change allowed in Navbar.tsx is adding the ref or id to the bag icon (plus the badge bump already specified earlier)."
+      },
+      {
+        "name": "RatingBars and live dot",
+        "behavior": "Bars animate width from 0 on first view (useInView, once). The live dot is a CSS pulse. No counting-up numbers."
+      }
+    ],
+    "not_included": "No three.js and no real 3D model. If the owner later wants a GLB model, add it as a separate lazy-loaded <model-viewer> in a new task. Never load a 3D engine on the initial page load."
+  },
+  "motion_library": {
+    "decision": "Use motion (motion.dev, the successor of framer-motion, import from 'motion/react') for all new and migrated code. The API is the same.",
+    "steps": [
+      "Add the 'motion' dependency. This is the one dependency change allowed in this plan.",
+      "Migrate every file in scope to motion/react. Leave other files on framer-motion for now so the hero, landing and admin cannot regress. Report how many files still import framer-motion.",
+      "Ask the owner whether to run a repo-wide mechanical import swap and remove framer-motion in a separate commit. Do not do it unprompted, because two copies of the library on one page cost bundle size."
+    ],
+    "bundle_strategy": [
+      "Wrap the product, bag, checkout and confirmation trees in LazyMotion with features loaded on demand (domAnimation) and use the m component instead of motion so the animation engine is not in the initial chunk. Use strict mode to catch accidental motion components.",
+      "Avoid features that need domMax (layout and drag). For the mobile bag sheet swipe, use pointer events plus animate() instead of drag.",
+      "Use MotionConfig reducedMotion='user' once at the top of these trees.",
+      "Use useMotionValue and useTransform for pointer-driven effects so React does not re-render on every move.",
+      "Compare route sizes from next build before and after. Budget: the product route adds no more than about 15 kB gzipped of first-load JavaScript."
+    ],
+    "tokens": "Keep EASE = [0.25, 0.1, 0.25, 1], durations feedback 0.25, hover 0.35, reveal 0.9, progress 0.6, draw 0.7, stagger 0.1 and the existing drawer spring. Add tilt spring { stiffness: 150, damping: 20 } and fly duration 0.6 in src/lib/motion.ts."
+  },
+  "optimization": {
+    "targets": "Mobile (throttled 4G): LCP under 2.5 s, CLS under 0.05, INP under 200 ms. No regression in total blocking time on the PDP.",
+    "rules": [
+      "The first gallery image is the LCP element: next/image priority, correct sizes, Cloudinary f_auto,q_auto, c_fill,ar_4:5,w_1200. Everything else lazy.",
+      "Server-render the proof strip and the rating summary. Stream the reviews section with Suspense and a skeleton, and apply content-visibility: auto with contain-intrinsic-size to reviews and 'Complete the look' below the fold.",
+      "Reserve space for async content (skeleton heights equal to final heights) to avoid layout shift. Do not reserve space for hooks that are hidden by thresholds, decide on the server before rendering.",
+      "Animate only transform and opacity. Never animate width, height or layout properties except the existing accordion height, which uses a measured value once.",
+      "Add will-change only while an element is actively moving and remove it after.",
+      "Pointer handlers are passive where possible and write to motion values, not state.",
+      "Dynamic-import Spin360, the size helper sheet, the lightbox and the review form. Prefetch the checkout route when the bag opens (router.prefetch).",
+      "Cache aggregate queries (counts, sold last 30 days, rating summary) with unstable_cache and short revalidation, with tags so release R can revalidate on new approved reviews. Add database indexes needed by the aggregations and report them.",
+      "No polling and no websockets for social proof.",
+      "Measure after each phase and record numbers in the report."
+    ]
+  },
+  "release_R_reviews": {
+    "status": "OPTIONAL and needs owner approval. Build after the core phases pass. Until it ships, the rating and the reviews section do not render.",
+    "model": "Review { productId, orderId, rating (1-5), title, body, displayName (first name plus initial), size, fit ('small' | 'true' | 'large'), status ('pending' | 'approved' | 'hidden'), createdAt } with an index on productId and status, and a unique index on orderId plus productId.",
+    "verification": "Reviews can only be submitted through a signed, single-use link (HMAC of orderId and productId with an expiry) that the owner sends on WhatsApp after delivery. The admin order drawer gets a 'Copy review link' action. Submissions are rate limited and validated with zod.",
+    "moderation": "New admin page /admin/reviews listing pending reviews with Approve and Hide actions, using the existing admin shell and primitives. Approving revalidates the product's cache tag.",
+    "public_api": "GET reviews by product (approved only, paginated), POST review via token. Do not expose email, phone or order id.",
+    "privacy": "Show first name and initial only. If the opt-in reminder is used, store explicit consent and minimal data, and explain it in the checkbox copy."
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Preparation and decisions",
+      "tasks": [
+        "Do the first_step reading and report.",
+        "Extend store-config: PROOF_MIN_VIEWS_24H, PROOF_MIN_SAVES, PROOF_MIN_SOLD_30D, REVIEW_MIN_COUNT, flags for PAY_ON_DELIVERY and RETURN_DAYS, the foot length to size chart, FREE_DELIVERY_THRESHOLD (exists), LOW_STOCK_THRESHOLD (exists).",
+        "Get the owner confirmations listed at the end before building the dependent hooks."
+      ]
+    },
+    {
+      "id": "P1",
+      "name": "Motion foundation",
+      "tasks": [
+        "Install motion and set up LazyMotion, m components and MotionConfig for the in-scope trees.",
+        "Migrate src/components/motion/* and the in-scope components to motion/react, keeping behavior identical. Run checks and compare bundle sizes.",
+        "Add the new tokens to src/lib/motion.ts."
+      ],
+      "done_when": "No visual change, all checks green, route sizes recorded."
+    },
+    {
+      "id": "P2",
+      "name": "Product page structure and honest hooks",
+      "tasks": [
+        "Rebuild the info column in the order shown in the design: eyebrow with the rating (when available), H1, price, proof strip, craft line, colour, size with 'Find my size' and 'Size guide', low-stock line and the sold-out WhatsApp link, CTAs, promise box, accordions.",
+        "Server-side data function for the proof counts with caching and thresholds. Unit-test the threshold logic.",
+        "Build the Find my size sheet with the static chart and highlight behavior.",
+        "Mobile: swipe gallery with 44px heart and 360° chip, proof chips row, size row, sticky bar showing the price and a short promise line, reviews as a snap row.",
+        "Fix JSON-LD per the honesty rules."
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "3D interactions",
+      "tasks": [
+        "Build TiltFrame and attach it to the main gallery image.",
+        "Build Spin360 with the lazy-loading rules, hidden when no frames exist.",
+        "Build FlyToBag and connect it to the add to bag success.",
+        "Verify frame rate and memory with the performance panel on a mid-range Android profile. Record results."
+      ],
+      "done_when": "Tilt and fly are smooth at 60 fps on mid-range hardware, Spin360 loads nothing until tapped, and all three have static fallbacks."
+    },
+    {
+      "id": "P4",
+      "name": "Bag, checkout and confirmation hooks",
+      "tasks": [
+        "Bag: unlock-free-delivery suggestion, low-stock line on items, promise line in the footer, keep the desktop drawer and the mobile bottom sheet from the earlier plan.",
+        "Checkout: reassurance block and the approved-review quote in the summary, only when data exists.",
+        "Confirmation: share on WhatsApp link and, if release R is approved, the opt-in checkbox with stored consent.",
+        "Prefetch /checkout when the bag opens."
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Reviews (release R, optional)",
+      "tasks": [
+        "Implement the model, signed-link submission page, public read API, admin moderation page and cache revalidation described in release_R_reviews.",
+        "Enable the rating summary and reviews section only when the thresholds are met."
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "Optimization pass and polish",
+      "tasks": [
+        "Apply every rule in optimization.rules and measure LCP, CLS and INP on the PDP before and after. Compare route sizes.",
+        "Check reduced motion, RTL, keyboard and screen reader behavior on every new component.",
+        "Test with missing images, sold-out products, sold-out sizes, products with a single colour, products without spin frames, and products with no proof data."
+      ]
+    }
+  ],
+  "i18n_and_rtl": [
+    "Every new string goes into en.json, ar.json and fr.json with surgical edits only. Natural Arabic and French, not literal translations.",
+    "Format counts with Intl.NumberFormat for the active locale. Prices stay '{n} DH' anchored LTR.",
+    "RTL: mirror layout with logical properties. The tilt follows the pointer in all directions. The 360° drag direction is the same in RTL. Fly-to-bag targets the bag icon wherever it sits."
+  ],
+  "accessibility": [
+    "Rating is exposed as text through aria-label. Counts are text, not icons only.",
+    "View in 360° is a button that opens a dialog (role='dialog', aria-modal, focus trap, Escape) with instructions and keyboard control (left and right arrows). Provide a text alternative describing the product.",
+    "Tilt, fly-to-bag and bar animations are decorative: aria-hidden clones, disabled under reduced motion.",
+    "Low stock and add-to-bag feedback are announced through a polite live region.",
+    "Touch targets at least 44px. Brass-dark for small accent text on cream."
+  ],
+  "constraints": [
+    "Next.js App Router, React, TypeScript, Tailwind CSS v4, zustand, react-hook-form + zod. The only dependency change is adding 'motion'.",
+    "Do not change the order payload, cart or wishlist store shapes, tracking events, existing SEO metadata (except the JSON-LD rating fix) or APIs, except the ones explicitly listed in release R.",
+    "Do not touch anything listed under scope.out.",
+    "Preserve en, ar and fr, RTL and the 'DH' format.",
+    "If something conflicts with the codebase or is blocked by missing data, keep the codebase behavior, skip the hook and list it in the report. Never invent data."
+  ],
+  "owner_confirmations_needed": [
+    "Confirm pay on delivery, 14-day returns and free delivery over 1000 DH as real policy for every order.",
+    "Approve the reviews release (verified buyers only, signed WhatsApp links, admin moderation).",
+    "Approve the foot length to EU size chart.",
+    "Will you shoot 24-frame turntable photos for the 360° viewer? Which products first?",
+    "Run the repo-wide swap from framer-motion to motion afterwards?",
+    "Do you want the opt-in 'ask me how my pair feels after delivery' checkbox on the confirmation page?"
+  ],
+  "tests": [
+    "Vitest for pure helpers: shouldShowProof (thresholds), formatting of counts, size from foot length, rating distribution and average, unlock suggestion picker, signed review token (valid, expired, tampered), fly path geometry if extracted.",
+    "Component tests only if the repo already tests components. Existing tests (52) must still pass."
+  ],
+  "verification": [
+    "npx prettier --write/check on changed files",
+    "npx tsc --noEmit",
+    "npx eslint <changed files> (baseline: 1 warning in ProductGallery, do not add new ones)",
+    "npx vitest run",
+    "npx next build, and record the route sizes before and after",
+    "Lighthouse mobile on the PDP before and after (LCP, CLS, INP/TBT)",
+    "Manual: 360px, 390px, 768px, 1280px, 1440px, Chrome, Safari including iOS, a mid-range Android profile, en/ar/fr with RTL, reduced motion on, keyboard only, save-data on, products with and without proof, reviews, spin frames and sold-out sizes."
+  ],
+  "note": "Shell on this machine: no '&&' or '||'; run each command separately. Do not prefix paths with backslashes (quote them).",
+  "acceptance_criteria": [
+    "Every number on the page comes from real data and hides below its threshold. Nothing is fabricated, including in JSON-LD.",
+    "The PDP shows the proof strip, promise box, size helper, sold-out WhatsApp link and, when approved, the rating and reviews.",
+    "Tilt, 360° viewer and fly-to-bag work with static fallbacks and no impact on first load: the 360° assets load only on tap.",
+    "motion replaces framer-motion in the scoped files and the product route adds no more than about 15 kB gzipped of first-load JavaScript.",
+    "LCP, CLS and INP meet the targets on the mobile profile and no regression is reported.",
+    "All strings exist in en, ar and fr, layouts mirror in RTL, reduced-motion users see no motion effects, and all checks pass."
+  ],
+  "final_report_format": [
+    "Files created, changed and untouched",
+    "Which hooks were built, skipped or hidden by thresholds, and why",
+    "Findings about the existing JSON-LD and view tracking data",
+    "Route size and Lighthouse numbers before and after",
+    "Number of files still importing framer-motion",
+    "Deviations from this plan and why",
+    "Check results (prettier, tsc, eslint, vitest, build)",
+    "Open items"
+  ]
+}

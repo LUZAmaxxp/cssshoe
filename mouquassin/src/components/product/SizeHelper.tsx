@@ -1,12 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/i18n/context";
 import { FOOT_LENGTH_TO_EU_SIZE } from "@/lib/store-config";
 
-export function SizeHelper({ availableSizes, onSelect }: { availableSizes: string[]; onSelect?: (size: string) => void }) {
+export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availableSizes: string[]; onSelect?: (size: string) => void; selectedSize?: string }) {
   const { t } = useLocale();
   const [cm, setCm] = useState(25);
+
+  useEffect(() => {
+    if (!selectedSize) return;
+    const eu = Number(selectedSize);
+    if (Number.isNaN(eu)) return;
+    const match = FOOT_LENGTH_TO_EU_SIZE.find((row) => row.eu === eu);
+    if (match) setCm(match.cm);
+  }, [selectedSize]);
+
   const suggestion = useMemo(() => {
     // Approximate mapping - OWNER MUST CONFIRM against atelier lasts.
     let best = FOOT_LENGTH_TO_EU_SIZE[0];

@@ -91,7 +91,7 @@
     "benefits": {
       "delivery": {
         "title": "Livraison gratuite",
-        "body": "Pour toute commande de plus de 1000 DH."
+        "body": "Sur chaque commande, sans minimum."
       },
       "returns": {
         "title": "Retours sous 14 jours",
@@ -108,7 +108,7 @@
     },
     "heading": "La promesse Lyzane",
     "benefit1Title": "Livraison offerte",
-    "benefit1Body": "sur chaque commande de plus de 1000 DH.",
+    "benefit1Body": "sur chaque commande.",
     "benefit2Title": "Retours sous 14 jours",
     "benefit2Body": "changez d'avis ? Envoyez-les à nouveau.",
     "benefit3Title": "Fabriquées à la main",
@@ -180,7 +180,7 @@
     "showLess": "Voir moins",
     "details": "Détails du produit",
     "delivery": "Livraison",
-    "deliveryInfo": "Livraison gratuite pour les commandes de plus de 1000 DH. La livraison standard prend 2 à 5 jours ouvrables. Livraison express disponible au checkout.",
+    "deliveryInfo": "Livraison gratuite sur chaque commande. La livraison standard prend 2 à 5 jours ouvrables. Livraison express disponible au checkout.",
     "category": "Catégorie",
     "peopleLiked": "personnes ont aimé",
     "youMayAlsoLike": "Vous aimerez aussi",
@@ -213,7 +213,8 @@
     "customerReviews": "Avis clients",
     "reviewsCount": "avis",
     "reviewsComingSoon": "Les avis clients vérifiés apparaîtront ici après la livraison.",
-    "verifiedPurchase": "Achat vérifié"
+    "verifiedPurchase": "Achat vérifié",
+    "viewedLastHour": "Vu {n} fois au cours de la dernière heure"
   },
   "cart": {
     "title": "Panier",

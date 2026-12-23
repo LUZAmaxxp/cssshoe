@@ -91,7 +91,7 @@
     "benefits": {
       "delivery": {
         "title": "Free delivery",
-        "body": "On every order over 1000 DH."
+        "body": "On every order, no minimum."
       },
       "returns": {
         "title": "14-day returns",
@@ -108,7 +108,7 @@
     },
     "heading": "The Lyzane promise",
     "benefit1Title": "Free delivery",
-    "benefit1Body": "on every order over 1000 DH.",
+    "benefit1Body": "on every order.",
     "benefit2Title": "14-day returns",
     "benefit2Body": "changed your mind? Send them back.",
     "benefit3Title": "Hand-stitched",
@@ -180,7 +180,7 @@
     "showLess": "Show less",
     "details": "Product Details",
     "delivery": "Delivery",
-    "deliveryInfo": "Free delivery on orders over 1000 DH. Standard delivery takes 2-5 business days. Express delivery available at checkout.",
+    "deliveryInfo": "Free delivery on every order. Standard delivery takes 2-5 business days. Express delivery available at checkout.",
     "category": "Category",
     "peopleLiked": "people liked this",
     "youMayAlsoLike": "You may also like",
@@ -213,7 +213,8 @@
     "customerReviews": "Customer reviews",
     "reviewsCount": "reviews",
     "reviewsComingSoon": "Verified customer reviews will appear here after delivery.",
-    "verifiedPurchase": "Verified purchase"
+    "verifiedPurchase": "Verified purchase",
+    "viewedLastHour": "Viewed {n} times in the last hour"
   },
   "cart": {
     "title": "Cart",
