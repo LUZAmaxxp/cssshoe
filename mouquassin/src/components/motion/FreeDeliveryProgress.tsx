@@ -29,6 +29,8 @@ export function FreeDeliveryProgress({
   const reduce = useReducedMotion() ?? false;
   const { remaining, progress, unlocked } = getFreeDeliveryState(subtotal, threshold);
 
+  if (threshold <= 0) return null;
+
   return (
     <div className={className}>
       <p className={`text-[11px] tracking-[0.04em] ${unlocked ? "text-charcoal" : "text-muted-foreground"}`} aria-live="polite">

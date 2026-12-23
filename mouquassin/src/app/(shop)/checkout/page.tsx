@@ -39,7 +39,6 @@ export default function CheckoutPage() {
   const [redirecting, setRedirecting] = useState(false);
   const [step, setStep] = useState<Step>(1);
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [locationMsg, setLocationMsg] = useState("");
   const [deliveryPos, setDeliveryPos] = useState<LatLng>({ lat: 33.5731, lng: -7.5898 });
 
   const { register, handleSubmit, trigger, control, formState: { errors } } = useForm<CheckoutFormValues>({
@@ -89,14 +88,10 @@ export default function CheckoutPage() {
   };
 
   const useMyLocation = () => {
-    setLocationMsg("");
-    if (!navigator.geolocation) {
-      setLocationMsg(t("checkout.locationDenied"));
-      return;
-    }
+    if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (pos) => setDeliveryPos({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => setLocationMsg(t("checkout.locationDenied")),
+      () => {},
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
@@ -284,7 +279,7 @@ export default function CheckoutPage() {
                         <Navigation className="h-3.5 w-3.5" />{t("checkout.useMyLocation")}
                       </button>
                     </div>
-                    {locationMsg && <p className="mt-2 text-xs text-muted-foreground" role="status">{locationMsg}</p>}
+
 
                     <div className="mt-4">
                       <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.address")}</label>

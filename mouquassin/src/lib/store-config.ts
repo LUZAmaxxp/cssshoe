@@ -1,4 +1,4 @@
-export const FREE_DELIVERY_THRESHOLD = 1000;
+export const FREE_DELIVERY_THRESHOLD = 0; // 0 = free delivery on every order
 export const LOW_STOCK_THRESHOLD = 3;
 
 // Social proof thresholds (hide hook below these values)
@@ -13,7 +13,7 @@ export const PAY_ON_DELIVERY = true;
 export const RETURN_DAYS = 14;
 export const WHATSAPP_CONFIRM_BEFORE_SHIP = true; // already used operationally
 export const SHOW_DELIVERY_WINDOW = true; // "2-5 business days" (see locales)
-export const SHOW_FREE_DELIVERY_CLAIM = true; // over FREE_DELIVERY_THRESHOLD
+export const SHOW_FREE_DELIVERY_CLAIM = true; // free delivery on every order
 
 // Feature flags
 export const SHOW_SIZE_HELPER = true; // foot-length chart confirmed by owner
