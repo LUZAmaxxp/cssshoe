@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowUpDown, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { useLocale } from "@/i18n/context";
@@ -322,18 +331,30 @@ export function ReviewList({
   );
 }
 
+const noopSubscribe = () => () => {};
+function useIsClient() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+}
+
 function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useLocale();
   const { rating, tag, sort, setRating, setTag, setSort } = useReviewFilters();
   const reduce = useReducedMotion() ?? false;
+  const isClient = useIsClient();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
+    closeRef.current?.focus({ preventScroll: true });
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
@@ -360,7 +381,8 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
     };
     document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       document.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
@@ -372,7 +394,9 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
         : "border-border bg-white text-charcoal hover:border-charcoal"
     }`;
 
-  return (
+  if (!isClient) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[80] md:hidden">
@@ -383,7 +407,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.2 }}
-            className="absolute inset-0 bg-charcoal/35"
+            className="absolute inset-0 touch-none bg-charcoal/35"
             onClick={onClose}
           />
           <m.div
@@ -399,7 +423,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 : { y: 32, opacity: 0, transition: { duration: 0.18, ease: EASE } }
             }
             transition={reduce ? { duration: 0 } : drawerSpring}
-            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-[#faf7f2] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4 shadow-2xl"
+            className="absolute inset-x-0 bottom-0 max-h-[85dvh] touch-pan-y overflow-y-auto overscroll-contain rounded-t-3xl bg-[#faf7f2] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4 shadow-2xl"
           >
             <div className="mx-auto h-1 w-10 rounded-full bg-charcoal/15" aria-hidden="true" />
             <div className="mt-3 flex items-center justify-between gap-3">
@@ -509,6 +533,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
           </m.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

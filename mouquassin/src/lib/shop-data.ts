@@ -202,34 +202,75 @@ export async function trackProductView(productId: string): Promise<void> {
 
 export interface ProductProof {
   views24h: number;
+  viewsLastHour: number;
   sold30d: number;
+}
+
+export interface ProductViews {
+  viewsLastHour: number;
+  views24h: number;
+}
+
+/** Real rolling view counts from tracked product_view events (no padding). */
+async function countProductViews(productId: string): Promise<ProductViews> {
+  await connectToDatabase();
+  const since1h = new Date(Date.now() - 60 * 60 * 1000);
+  const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [row] = await AnalyticsEvent.aggregate<{ views24h?: number; viewsLastHour?: number }>([
+    { $match: { type: "product_view", productId, createdAt: { $gte: since24h } } },
+    {
+      $group: {
+        _id: null,
+        views24h: { $sum: 1 },
+        viewsLastHour: {
+          $sum: { $cond: [{ $gte: ["$createdAt", since1h] }, 1, 0] },
+        },
+      },
+    },
+  ]);
+  return {
+    viewsLastHour: Math.max(0, Number(row?.viewsLastHour) || 0),
+    views24h: Math.max(0, Number(row?.views24h) || 0),
+  };
+}
+
+/** Cached rolling view counts, shared by the server render and live refresh. */
+export async function fetchProductViews(productId: string): Promise<ProductViews> {
+  try {
+    return await cached(`products:proof:${productId}:views`, 5_000, () =>
+      countProductViews(productId)
+    );
+  } catch {
+    return { viewsLastHour: 0, views24h: 0 };
+  }
 }
 
 /** Honest social-proof counts. Cached briefly per product. */
 export async function fetchProductProof(productId: string): Promise<ProductProof> {
   try {
-    return await cached(`products:proof:${productId}`, 60_000, async () => {
-      await connectToDatabase();
-      const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return await cached(`products:proof:${productId}`, 5_000, async () => {
       const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-      const [views24h, soldRows] = await Promise.all([
-        AnalyticsEvent.countDocuments({ type: "product_view", productId, createdAt: { $gte: since24h } }),
-        Order.aggregate<{ qty: number }>([
-          { $match: { status: { $ne: "cancelled" }, createdAt: { $gte: since30d } } },
-          { $unwind: "$items" },
-          { $match: { "items.productId": productId } },
-          { $group: { _id: null, qty: { $sum: { $ifNull: ["$items.qty", 0] } } } },
-        ]),
+      const [views, soldRows] = await Promise.all([
+        fetchProductViews(productId),
+        connectToDatabase().then(() =>
+          Order.aggregate<{ qty: number }>([
+            { $match: { status: { $ne: "cancelled" }, createdAt: { $gte: since30d } } },
+            { $unwind: "$items" },
+            { $match: { "items.productId": productId } },
+            { $group: { _id: null, qty: { $sum: { $ifNull: ["$items.qty", 0] } } } },
+          ])
+        ),
       ]);
 
       return {
-        views24h,
+        views24h: views.views24h,
+        viewsLastHour: views.viewsLastHour,
         sold30d: soldRows[0]?.qty ?? 0,
       };
     });
   } catch {
-    return { views24h: 0, sold30d: 0 };
+    return { views24h: 0, viewsLastHour: 0, sold30d: 0 };
   }
 }
 

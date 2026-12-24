@@ -11,7 +11,7 @@ import { useCartStore } from "@/stores/cart";
 import { useWishlistStore, useWishlistHydrated } from "@/stores/wishlist";
 import { useLocale } from "@/i18n/context";
 import { trackMetaEvent } from "@/lib/meta-pixel";
-import { FREE_DELIVERY_THRESHOLD, LOW_STOCK_THRESHOLD, PROOF_MIN_LIFETIME_VIEWS, PROOF_MIN_SAVES, PROOF_MIN_SOLD_30D, PROOF_MIN_VIEWS_24H, PAY_ON_DELIVERY, RETURN_DAYS, WHATSAPP_CONFIRM_BEFORE_SHIP, SHOW_DELIVERY_WINDOW, SHOW_FREE_DELIVERY_CLAIM, SHOW_RECENTLY_VIEWED, SHOW_SIZE_HELPER, REVIEW_MIN_COUNT } from "@/lib/store-config";
+import { FREE_DELIVERY_THRESHOLD, LOW_STOCK_THRESHOLD, PROOF_MIN_LIFETIME_VIEWS, PROOF_MIN_SAVES, PROOF_MIN_SOLD_30D, PAY_ON_DELIVERY, RETURN_DAYS, WHATSAPP_CONFIRM_BEFORE_SHIP, SHOW_DELIVERY_WINDOW, SHOW_FREE_DELIVERY_CLAIM, SHOW_RECENTLY_VIEWED, SHOW_SIZE_HELPER, REVIEW_MIN_COUNT } from "@/lib/store-config";
 import { RecentlyViewed, trackRecentlyViewed } from "@/components/product/RecentlyViewed";
 import { SizeHelper } from "@/components/product/SizeHelper";
 import { useAddFeedback } from "@/components/motion/useAddFeedback";
@@ -79,7 +79,7 @@ function Accordion({
 
 export function ProductDetail({ product, related, proof, reviews, reviewSummary, ratingLink, featuredQuote, reviewsSection }: ProductDetailProps) {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const reduce = useReducedMotion() ?? false;
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
@@ -88,6 +88,12 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [sizeShake, setSizeShake] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [liveViews, setLiveViews] = useState({
+    productId: product._id,
+    count: proof.viewsLastHour,
+  });
+  const viewsLastHour =
+    liveViews.productId === product._id ? liveViews.count : proof.viewsLastHour;
   const ensureItem = useCartStore((s) => s.ensureItem);
   const liked = useWishlistStore((s) => s.ids.includes(product._id));
   const toggleWishlist = useWishlistStore((s) => s.toggle);
@@ -108,6 +114,31 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
       currency: "MAD",
     });
   }, [product._id, product.name, product.price]);
+
+  useEffect(() => {
+    const refreshViews = async () => {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const res = await fetch(`/api/products/${product._id}/views`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data?.viewsLastHour === "number") {
+          setLiveViews({ productId: product._id, count: data.viewsLastHour });
+        }
+      } catch {
+        // Keep the last known count if a refresh fails.
+      }
+    };
+    const interval = window.setInterval(refreshViews, 60_000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refreshViews();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [product._id]);
 
   useEffect(() => {
     if (!SHOW_RECENTLY_VIEWED) return;
@@ -363,12 +394,10 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
               )}
 
               {(() => {
-                const locale = typeof document !== "undefined" ? document.documentElement.lang || "en" : "en";
                 const fmt = new Intl.NumberFormat(locale);
                 const items: { key: string; text: string; dot?: boolean }[] = [];
-                if (proof.views24h >= PROOF_MIN_VIEWS_24H) {
-                  const viewsLastHour = Math.max(10, (Math.ceil(proof.views24h / 10) * 10) + 10);
-                  items.push({ key: "v24", text: t("product.viewedLastHour").replace("{n}", fmt.format(viewsLastHour)), dot: true });
+                if (viewsLastHour > 0) {
+                  items.push({ key: "vh", text: t("product.viewedLastHour").replace("{n}", fmt.format(viewsLastHour)), dot: true });
                 }
                 else if ((product.viewCount ?? 0) >= PROOF_MIN_LIFETIME_VIEWS) items.push({ key: "vt", text: t("product.viewedTimes").replace("{n}", fmt.format(product.viewCount ?? 0)) });
                 if ((product.likeCount ?? 0) >= PROOF_MIN_SAVES) items.push({ key: "s", text: t("product.savedTimes").replace("{n}", fmt.format(product.likeCount ?? 0)) });

@@ -32,6 +32,7 @@ const analyticsEventSchema = new Schema<IAnalyticsEvent>(
 analyticsEventSchema.index({ type: 1, createdAt: -1 });
 analyticsEventSchema.index({ type: 1, "meta.path": 1, createdAt: -1 });
 analyticsEventSchema.index({ productId: 1 });
+analyticsEventSchema.index({ type: 1, productId: 1, createdAt: -1 });
 
 const AnalyticsEvent: Model<IAnalyticsEvent> =
   mongoose.models.AnalyticsEvent ||
