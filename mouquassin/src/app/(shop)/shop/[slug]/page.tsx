@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -5,17 +6,20 @@ import {
   fetchProductProof,
   fetchProductReviews,
   fetchRelatedProducts,
+  fetchTopReview,
+  getReviewStats,
   trackProductView,
 } from "@/lib/shop-data";
 import { ProductDetail } from "@/components/shop/ProductDetail";
+import { ReviewsSection, ReviewsSectionSkeleton } from "@/components/reviews/ReviewsSection";
+import { RatingLink } from "@/components/reviews/RatingLink";
+import { FeaturedQuote } from "@/components/reviews/FeaturedQuote";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: ProductPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await fetchProductBySlug(slug).catch(() => null);
 
@@ -54,12 +58,42 @@ export default async function ProductPage({ params }: ProductPageProps) {
   // Fire-and-forget: don't block render on the analytics write.
   trackProductView(product._id);
 
-  // Same-category products for the "Complete the look" section.
-  const [related, proof, reviewsData] = await Promise.all([
+  // Same-category products, proof stats, and the approved reviews data.
+  const [related, proof, reviewsData, reviewStats, topReview] = await Promise.all([
     fetchRelatedProducts(product._id, product.category),
     fetchProductProof(product._id),
-    fetchProductReviews(product._id),
+    fetchProductReviews({ productId: product._id }),
+    getReviewStats(product._id),
+    fetchTopReview(product._id),
   ]);
 
-  return <ProductDetail product={product} related={related} proof={proof} reviews={reviewsData.reviews} reviewSummary={reviewsData.summary} />;
+  const reviewSummary = {
+    count: reviewStats.count,
+    average: reviewStats.average,
+  };
+
+  return (
+    <ProductDetail
+      product={product}
+      related={related}
+      proof={proof}
+      reviews={reviewsData.reviews}
+      reviewSummary={reviewSummary}
+      ratingLink={<RatingLink average={reviewStats.average} count={reviewStats.count} />}
+      featuredQuote={
+        topReview ? <FeaturedQuote review={topReview} count={reviewStats.count} /> : null
+      }
+      reviewsSection={
+        <Suspense fallback={<ReviewsSectionSkeleton />}>
+          <ReviewsSection
+            productId={product._id}
+            productName={product.name}
+            stats={reviewStats}
+            firstPage={reviewsData}
+            topReview={topReview}
+          />
+        </Suspense>
+      }
+    />
+  );
 }

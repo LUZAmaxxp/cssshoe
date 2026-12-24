@@ -1,6 +1,12 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export type ReviewStatus = "pending" | "approved" | "rejected";
+export type ReviewFit = "small" | "true" | "large";
+
+export interface IReviewReply {
+  text: string;
+  createdAt: Date;
+}
 
 export interface IReview extends Document {
   productId: string;
@@ -11,6 +17,12 @@ export interface IReview extends Document {
   text: string;
   status: ReviewStatus;
   verifiedPurchase: boolean;
+  size?: string;
+  fit?: ReviewFit;
+  tags?: string[];
+  photos?: string[];
+  featured?: boolean;
+  reply?: IReviewReply;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,11 +37,28 @@ const reviewSchema = new Schema<IReview>(
     text: { type: String, required: true, maxlength: 1200 },
     status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
     verifiedPurchase: { type: Boolean, default: true },
+    size: { type: String, maxlength: 20 },
+    fit: { type: String, enum: ["small", "true", "large"] },
+    tags: { type: [String], default: undefined },
+    photos: { type: [String], default: undefined },
+    featured: { type: Boolean, default: false },
+    reply: {
+      type: new Schema<IReviewReply>(
+        {
+          text: { type: String, required: true, maxlength: 400 },
+          createdAt: { type: Date, default: Date.now },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
 
 reviewSchema.index({ productId: 1, status: 1, createdAt: -1 });
+reviewSchema.index({ productId: 1, status: 1, rating: -1 });
+reviewSchema.index({ productId: 1, status: 1, featured: 1 });
 reviewSchema.index({ orderId: 1, productId: 1 }, { unique: true });
 
 const Review: Model<IReview> =

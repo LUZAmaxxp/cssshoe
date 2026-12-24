@@ -19,14 +19,18 @@ import { AddToBagButton } from "@/components/motion/AddToBagButton";
 import { HeartButton } from "@/components/motion/HeartButton";
 import { EASE } from "@/lib/motion";
 import type { Product, ShopProduct } from "@/lib/types";
-import type { ProductProof, ProductReview, ProductReviewsResult } from "@/lib/shop-data";
+import type { ProductProof } from "@/lib/shop-data";
+import type { PublicReview } from "@/lib/review-utils";
 
 interface ProductDetailProps {
   product: Product;
   related: ShopProduct[];
   proof: ProductProof;
-  reviews: ProductReview[];
-  reviewSummary: ProductReviewsResult["summary"];
+  reviews: PublicReview[];
+  reviewSummary: { count: number; average: number };
+  ratingLink?: React.ReactNode;
+  featuredQuote?: React.ReactNode;
+  reviewsSection?: React.ReactNode;
 }
 
 type AccordionKey = "details" | "delivery" | "care";
@@ -73,7 +77,7 @@ function Accordion({
   );
 }
 
-export function ProductDetail({ product, related, proof, reviews, reviewSummary }: ProductDetailProps) {
+export function ProductDetail({ product, related, proof, reviews, reviewSummary, ratingLink, featuredQuote, reviewsSection }: ProductDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
   const reduce = useReducedMotion() ?? false;
@@ -339,12 +343,17 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary 
             </div>
 
             <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-              <p className="text-[11px] uppercase tracking-[0.24em] text-brass-dark">{product.category}</p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[11px] uppercase tracking-[0.24em] text-brass-dark">{product.category}</p>
+                {ratingLink}
+              </div>
               <h1 className="mt-4 font-heading text-4xl leading-[1.05] text-charcoal lg:text-5xl">{product.name}</h1>
               <div className="mt-4 flex items-baseline gap-3">
                 <p className="text-xl text-charcoal">{product.price} DH</p>
                 {soldOut && <p className="text-[11px] uppercase tracking-[0.16em] text-burgundy">{t("product.outOfStock")}</p>}
               </div>
+
+              {featuredQuote}
 
               {(SHOW_FREE_DELIVERY_CLAIM || RETURN_DAYS > 0) && (
                 <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-y border-border py-4 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -541,39 +550,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary 
             </div>
           </div>
 
-          <section className="mx-auto mt-16 max-w-[1400px] border-t border-border px-4 pt-10 sm:px-6 lg:px-8" aria-labelledby="pdp-reviews-heading">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">{t("product.reviews")}</p>
-                <h2 id="pdp-reviews-heading" className="mt-3 font-heading text-3xl text-charcoal md:text-4xl">{t("product.customerReviews")}</h2>
-              </div>
-              {reviewSummary.count > 0 && (
-                <p className="text-sm text-charcoal">
-                  <span className="text-brass">{"★".repeat(Math.round(reviewSummary.average))}</span>
-                  <span className="ms-2 text-muted-foreground">{reviewSummary.average.toFixed(1)} / 5 · {reviewSummary.count} {t("product.reviewsCount")}</span>
-                </p>
-              )}
-            </div>
-
-            {reviewSummary.count === 0 ? (
-              <p className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground">{t("product.reviewsComingSoon")}</p>
-            ) : (
-              <div className="mt-8 grid gap-4 md:grid-cols-2">
-                {reviews.map((r) => (
-                  <article key={r._id} className="border border-border bg-[#faf7f2] p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm text-charcoal">{r.customerName}{r.city ? ` · ${r.city}` : ""}</p>
-                      <p className="text-sm text-brass" aria-label={`${r.rating} / 5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{r.text}</p>
-                    <div className="mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                      {r.verifiedPurchase && <span>{t("product.verifiedPurchase")}</span>}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+          {reviewsSection}
 
           {related.length > 0 && (
             <div className="mt-20 border-t border-border pt-12">

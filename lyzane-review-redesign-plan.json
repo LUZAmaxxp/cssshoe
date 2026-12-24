@@ -1,0 +1,323 @@
+{
+  "task": "Redesign the Lyzane customer review experience to be more convincing: a richer reviews section on the product page, a quote above the fold, a better mobile review form, a better thank-you screen, and the admin controls these need. Keep the existing trust model (signed links, admin approval, verified purchases only).",
+  "design_reference": {
+    "canvas": "https://claude.ai/artifact/DK2AHaqxYx9ho6uKUEN3md",
+    "boards": [
+      "Reviews section, desktop",
+      "Low-count states (no review, one or two reviews)",
+      "Above the fold (rating link and featured quote)",
+      "Reviews section, mobile",
+      "Review form, mobile",
+      "Thank you, mobile"
+    ],
+    "note": "Visual reference only. Re-implement with the existing tokens, components and i18n. Names, cities, counts and quotes in the canvas are samples."
+  },
+  "scope": {
+    "in": [
+      "src/components/shop/ProductDetail.tsx (reviews section and the rating link plus featured quote in the info column)",
+      "src/components/reviews/* (new)",
+      "src/lib/shop-data.ts (fetchProductReviews and new stats function)",
+      "src/models/Review.ts (additive fields and indexes)",
+      "src/app/api/reviews/route.ts (GET list), submit, [id] PATCH, and one new read-only context endpoint",
+      "The public review page at /review (form and thank-you)",
+      "src/app/(admin)/admin/(dashboard)/reviews/page.tsx (moderation controls)",
+      "src/lib/store-config.ts, src/locales/{en,fr,ar}.json",
+      "Optional release: customer photos (phase P5)"
+    ],
+    "out": [
+      "Review token generation and verification (src/lib/review-token.ts), the review request email, ntfy and WhatsApp flows",
+      "Order model and order APIs, cart, checkout, tracking events",
+      "Any other page or the shop listing",
+      "Rate limiting setup (reuse rateLimiters as is)"
+    ]
+  },
+  "first_step": "Read src/models/Review.ts, the review API routes, src/lib/review-token.ts, src/lib/shop-data.ts, ProductDetail.tsx, the /review page, the admin reviews page, src/lib/store-config.ts and the locale files. Report: the current review fields and indexes, how fetchProductReviews and the summary are built, how the cache tag and revalidation work, whether the Cloudinary upload helper can be reused for a public scoped upload, and which items below are blocked. Record baseline checks (prettier, tsc, eslint, vitest, build) before editing.",
+  "honesty_rules": [
+    "Only real, approved reviews are displayed. No seeded, imported or edited-for-effect reviews.",
+    "The 'Top review' is always a real approved review, chosen by the admin or by the automatic rule below. Never rewrite its text.",
+    "Every aggregate (average, distribution, fit, tags) is computed from approved reviews only.",
+    "A block with too little data is hidden, not padded: fit meter needs at least FIT_MIN_RESPONSES answers, tag chips need at least TAG_MIN_COUNT mentions each, 'Photos from customers' needs at least one approved photo.",
+    "The trust line ('Only customers who bought this pair can review. Our team checks every review before it appears.') stays true: do not add 'unedited' or 'all reviews are published' claims.",
+    "JSON-LD aggregateRating and review markup remain emitted only when the approved count is at least REVIEW_MIN_COUNT (3). Never include photos in the markup unless the owner asks."
+  ],
+  "config": {
+    "file": "src/lib/store-config.ts",
+    "add": {
+      "REVIEW_MIN_COUNT": "3 (exists, JSON-LD threshold)",
+      "REVIEW_FULL_LAYOUT_MIN": "3 (at or above this the full section with big average, bars, fit and tags is shown; below it the 'Early reviews' layout)",
+      "REVIEW_RATING_LINK_MIN": "1 (rating link next to the product title appears from this count; the owner may raise it to 3)",
+      "FIT_MIN_RESPONSES": "3",
+      "TAG_MIN_COUNT": "2",
+      "REVIEWS_PAGE_SIZE": "6",
+      "REVIEW_TAGS": "['comfort', 'leather', 'design', 'delivery', 'service']",
+      "REVIEW_FIT_VALUES": "['small', 'true', 'large']",
+      "REVIEW_MAX_PHOTOS": "3"
+    }
+  },
+  "data_model": {
+    "principle": "Additive only. Existing reviews keep working with no backfill. Every new field is optional.",
+    "review_new_fields": {
+      "size": "string, optional. Derived on the server from the order item for this product at submit time. Never trusted from the client.",
+      "fit": "enum small | true | large, optional",
+      "tags": "array of strings, optional, max 5, each must be in REVIEW_TAGS (whitelist)",
+      "photos": "array of strings (https Cloudinary urls), optional, max REVIEW_MAX_PHOTOS. Only in phase P5.",
+      "featured": "boolean, default false. At most one featured review per product (enforced in the PATCH handler by unsetting the others).",
+      "reply": "object { text (string, max 400), createdAt }, optional, admin only"
+    },
+    "indexes_to_add": [
+      "{ productId: 1, status: 1, rating: -1 }",
+      "{ productId: 1, status: 1, featured: 1 }"
+    ],
+    "keep": "Unique index on orderId plus productId, existing status flow and verifiedPurchase."
+  },
+  "data_layer": {
+    "stats_function": {
+      "name": "getReviewStats(productId)",
+      "file": "src/lib/shop-data.ts",
+      "returns": "{ count, average (1 decimal), distribution {1..5}, fit { small, true, large, total }, tags { [tag]: count }, photoCount }",
+      "implementation": "One Mongo aggregation with $facet over approved reviews of the product. Cache with unstable_cache for 120 seconds under the existing 'products' tag plus a per-product tag. The PATCH handler already revalidates: make sure it also revalidates the per-product tag.",
+      "notes": "Missing fit or tags are ignored in the counts. Do not count a tag below TAG_MIN_COUNT in the output."
+    },
+    "list_function": {
+      "name": "fetchProductReviews({ productId, sort, rating, tag, page, limit })",
+      "behavior": "Approved reviews only. sort: recent (default) | highest | lowest. Optional filters rating (1 to 5) and tag (whitelist). Pagination by page and limit (limit capped at 12). Returns { reviews, total, page, hasMore }. Public fields only: customerName, city, rating, text, createdAt, size, fit, tags, photos, verifiedPurchase, featured, reply. Never expose orderId, productId of others, or any contact data.",
+      "cache": "unstable_cache keyed by all parameters, revalidate 120s, same tags as the stats."
+    },
+    "featured_pick": {
+      "name": "pickTopReview(reviews)",
+      "rule": "If a review has featured: true use it. Otherwise choose the approved review with rating 4 or 5, text length of at least 60 characters, preferring rating 5, then the longest text up to 400 characters, then the most recent. Return null when none qualifies or when approved count is below REVIEW_FULL_LAYOUT_MIN. Pure function with unit tests."
+    },
+    "public_api": [
+      "GET /api/reviews?productId=&sort=&rating=&tag=&page=&limit= returns { reviews, total, page, hasMore, summary } using the functions above. Validate all params with zod and clamp them. Cache-Control: public, s-maxage=60, stale-while-revalidate=300. Keep the existing admin=1 behavior untouched.",
+      "GET /api/reviews/context?token= (new, public with a valid signed token): returns { productName, productImage, size, orderedAt, suggestedName } where suggestedName is first name plus the first letter of the last name from the order's customer name. Never return phone, email, address or the order id. Rate limited like submit. Invalid token returns 400 with the existing invalid message."
+    ],
+    "submit_changes": {
+      "route": "POST /api/reviews/submit",
+      "accepts_new": "fit (enum), tags (whitelisted array, deduplicated, max 5), photos (phase P5 only)",
+      "keeps": "token verification, rate limit, order not cancelled, product in order, rating 1 to 5, text 5 to 1200, name 2 to 80, duplicate returns alreadySubmitted, status pending",
+      "derives": "size from the matching order item on the server",
+      "note": "The text field stays required. Do not make it optional."
+    },
+    "patch_changes": {
+      "route": "PATCH /api/reviews/[id]",
+      "accepts_new": "featured (boolean), reply (string up to 400, empty string removes it) besides status",
+      "side_effects": "Setting featured true unsets featured on the other reviews of the same product. Revalidate the product page, /shop and the cache tags."
+    }
+  },
+  "components": {
+    "folder": "src/components/reviews/",
+    "list": [
+      {
+        "file": "ReviewsSection.tsx",
+        "type": "server component",
+        "work": "Fetches stats and the first page on the server and renders the layout for the current count: 0 reviews = empty panel, 1 to 2 = Early reviews layout, 3 or more = full layout. Wrapper id='reviews' with scroll-margin-top equal to the navbar height plus 16px. Wrapped in Suspense with a skeleton that matches the final heights. Apply content-visibility: auto with contain-intrinsic-size."
+      },
+      {
+        "file": "ReviewSummary.tsx",
+        "work": "Big average in the serif heading font (text-7xl on desktop, text-6xl on mobile), five brass stars, 'Based on N reviews', then the rating bars. Each bar is a real button with aria-pressed and aria-label 'Show 5-star reviews (10)'. The bar fill animates from 0 on first view (useInView, once, 600 to 900ms, ease from motion tokens), no animation under reduced motion."
+      },
+      {
+        "file": "FitMeter.tsx",
+        "work": "Title 'How it fits', a track with a marker positioned from the weighted answers (small = 0, true = 0.5, large = 1) and a highlighted middle zone, labels 'Runs small', 'True to size', 'Runs large', and a sentence 'X of Y say true to size.'. Hidden below FIT_MIN_RESPONSES. Marker is decorative, the sentence carries the meaning (add role='img' with an aria-label on the track)."
+      },
+      {
+        "file": "TagChips.tsx",
+        "work": "'Customers mention' with chips 'Comfort 9'. Chips are buttons with aria-pressed that filter the list by tag. Only tags with at least TAG_MIN_COUNT mentions, sorted by count."
+      },
+      {
+        "file": "TopReview.tsx",
+        "work": "Charcoal card with the label 'Top review', the review text as a serif quote (text-2xl lg:text-3xl on desktop, text-xl on mobile), stars, name, city, size and the verified chip. Rendered only when pickTopReview returns a review."
+      },
+      {
+        "file": "ReviewCard.tsx",
+        "work": "Square card (border border-border bg-[#faf7f2] p-6): stars and relative date on one row, text (text-[15px] leading-7), optional photo thumbnails, tag chips, optional 'Reply from Lyzane' block (bg cream, 2px brass left border), footer with name, 'city · Size 42', and the 'Verified purchase' chip (brass tint, text #5a4524, text-[10px] uppercase tracking-[0.12em]). Long text clamps to 4 lines on mobile with a 'Read more' button."
+      },
+      {
+        "file": "ReviewList.tsx",
+        "type": "client island",
+        "work": "Toolbar: result count and active filter chips (removable) on the start, sort control on the end (native <select> styled as a pill). Grid grid-cols-1 md:grid-cols-2 gap-5. 'Show 6 more reviews' button loads the next page from GET /api/reviews, appends the cards and moves focus to the first new card. Filtering and sorting refetch page 1 with an AbortController, wrapped in useTransition so the old list stays visible and dims slightly while loading. A polite live region announces 'Showing 10 reviews with 5 stars'. Empty result state: 'No reviews match this filter.' with a 'Clear filters' button. Mobile: the sort and filter controls are two 44px buttons that open the existing bottom sheet pattern."
+      },
+      {
+        "file": "PhotoStrip.tsx",
+        "work": "'Photos from customers' row of 88px thumbnails built from approved review photos, opening the existing lightbox. Hidden until phase P5 ships and at least one approved photo exists."
+      },
+      {
+        "file": "RatingLink.tsx and FeaturedQuote.tsx",
+        "work": "For the product info column: RatingLink shows stars, average and 'N reviews' linking to #reviews (shown from REVIEW_RATING_LINK_MIN, with aria-label '4.9 out of 5, 12 reviews'). FeaturedQuote shows the top review as a short serif quote (max about 120 characters, cut at a word boundary with an ellipsis only if needed, never altering words) in a card with a 2px brass left border, name, city and the verified chip, plus a 'Read all N reviews' link. FeaturedQuote only renders when pickTopReview returns a review and count is at least REVIEW_FULL_LAYOUT_MIN."
+      }
+    ],
+    "placement": "In ProductDetail.tsx: RatingLink on the right of the category eyebrow, FeaturedQuote between the price and the size selector, ReviewsSection below the main layout and above 'Complete the look' (full-width, max-w-[1400px], border-top, pt-14). Keep related products below it."
+  },
+  "layout_spec": {
+    "desktop_full_layout": "Header row: eyebrow 'Customer reviews' (brass-dark), H2 'What buyers say about the {product}' (font-heading, text-4xl lg:text-5xl, max width about 640px) on the start and the trust line (shield icon plus muted 13px text, max-w-[400px]) on the end. Body grid lg:grid-cols-[320px_1fr] gap-16: sticky left column (summary, fit meter, tags) and the right column (toolbar, photo strip, top review, two-column cards, show more).",
+    "early_layout": "Eyebrow 'Early reviews', H2 'From the first customers', the cards in two columns, and the muted line 'More reviews appear as customers receive their pairs.' No big average, no bars, no fit meter, no tags.",
+    "empty_layout": "Bordered panel with five outline stars, 'No reviews yet' and 'Reviews come only from customers who bought this pair, after it arrives. We check each one before it appears.'",
+    "mobile": "Full layout stacks: header, trust line, a summary card (average on the start, three compact bars on the end, fit meter under a divider), tag chips in a horizontally scrolling row (no scrollbar), the two 44px sort and filter buttons, the top review card, the cards in one column, then a full-width 'Show 6 more reviews' button.",
+    "tokens": "cream #f2ede6 page, #faf7f2 cards, charcoal for the top review card, brass for stars, brass-dark for small accent text, burgundy only for primary actions. Cards stay square. Reuse the existing button archetypes."
+  },
+  "review_form_page": {
+    "route": "/review?token=",
+    "flow": "On load call GET /api/reviews/context. If it fails show the existing invalid message. Otherwise show the form.",
+    "layout_mobile": [
+      "Minimal header with the wordmark, no navigation.",
+      "H1 'How was your pair?' and the line 'It takes about a minute and helps other customers.'",
+      "Product card: image, name, 'Size 42 · Ordered 12 Dec', and the 'Verified purchase' chip.",
+      "Rating: five 52px star buttons in a radiogroup (role='radiogroup', buttons with aria-label '1 star' to '5 stars', arrow keys move the value, default none selected so the choice is deliberate). A word under the stars changes with the value (Poor, Fair, Good, Very good, Excellent).",
+      "Fit: three-way segmented radiogroup 'Runs small', 'True to size', 'Runs large' (48px high). Optional.",
+      "'What did you like?' chips from REVIEW_TAGS (buttons with aria-pressed, 40px high). Optional, max 5.",
+      "'Your review' textarea (16px text, min-h 140px) with a character counter 0 / 1200 and a placeholder prompt 'How does the leather feel? Was it comfortable from day one?'",
+      "'Your name' prefilled with suggestedName and editable. 'City' optional.",
+      "Optional photo picker only in phase P5.",
+      "Reassurance line: 'Your review appears after our team checks it. We never share your phone number.'",
+      "Sticky bottom bar with the burgundy 'Submit review' button (h-[52px]), padding includes env(safe-area-inset-bottom)."
+    ],
+    "layout_desktop": "Centered column max-w-2xl on cream with the same content and a normal (non sticky) submit button.",
+    "validation": "Keep native required, minLength and maxLength plus the server rules. Errors under the field and a form-level role='alert' above the button. Rating is required (message 'Please choose a rating'). Inputs use text-base on mobile to avoid iOS zoom.",
+    "thank_you": "Replace the form with: animated check (reuse DrawCheck, final state under reduced motion), 'Thank you, {first name}.', 'Your review of the {product} was received. It appears once our team has checked it.', a card repeating the stars and the first line of the review, then 'Share on WhatsApp' (wa.me link with the product URL, outline) and 'Browse the collection' (solid). The already-submitted state keeps its message in the same layout."
+  },
+  "admin_changes": {
+    "file": "src/app/(admin)/admin/(dashboard)/reviews/page.tsx",
+    "language": "English only, same as today. Use the existing admin primitives and the current shell.",
+    "tasks": [
+      "Each review row also shows size, fit, tags (as small chips) and, in phase P5, photo thumbnails that open larger.",
+      "Add a 'Feature' toggle (star icon button with aria-pressed) on approved reviews. Turning it on calls PATCH with featured true and shows a small 'Top review' label on the row.",
+      "Add a 'Reply' control: a textarea (max 400) with Save and Remove, available on approved reviews. The saved reply shows in the row.",
+      "Keep Approve, Reject, Pending and the status filters. Keep the manual link generator.",
+      "Photos in phase P5 are visible in the admin only until the review is approved."
+    ]
+  },
+  "photos_release": {
+    "status": "OPTIONAL. Build only after the owner approves and the core phases pass.",
+    "api": "POST /api/reviews/upload with a valid review token. Accepts one image per request (jpg, png, webp, max 5 MB), rate limited, at most REVIEW_MAX_PHOTOS per review. Uploads to Cloudinary into a dedicated folder (for example lyzane/reviews/{productId}) with a server-generated public id, strips metadata where possible, returns the secure URL. Submit validates that every photo URL starts with the expected Cloudinary base and folder.",
+    "client": "Downscale the chosen image to 1600px on the long side in the browser with canvas before uploading (no new dependency). Show thumbnails with a remove button and upload progress. Dashed 64px button 'Add a photo of your pair (optional)'.",
+    "moderation_and_privacy": "Photos are never public before approval. The form copy tells customers that photos may be shown on the product page. Do not show faces-blur claims. Provide an admin 'Remove photo' action."
+  },
+  "i18n": {
+    "files": ["src/locales/en.json", "src/locales/fr.json", "src/locales/ar.json"],
+    "rules": [
+      "Surgical edits only, never reformat. Natural French and Arabic, not literal translations. The admin stays English only.",
+      "Keep the existing review.* and product.* keys working. Add new keys under review.* (form, thank you, fit, tags, rating words, counters, errors) and product.* (section title with {product}, trust line, early reviews, empty state, top review, photos from customers, how it fits, customers mention, sort options, filters, show more, no matches, reply from Lyzane, read more, rating link aria-label).",
+      "Format dates relative ('2 weeks ago') with Intl.RelativeTimeFormat for the active locale and numbers with Intl.NumberFormat. City and size text stays as entered."
+    ],
+    "rtl": "Mirror with logical properties. The fit meter marker position is the same visual scale in RTL? Mirror it so 'Runs small' sits on the start side. Bars fill from the start edge. The reply block border sits on the start side."
+  },
+  "accessibility": [
+    "Stars are decorative where a text value exists. Interactive rating uses a real radiogroup with keyboard support.",
+    "Bars, chips and sort controls are real buttons or selects with aria-pressed or labels. Announce filter results in a polite live region.",
+    "'Show more' moves focus to the first new review. Skeleton and loading states use aria-busy.",
+    "Contrast at least 4.5:1: brass-dark for small accent text on cream, cream on charcoal for the top review.",
+    "Touch targets at least 44px on mobile. Photo thumbnails have alt text such as 'Photo from Youssef A.'.",
+    "Respect prefers-reduced-motion: no bar fill animation, no list fade."
+  ],
+  "performance": [
+    "Server render the summary and the first page of reviews so they are in the initial HTML and visible to search engines. Only ReviewList (filters, sort, show more) and the form are client code.",
+    "Cache stats and lists (120s) with tags and revalidate on moderation. Public GET responses carry s-maxage and stale-while-revalidate.",
+    "Do not add a client fetch on page load for the first page. Use AbortController for filter changes.",
+    "Reserve space with skeletons that match final heights. Use content-visibility: auto below the fold.",
+    "Photos use next/image with lazy loading and Cloudinary f_auto,q_auto,w_400 thumbnails. Add the needed indexes and mention them in the report.",
+    "Record the product route's first-load JS size before and after. The reviews feature should add only the small client island."
+  ],
+  "constraints": [
+    "Next.js App Router, React, TypeScript, Tailwind CSS v4, MongoDB with Mongoose, zod, zustand. No new dependencies.",
+    "Do not change the token, request email, ntfy and WhatsApp flows, the unique index, the status flow, rate limiting or the order model.",
+    "All new fields and parameters are optional and validated. Old reviews render correctly with no backfill.",
+    "Public APIs never expose personal data. Admin endpoints stay behind requireAdmin().",
+    "Preserve en, fr and ar with RTL and the 'DH' price format elsewhere on the page.",
+    "If something conflicts with the codebase or needs missing data, keep the codebase behavior, skip that item and list it in the report. Never invent data."
+  ],
+  "owner_confirmations_needed": [
+    "Show the rating link from the first review (current behavior) or only from three reviews?",
+    "Use the 'Early reviews' layout (no big average) for one or two reviews?",
+    "Choose the top review automatically, manually from the admin, or both (automatic unless one is featured)?",
+    "Who writes the 'Reply from Lyzane' texts and in which language?",
+    "Allow customer photos (needs consent wording and moderation)?",
+    "Show first name plus the initial of the last name and the city publicly?"
+  ],
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Preparation",
+      "tasks": ["Do the first_step reading and report.", "Add the new constants to store-config."]
+    },
+    {
+      "id": "P1",
+      "name": "Data and API",
+      "tasks": [
+        "Extend the Review schema additively and add the indexes.",
+        "Implement getReviewStats, fetchProductReviews with filters and pagination, pickTopReview, and the zod-validated GET /api/reviews.",
+        "Add GET /api/reviews/context and extend submit and PATCH as described.",
+        "Unit test the pure functions and the validators."
+      ],
+      "done_when": "Existing reviews still load, the new endpoints return the specified shapes, no personal data leaks."
+    },
+    {
+      "id": "P2",
+      "name": "Product page section",
+      "tasks": [
+        "Build the components under src/components/reviews/ and wire them into ProductDetail.tsx for desktop and mobile.",
+        "Add RatingLink and FeaturedQuote to the info column.",
+        "Implement the three layouts (empty, early, full) and the thresholds.",
+        "Keep the JSON-LD rule unchanged."
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Review form and thank you",
+      "tasks": [
+        "Rebuild the /review page with the new mobile-first form, the context fetch, prefilled name, radiogroups, tags, counter and sticky submit bar.",
+        "Build the thank-you state with the share action.",
+        "Keep all existing validation, duplicate handling and invalid-token behavior."
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Admin moderation",
+      "tasks": ["Add size, fit and tags display, the Feature toggle and the Reply control to the admin reviews page."]
+    },
+    {
+      "id": "P5",
+      "name": "Customer photos (optional)",
+      "tasks": ["Implement the photos release only after owner approval, then enable PhotoStrip and the admin thumbnails."]
+    },
+    {
+      "id": "P6",
+      "name": "Polish and measurement",
+      "tasks": [
+        "Check empty, early and full layouts, a product with many reviews, filters with no results, long names and texts, missing city or size, RTL and reduced motion.",
+        "Measure the product route JS size and LCP, CLS before and after. Report the numbers."
+      ]
+    }
+  ],
+  "tests": [
+    "Vitest for: pickTopReview (featured wins, quality rule, below minimum count), stats aggregation from fixtures (missing fit and tags), tag and fit validation, photo URL validation (phase P5), size derivation from the order, list query builder (sort, rating, tag, page clamp), relative date formatting helper if added.",
+    "Component tests only if the repo already tests components. Existing tests must still pass."
+  ],
+  "verification": [
+    "npx prettier --write/check on changed files",
+    "npx tsc --noEmit",
+    "npx eslint <changed files>",
+    "npx vitest run",
+    "npx next build, and record the product route size before and after",
+    "Manual: 360px, 390px, 768px, 1280px, 1440px, Chrome and Safari including iOS, en/fr/ar with RTL, reduced motion on, keyboard only through the rating bars, filters, form and admin, a product with 0, 1, 2 and many reviews, an old review without the new fields."
+  ],
+  "note": "Shell on this machine: no '&&' or '||'; run each command separately. Do not prefix paths with backslashes (quote them).",
+  "acceptance_criteria": [
+    "The product page shows the empty, early or full reviews layout correctly according to the approved count, with every block hidden when its data is below the thresholds.",
+    "The rating link and the featured quote appear in the info column when the rules allow, and link to #reviews.",
+    "Filters, sort and show more work with server pagination, keyboard and screen readers, and no layout shift.",
+    "The review form is mobile-first, prefilled, accessible, and submits to the same endpoint with the optional new fields. The thank-you state replaces the form.",
+    "Admin can feature a review and reply to it, and sees fit, tags and size.",
+    "Only real approved reviews appear. JSON-LD rules are unchanged. No personal data is exposed.",
+    "All strings exist in en, fr and ar with RTL layouts. All checks pass and the product route size increase is reported."
+  ],
+  "final_report_format": [
+    "Files created, changed and untouched",
+    "Which owner confirmations were applied and which defaults were used",
+    "Indexes added and cache tags used",
+    "Items skipped and why (including photos if not approved)",
+    "Route size and Core Web Vitals before and after",
+    "Deviations from this plan and why",
+    "Check results (prettier, tsc, eslint, vitest, build)",
+    "Open items"
+  ]
+}

@@ -18,12 +18,13 @@ import { revalidateTag, unstable_cache } from "next/cache";
 export async function cached<T>(
   key: string,
   ttlMs: number,
-  fn: () => Promise<T>
+  fn: () => Promise<T>,
+  extraTags: string[] = []
 ): Promise<T> {
   // Key everything the loader closes over into `key` (callers already do:
   // query/sort/searchParams/slug are all embedded in it).
   const wrapped = unstable_cache(fn, [key], {
-    tags: [key.split(":")[0]],
+    tags: [key.split(":")[0], ...extraTags],
     // revalidate: 0 would mean "forever" — clamp to ≥1s.
     revalidate: Math.max(1, Math.ceil(ttlMs / 1000)),
   });
@@ -35,4 +36,14 @@ export function invalidate(prefix: string): void {
   // { expire: 0 } = blocking expiry (admin edits must be visible on the
   // very next read, not after a stale-while-revalidate pass).
   revalidateTag(prefix.split(":")[0], { expire: 0 });
+}
+
+/** Tag attached to every cached review read for one product. */
+export function reviewProductTag(productId: string): string {
+  return `product-reviews:${productId}`;
+}
+
+/** Immediately expire cached review data for one product. */
+export function invalidateProductReviews(productId: string): void {
+  revalidateTag(reviewProductTag(productId), { expire: 0 });
 }

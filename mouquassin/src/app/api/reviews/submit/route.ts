@@ -4,6 +4,7 @@ import Review from "@/models/Review";
 import Order from "@/models/Order";
 import { verifyReviewToken } from "@/lib/review-token";
 import { rateLimiters, getClientIp } from "@/lib/rate-limit";
+import { deriveReviewSize, parseReviewExtras } from "@/lib/review-utils";
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
@@ -19,7 +20,8 @@ export async function POST(request: NextRequest) {
     const city = String(body?.city || "").trim();
 
     const verified = verifyReviewToken(token);
-    if (!verified) return NextResponse.json({ error: "Invalid or expired review link" }, { status: 400 });
+    if (!verified)
+      return NextResponse.json({ error: "Invalid or expired review link" }, { status: 400 });
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json({ error: "Rating must be 1-5" }, { status: 400 });
     }
@@ -30,16 +32,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
+    const extrasResult = parseReviewExtras({ fit: body?.fit, tags: body?.tags });
+    if (!extrasResult.ok) {
+      return NextResponse.json({ error: extrasResult.error }, { status: 400 });
+    }
+    const { fit, tags } = extrasResult.extras;
+
     await connectToDatabase();
 
     const order = await Order.findById(verified.orderId).lean();
     if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-    if (order.status === "cancelled") return NextResponse.json({ error: "Order not eligible" }, { status: 400 });
+    if (order.status === "cancelled")
+      return NextResponse.json({ error: "Order not eligible" }, { status: 400 });
 
-    const orderedProduct = (order.items || []).some((it: { productId?: string }) => String(it.productId) === String(verified.productId));
-    if (!orderedProduct) return NextResponse.json({ error: "Product not found in order" }, { status: 400 });
+    const orderedProduct = (order.items || []).some(
+      (it: { productId?: string }) => String(it.productId) === String(verified.productId)
+    );
+    if (!orderedProduct)
+      return NextResponse.json({ error: "Product not found in order" }, { status: 400 });
 
-    const existing = await Review.findOne({ orderId: verified.orderId, productId: verified.productId }).lean();
+    // Never trust a client-submitted size: derive it from the matching order item.
+    const size = deriveReviewSize(
+      order.items as Array<{ productId?: unknown; size?: unknown }>,
+      verified.productId
+    );
+
+    const existing = await Review.findOne({
+      orderId: verified.orderId,
+      productId: verified.productId,
+    }).lean();
     if (existing) return NextResponse.json({ ok: true, alreadySubmitted: true });
 
     await Review.create({
@@ -51,6 +72,10 @@ export async function POST(request: NextRequest) {
       text,
       status: "pending",
       verifiedPurchase: true,
+      ...(size ? { size } : {}),
+      ...(fit ? { fit } : {}),
+      ...(tags ? { tags } : {}),
+      featured: false,
     });
 
     return NextResponse.json({ ok: true });

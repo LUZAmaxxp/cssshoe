@@ -8,6 +8,17 @@ export const PROOF_MIN_SAVES = 5;
 export const PROOF_MIN_SOLD_30D = 3;
 export const REVIEW_MIN_COUNT = 3;
 
+// Customer reviews thresholds and vocabulary
+export const REVIEW_FULL_LAYOUT_MIN = 3;
+export const REVIEW_RATING_LINK_MIN = 1;
+export const FIT_MIN_RESPONSES = 3;
+export const TAG_MIN_COUNT = 2;
+export const REVIEWS_PAGE_SIZE = 6;
+export const REVIEW_MAX_LIMIT = 12;
+export const REVIEW_TAGS = ["comfort", "leather", "design", "delivery", "service"] as const;
+export const REVIEW_FIT_VALUES = ["small", "true", "large"] as const;
+export const REVIEW_MAX_PHOTOS = 3;
+
 // Policy claim flags (confirmed by owner)
 export const PAY_ON_DELIVERY = true;
 export const RETURN_DAYS = 14;

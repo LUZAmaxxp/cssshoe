@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { connectToDatabase } from "./db";
-import { cached } from "./cache";
+import { cached, reviewProductTag } from "./cache";
 import Product from "@/models/Product";
 import AnalyticsEvent from "@/models/AnalyticsEvent";
 import Order from "@/models/Order";
@@ -11,6 +11,17 @@ import {
   resolveSort,
   type ProductQuery,
 } from "./product-filter";
+import {
+  finalizeReviewStatsFacet,
+  pickTopReview,
+  serializePublicReview,
+  buildReviewListQuery,
+  type PublicReview,
+  type ReviewListInput,
+  type ReviewStats,
+  type ReviewStatsFacets,
+} from "./review-utils";
+import { REVIEW_FIT_VALUES } from "./store-config";
 import type { Product as ProductDTO, ShopProduct, Pagination } from "./types";
 
 const SHOP_FIELDS = "_id name slug coverImage price images category sizes likeCount";
@@ -276,43 +287,106 @@ export async function fetchFreeDeliverySuggestion(excludeIds: string[], remainin
 }
 
 
-export interface ProductReview {
-  _id: string;
-  customerName: string;
-  city?: string;
-  rating: number;
-  text: string;
-  verifiedPurchase: boolean;
-  createdAt: string;
-}
+export type { PublicReview, ReviewStats } from "./review-utils";
 
 export interface ProductReviewsResult {
-  reviews: ProductReview[];
-  summary: { count: number; average: number };
+  reviews: PublicReview[];
+  total: number;
+  page: number;
+  hasMore: boolean;
 }
 
-export async function fetchProductReviews(productId: string): Promise<ProductReviewsResult> {
+/** Approved-only review stats computed in one Mongo aggregation, cached 120s. */
+export async function getReviewStats(productId: string): Promise<ReviewStats> {
   try {
-    return await cached(`products:reviews:${productId}`, 120_000, async () => {
-      await connectToDatabase();
-      const rows = await Review.find({ productId, status: "approved" })
-        .sort({ createdAt: -1 })
-        .limit(20)
-        .lean();
-      const reviews = rows.map((r) => ({
-        _id: String(r._id),
-        customerName: String(r.customerName || ""),
-        city: r.city ? String(r.city) : undefined,
-        rating: Number(r.rating || 0),
-        text: String(r.text || ""),
-        verifiedPurchase: Boolean(r.verifiedPurchase),
-        createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt || ""),
-      }));
-      const count = reviews.length;
-      const average = count ? reviews.reduce((sum, r) => sum + r.rating, 0) / count : 0;
-      return { reviews, summary: { count, average } };
-    });
+    return await cached(
+      `products:reviews:${productId}:stats`,
+      120_000,
+      async () => {
+        await connectToDatabase();
+        const [facets] = await Review.aggregate<ReviewStatsFacets>([
+          { $match: { productId, status: "approved" } },
+          {
+            $facet: {
+              summary: [
+                {
+                  $group: {
+                    _id: null,
+                    count: { $sum: 1 },
+                    ratingSum: { $sum: "$rating" },
+                    photoCount: { $sum: { $size: { $ifNull: ["$photos", []] } } },
+                  },
+                },
+              ],
+              distribution: [{ $group: { _id: "$rating", count: { $sum: 1 } } }],
+              fit: [
+                { $match: { fit: { $in: [...REVIEW_FIT_VALUES] } } },
+                { $group: { _id: "$fit", count: { $sum: 1 } } },
+              ],
+              tags: [
+                { $match: { tags: { $exists: true, $type: "array" } } },
+                { $unwind: "$tags" },
+                { $group: { _id: "$tags", count: { $sum: 1 } } },
+              ],
+            },
+          },
+        ]);
+        return finalizeReviewStatsFacet(facets);
+      },
+      [reviewProductTag(productId)]
+    );
   } catch {
-    return { reviews: [], summary: { count: 0, average: 0 } };
+    return finalizeReviewStatsFacet(null);
+  }
+}
+
+/** Paginated, filterable approved reviews. Public fields only. */
+export async function fetchProductReviews(params: ReviewListInput): Promise<ProductReviewsResult> {
+  const query = buildReviewListQuery(params);
+  try {
+    return await cached(
+      `products:reviews:${query.productId}:list:${query.sort}:${query.rating ?? "all"}:${query.tag ?? "all"}:${query.page}:${query.limit}`,
+      120_000,
+      async () => {
+        await connectToDatabase();
+        const [rows, total] = await Promise.all([
+          Review.find(query.filter)
+            .sort(query.sortSpec)
+            .skip(query.skip)
+            .limit(query.limit)
+            .lean(),
+          Review.countDocuments(query.filter),
+        ]);
+        return {
+          reviews: rows.map((r) => serializePublicReview(r as never)),
+          total,
+          page: query.page,
+          hasMore: query.skip + rows.length < total,
+        };
+      },
+      [reviewProductTag(query.productId)]
+    );
+  } catch {
+    return { reviews: [], total: 0, page: query.page, hasMore: false };
+  }
+}
+
+/** The real approved "Top review" for the product info column; cached 120s. */
+export async function fetchTopReview(productId: string): Promise<PublicReview | null> {
+  try {
+    return await cached(
+      `products:reviews:${productId}:top`,
+      120_000,
+      async () => {
+        await connectToDatabase();
+        const rows = await Review.find({ productId, status: "approved" })
+          .sort({ createdAt: -1 })
+          .lean();
+        return pickTopReview(rows.map((r) => serializePublicReview(r as never)));
+      },
+      [reviewProductTag(productId)]
+    );
+  } catch {
+    return null;
   }
 }
