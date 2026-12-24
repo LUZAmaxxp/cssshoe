@@ -1,12 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { getServerLocale, getServerT } from "@/i18n/server";
+import { useLocale } from "@/i18n/context";
 import { formatNumber, formatOneDecimal } from "@/lib/review-utils";
 import { REVIEW_RATING_LINK_MIN } from "@/lib/store-config";
 import { Stars } from "./Stars";
 
-export async function RatingLink({ average, count }: { average: number; count: number }) {
+export function RatingLink({ average, count }: { average: number; count: number }) {
+  const { t, locale } = useLocale();
   if (count < REVIEW_RATING_LINK_MIN || count <= 0) return null;
-  const [t, locale] = await Promise.all([getServerT(), getServerLocale()]);
   const averageLabel = formatOneDecimal(average, locale);
   const countLabel = formatNumber(count, locale);
   const ariaLabel = t("product.reviewsRatingLinkAria")

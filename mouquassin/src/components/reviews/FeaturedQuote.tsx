@@ -1,13 +1,15 @@
+"use client";
+
 import Link from "next/link";
-import { getServerLocale, getServerT } from "@/i18n/server";
+import { useLocale } from "@/i18n/context";
 import { formatNumber, truncateQuote, type PublicReview } from "@/lib/review-utils";
 import { REVIEW_FULL_LAYOUT_MIN } from "@/lib/store-config";
 import { Stars } from "./Stars";
 import { VerifiedChip } from "./VerifiedChip";
 
-export async function FeaturedQuote({ review, count }: { review: PublicReview; count: number }) {
+export function FeaturedQuote({ review, count }: { review: PublicReview; count: number }) {
+  const { t, locale } = useLocale();
   if (count < REVIEW_FULL_LAYOUT_MIN) return null;
-  const [t, locale] = await Promise.all([getServerT(), getServerLocale()]);
   const quote = truncateQuote(review.text, 120);
 
   return (

@@ -1,5 +1,7 @@
+"use client";
+
 import { ShieldCheck, Star } from "lucide-react";
-import { getServerT } from "@/i18n/server";
+import { useLocale } from "@/i18n/context";
 import type { ProductReviewsResult } from "@/lib/shop-data";
 import type { PublicReview, ReviewStats } from "@/lib/review-utils";
 import { REVIEW_FULL_LAYOUT_MIN } from "@/lib/store-config";
@@ -23,14 +25,14 @@ const SECTION_CLASS =
   "mt-16 border-t border-border pt-14 [content-visibility:auto] [contain-intrinsic-size:auto_900px]";
 const SECTION_STYLE = { scrollMarginTop: "96px" };
 
-export async function ReviewsSection({
+export function ReviewsSection({
   productId,
   productName,
   stats,
   firstPage,
   topReview,
 }: ReviewsSectionProps) {
-  const t = await getServerT();
+  const { t } = useLocale();
 
   if (stats.count === 0) {
     return (
@@ -134,8 +136,8 @@ export async function ReviewsSection({
   );
 }
 
-export async function ReviewsSectionSkeleton() {
-  const t = await getServerT();
+export function ReviewsSectionSkeleton() {
+  const { t } = useLocale();
   return (
     <div className={`${SECTION_CLASS} mb-16`} aria-busy="true" aria-live="polite">
       <span className="sr-only">{t("product.reviewsLoading")}</span>

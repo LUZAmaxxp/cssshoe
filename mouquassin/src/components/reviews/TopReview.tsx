@@ -1,11 +1,13 @@
+"use client";
+
 import { Quote } from "lucide-react";
-import { getServerLocale, getServerT } from "@/i18n/server";
+import { useLocale } from "@/i18n/context";
 import type { PublicReview } from "@/lib/review-utils";
 import { Stars } from "./Stars";
 import { VerifiedChip } from "./VerifiedChip";
 
-export async function TopReview({ review }: { review: PublicReview }) {
-  const [t] = await Promise.all([getServerT(), getServerLocale()]);
+export function TopReview({ review }: { review: PublicReview }) {
+  const { t } = useLocale();
   const meta = [review.city, review.size ? `${t("review.sizeLabel")} ${review.size}` : ""].filter(
     Boolean
   );
