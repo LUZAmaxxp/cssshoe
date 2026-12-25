@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import { useLocale } from "@/i18n/context";
 import { FOOT_LENGTH_TO_EU_SIZE } from "@/lib/store-config";
 
+const MIN_CM = Math.min(...FOOT_LENGTH_TO_EU_SIZE.map((row) => row.minCm));
+const MAX_CM = Math.max(...FOOT_LENGTH_TO_EU_SIZE.map((row) => row.maxCm));
+const DEFAULT_CM = FOOT_LENGTH_TO_EU_SIZE[0]?.cm ?? 26;
+
 function footLengthForSize(size?: string): number | undefined {
   if (!size) return undefined;
   const eu = Number(size);
@@ -11,19 +15,35 @@ function footLengthForSize(size?: string): number | undefined {
   return FOOT_LENGTH_TO_EU_SIZE.find((row) => row.eu === eu)?.cm;
 }
 
+function closestRangeDistance(cm: number, row: (typeof FOOT_LENGTH_TO_EU_SIZE)[number]): number {
+  if (cm < row.minCm) return row.minCm - cm;
+  if (cm > row.maxCm) return cm - row.maxCm;
+  return 0;
+}
+
 export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availableSizes: string[]; onSelect?: (size: string) => void; selectedSize?: string }) {
   const { t } = useLocale();
   // Slider adjustment is scoped to the size it was made for; picking a size resets it.
   const [cmOverride, setCmOverride] = useState<{ size?: string; cm: number } | null>(null);
   const sizeCm = footLengthForSize(selectedSize);
-  const cm = cmOverride && cmOverride.size === selectedSize ? cmOverride.cm : (sizeCm ?? 25);
+  const cm = cmOverride && cmOverride.size === selectedSize ? cmOverride.cm : (sizeCm ?? DEFAULT_CM);
   const setCm = (next: number) => setCmOverride({ size: selectedSize, cm: next });
 
   const suggestion = useMemo(() => {
-    // Approximate mapping - OWNER MUST CONFIRM against atelier lasts.
-    let best = FOOT_LENGTH_TO_EU_SIZE[0];
-    for (const row of FOOT_LENGTH_TO_EU_SIZE) {
-      if (Math.abs(row.cm - cm) < Math.abs(best.cm - cm)) best = row;
+    // Prefer a row whose confirmed range contains the foot length; otherwise the nearest range.
+    const inRange = FOOT_LENGTH_TO_EU_SIZE.find(
+      (row) => cm >= row.minCm - 1e-9 && cm <= row.maxCm + 1e-9
+    );
+    let best = inRange ?? FOOT_LENGTH_TO_EU_SIZE[0];
+    if (!inRange) {
+      let bestDistance = closestRangeDistance(cm, best);
+      for (const row of FOOT_LENGTH_TO_EU_SIZE) {
+        const distance = closestRangeDistance(cm, row);
+        if (distance < bestDistance) {
+          best = row;
+          bestDistance = distance;
+        }
+      }
     }
     const exact = availableSizes.includes(String(best.eu));
     // find nearest available if exact missing
@@ -45,9 +65,9 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
         {t("product.footLength")}: <span className="text-charcoal">{cm.toFixed(1)} cm</span>
         <input
           type="range"
-          min={23}
-          max={30}
-          step={0.5}
+          min={MIN_CM}
+          max={MAX_CM}
+          step={0.1}
           value={cm}
           onChange={(e) => setCm(Number(e.target.value))}
           className="mt-2 w-full accent-[#c9a876]"

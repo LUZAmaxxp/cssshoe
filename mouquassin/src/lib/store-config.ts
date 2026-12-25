@@ -30,15 +30,16 @@ export const SHOW_FREE_DELIVERY_CLAIM = true; // free delivery on every order
 export const SHOW_SIZE_HELPER = true; // foot-length chart confirmed by owner
 export const SHOW_RECENTLY_VIEWED = true;
 
-// Foot-length (cm) to EU size suggestion chart.
-// OWNER MUST CONFIRM against atelier lasts before relying on this.
-export const FOOT_LENGTH_TO_EU_SIZE: Array<{ cm: number; eu: number }> = [
-  { cm: 24.0, eu: 38 },
-  { cm: 24.7, eu: 39 },
-  { cm: 25.3, eu: 40 },
-  { cm: 26.0, eu: 41 },
-  { cm: 26.7, eu: 42 },
-  { cm: 27.3, eu: 43 },
-  { cm: 28.0, eu: 44 },
-  { cm: 28.7, eu: 45 },
+// Foot-length (cm) to EU size chart (owner-confirmed).
+// `minCm`–`maxCm` is the range that suggests the size; `cm` is the slider value set when that size is clicked.
+export const FOOT_LENGTH_TO_EU_SIZE: Array<{
+  cm: number;
+  eu: number;
+  minCm: number;
+  maxCm: number;
+}> = [
+  { cm: 26.0, eu: 40, minCm: 25.5, maxCm: 26.4 },
+  { cm: 26.8, eu: 41, minCm: 26.5, maxCm: 27.0 },
+  { cm: 27.4, eu: 42, minCm: 27.1, maxCm: 27.8 },
+  { cm: 28.3, eu: 43, minCm: 27.9, maxCm: 28.5 },
 ];
