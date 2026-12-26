@@ -128,7 +128,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
     <>
       <div className="flex items-center justify-between border-b border-border px-5 py-5">
         <h2 className="text-[11px] uppercase tracking-[0.2em] text-charcoal">{title}</h2>
-        <button ref={closeRef} onClick={onClose} aria-label={t("cart.closeBag")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-charcoal/5 hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+        <button ref={closeRef} onClick={onClose} aria-label={t("cart.closeBag")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-charcoal/5 hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -216,15 +216,15 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-3">
                       <div className="inline-flex items-center border border-border">
-                        <button type="button" aria-label={t("cart.decreaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                        <button type="button" aria-label={t("cart.decreaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                           <Minus className="h-3.5 w-3.5" />
                         </button>
                         <span className="w-8 text-center text-sm text-charcoal" aria-live="polite">{item.quantity}</span>
-                        <button type="button" aria-label={t("cart.increaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                        <button type="button" aria-label={t("cart.increaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                           <Plus className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                      <button type="button" onClick={() => scheduleRemove(item, index)} className="min-h-11 px-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-transparent underline-offset-4 transition-colors hover:text-charcoal hover:decoration-border focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                      <button type="button" onClick={() => scheduleRemove(item, index)} className="min-h-11 px-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-transparent underline-offset-4 transition-colors hover:text-charcoal hover:decoration-border focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                         {t("cart.remove")}
                       </button>
                     </div>
@@ -244,7 +244,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{t("cart.deliveryFreeOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD))}</p>
           {WHATSAPP_CONFIRM_BEFORE_SHIP && <p className="mt-1 text-xs text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>}
-          <Link href="/checkout" onClick={onClose} className="mt-5 flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+          <Link href="/checkout" onClick={onClose} className="mt-5 flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
             {t("cart.checkoutWithTotal").replace("{total}", String(total))}
           </Link>
           <button type="button" onClick={onClose} className="mt-3 flex min-h-11 w-full items-center justify-center text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-charcoal">

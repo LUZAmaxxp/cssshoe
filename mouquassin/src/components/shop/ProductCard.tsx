@@ -133,7 +133,7 @@ export function ProductCard({
           {category}
         </p>
         <Link href={href}>
-          <h3 className="text-sm font-medium mt-1 hover:text-brass transition-colors line-clamp-1">{name}</h3>
+          <h3 className="text-sm font-medium mt-1 hover:text-brass-ink transition-colors line-clamp-1">{name}</h3>
         </Link>
 
         {/* Price + Likes row */}

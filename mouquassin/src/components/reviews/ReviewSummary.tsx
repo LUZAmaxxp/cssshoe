@@ -53,7 +53,7 @@ export function ReviewSummary({ stats }: { stats: ReviewStats }) {
                 aria-pressed={active}
                 aria-label={ariaLabel}
                 onClick={() => setRating(active ? undefined : star)}
-                className={`grid min-h-11 w-full grid-cols-[1.25rem_1fr_2rem] items-center gap-2 rounded-sm px-1 text-start transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                className={`grid min-h-11 w-full grid-cols-[1.25rem_1fr_2rem] items-center gap-2 rounded-sm px-1 text-start transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                   active ? "bg-brass/15" : "hover:bg-charcoal/[0.035]"
                 }`}
               >

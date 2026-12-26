@@ -19,7 +19,7 @@ export function RatingLink({ average, count }: { average: number; count: number 
     <Link
       href="#reviews"
       aria-label={ariaLabel}
-      className="inline-flex min-h-11 shrink-0 items-center gap-2 text-xs text-charcoal underline decoration-brass/50 underline-offset-4 transition-colors hover:text-brass-dark focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+      className="inline-flex min-h-11 shrink-0 items-center gap-2 text-xs text-charcoal underline decoration-brass/50 underline-offset-4 transition-colors hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
     >
       <Stars rating={average} size={14} />
       <span className="font-medium">{averageLabel}</span>

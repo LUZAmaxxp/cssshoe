@@ -48,7 +48,7 @@ export function TheLook() {
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: reduce ? 0 : 1, delay: reduce ? 0 : 0.15, ease: EASE }}
         >
-          <p className="text-[11px] uppercase tracking-[0.3em] text-brass-dark">
+          <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
             {t("theLook.eyebrow")}
           </p>
           <h2 className="mt-6 font-heading text-5xl leading-[1.05] text-charcoal">
@@ -61,7 +61,7 @@ export function TheLook() {
           ) : null}
           <Link
             href={content.href}
-            className="group mt-9 inline-flex items-center gap-2 bg-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors duration-300 hover:bg-charcoal/85 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 motion-reduce:transition-none"
+            className="group mt-9 inline-flex items-center gap-2 bg-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors duration-300 hover:bg-charcoal/85 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
           >
             {t("theLook.cta")}
             <ArrowRight

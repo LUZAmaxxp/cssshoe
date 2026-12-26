@@ -49,7 +49,7 @@ export function RecentlyViewed({ currentId }: { currentId: string }) {
               )}
             </div>
             <div className="mt-3">
-              <h3 className="text-sm text-charcoal transition-colors group-hover:text-brass-dark">{rp.name}</h3>
+              <h3 className="text-sm text-charcoal transition-colors group-hover:text-brass-ink">{rp.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{rp.price} DH</p>
             </div>
           </Link>

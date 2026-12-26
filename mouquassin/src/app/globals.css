@@ -25,7 +25,8 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
-  --color-destructive: var(--destructive);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -51,6 +52,8 @@
   --color-charcoal: #0d0c0a;
   --color-burgundy: #722f37;
   --color-brass: #c9a876;
+  --color-brass-ink: #7d6238;
+  --color-focus: var(--focus);
 
   /* Admin redesign tokens */
   --color-admin-card: #f7f2ea;
@@ -76,10 +79,12 @@
   --muted-foreground: #5c574f;
   --accent: #722f37;
   --accent-foreground: #f2ede6;
-  --destructive: #dc2626;
+  --danger: #a32218;
+  --danger-tint: #a322181a;
   --border: #d8d0c4;
   --input: #d8d0c4;
-  --ring: #c9a876;
+  --focus: #7d6238;
+  --ring: var(--focus);
   --chart-1: #722f37;
   --chart-2: #c9a876;
   --chart-3: #0d0c0a;
@@ -130,7 +135,7 @@
 }
 
 .admin-shell :focus-visible {
-  outline: 2px solid #c9a876;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

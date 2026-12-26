@@ -186,7 +186,7 @@ export function ReviewList({
                   type="button"
                   onClick={() => setRating(undefined)}
                   aria-label={t("product.reviewsClearOne").replace("{filter}", `${ratingLabel} ★`)}
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-charcoal bg-charcoal px-3 text-xs text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="inline-flex min-h-11 items-center gap-1.5 border border-charcoal bg-charcoal px-3 text-xs text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   {ratingLabel} ★
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function ReviewList({
                   type="button"
                   onClick={() => setTag(undefined)}
                   aria-label={t("product.reviewsClearOne").replace("{filter}", tagLabel)}
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-charcoal bg-charcoal px-3 text-xs text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="inline-flex min-h-11 items-center gap-1.5 border border-charcoal bg-charcoal px-3 text-xs text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   {tagLabel}
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,7 +215,7 @@ export function ReviewList({
             id="review-sort"
             value={sort}
             onChange={(e) => setSort(e.target.value as ReviewSort)}
-            className="h-11 min-w-[170px] appearance-none rounded-full border border-border bg-[#faf7f2] ps-4 pe-9 text-xs text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+            className="h-11 min-w-[170px] appearance-none rounded-full border border-border bg-[#faf7f2] ps-4 pe-9 text-xs text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
           >
             {REVIEW_SORTS.map((option) => (
               <option key={option} value={option}>
@@ -235,7 +235,7 @@ export function ReviewList({
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs uppercase tracking-[0.12em] text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs uppercase tracking-[0.12em] text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
           <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
           {t("product.reviewsSortButton")}
@@ -245,7 +245,7 @@ export function ReviewList({
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs uppercase tracking-[0.12em] text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs uppercase tracking-[0.12em] text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           {t("product.reviewsFilterButton")}
@@ -275,7 +275,7 @@ export function ReviewList({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 inline-flex min-h-11 items-center border border-charcoal px-5 text-[11px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="mt-4 inline-flex min-h-11 items-center border border-charcoal px-5 text-[11px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("product.reviewsClearFilters")}
               </button>
@@ -288,7 +288,7 @@ export function ReviewList({
 
       {filterError && (
         <div
-          className="mt-4 flex flex-wrap items-center gap-3 text-sm text-destructive"
+          className="mt-4 flex flex-wrap items-center gap-3 text-sm text-danger"
           role="alert"
         >
           <span>{filterError}</span>
@@ -303,7 +303,7 @@ export function ReviewList({
       )}
 
       {moreError && (
-        <p className="mt-4 text-sm text-destructive" role="alert">
+        <p className="mt-4 text-sm text-danger" role="alert">
           {moreError}
         </p>
       )}
@@ -314,7 +314,7 @@ export function ReviewList({
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore || isPending}
-            className="inline-flex min-h-[52px] w-full items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.16em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 disabled:opacity-50 md:w-auto"
+            className="inline-flex min-h-[52px] w-full items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.16em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:opacity-50 md:w-auto"
           >
             {loadingMore
               ? t("product.reviewsLoading")
@@ -388,7 +388,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
   }, [open, onClose]);
 
   const pillClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center justify-center border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+    `inline-flex min-h-11 items-center justify-center border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
       active
         ? "border-charcoal bg-charcoal text-cream"
         : "border-border bg-white text-charcoal hover:border-charcoal"
@@ -435,7 +435,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 type="button"
                 aria-label={t("product.reviewsCloseSheet")}
                 onClick={onClose}
-                className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -444,7 +444,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
             <section className="mt-4" aria-labelledby="review-sheet-sort">
               <h3
                 id="review-sheet-sort"
-                className="text-[11px] uppercase tracking-[0.16em] text-brass-dark"
+                className="text-[11px] uppercase tracking-[0.16em] text-brass-ink"
               >
                 {t("product.reviewsSortLabel")}
               </h3>
@@ -466,7 +466,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
             <section className="mt-5" aria-labelledby="review-sheet-rating">
               <h3
                 id="review-sheet-rating"
-                className="text-[11px] uppercase tracking-[0.16em] text-brass-dark"
+                className="text-[11px] uppercase tracking-[0.16em] text-brass-ink"
               >
                 {t("product.reviewsRatingFilter")}
               </h3>
@@ -496,7 +496,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
             <section className="mt-5" aria-labelledby="review-sheet-tag">
               <h3
                 id="review-sheet-tag"
-                className="text-[11px] uppercase tracking-[0.16em] text-brass-dark"
+                className="text-[11px] uppercase tracking-[0.16em] text-brass-ink"
               >
                 {t("product.reviewsTagFilter")}
               </h3>
@@ -526,7 +526,7 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+              className="mt-6 h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {t("product.reviewsDone")}
             </button>

@@ -84,7 +84,7 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
             {suggestion.available ? t("product.sizeAvailable") : t("product.sizeUnavailable")}
           </p>
           {suggestion.available && onSelect && (
-            <button type="button" onClick={() => onSelect(suggestion.recommended)} className="mt-2 text-[11px] uppercase tracking-[0.12em] text-charcoal underline decoration-border underline-offset-4 hover:text-brass-dark">
+            <button type="button" onClick={() => onSelect(suggestion.recommended)} className="mt-2 text-[11px] uppercase tracking-[0.12em] text-charcoal underline decoration-border underline-offset-4 hover:text-brass-ink">
               {t("product.selectSize")} EU {suggestion.recommended}
             </button>
           )}

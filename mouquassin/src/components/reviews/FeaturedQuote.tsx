@@ -15,7 +15,7 @@ export function FeaturedQuote({ review, count }: { review: PublicReview; count: 
   return (
     <div className="mt-6 border-s-2 border-brass bg-[#faf7f2] px-4 py-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-brass-dark">
+        <p className="text-[10px] uppercase tracking-[0.18em] text-brass-ink">
           {t("product.reviewsTopLabel")}
         </p>
         <Stars
@@ -32,7 +32,7 @@ export function FeaturedQuote({ review, count }: { review: PublicReview; count: 
       </div>
       <Link
         href="#reviews"
-        className="mt-2 inline-flex min-h-11 items-center text-xs text-brass-dark underline decoration-brass/50 underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+        className="mt-2 inline-flex min-h-11 items-center text-xs text-brass-ink underline decoration-brass/50 underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
       >
         {t("product.reviewsReadAll").replace("{count}", formatNumber(count, locale))}
       </Link>

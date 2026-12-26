@@ -114,7 +114,7 @@ export function SlotZone({
         const files = event.dataTransfer?.files;
         if (files && files.length > 0) onFilesDropped?.(slot.id, files);
       }}
-      className={`group relative flex h-full min-h-11 w-full min-w-11 cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl p-2 text-center transition-[color,background-color,border-color,opacity] duration-[250ms] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:cursor-wait ${stateClass} ${
+      className={`group relative flex h-full min-h-11 w-full min-w-11 cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl p-2 text-center transition-[color,background-color,border-color,opacity] duration-[250ms] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait ${stateClass} ${
         selected ? "ring-2 ring-charcoal ring-offset-[3px] ring-offset-admin-card" : ""
       } ${dimWhileDragging} ${className}`}
     >

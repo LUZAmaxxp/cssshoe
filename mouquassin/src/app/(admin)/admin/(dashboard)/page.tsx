@@ -57,7 +57,7 @@ const statusConfig: Record<string, { bg: string; dot: string; text: string; labe
   shipped: { bg: "#0d0c0a", dot: "bg-cream", text: "#f2ede6", label: "Shipped" },
   cancelled: {
     bg: "rgba(220,38,38,0.10)",
-    dot: "bg-destructive",
+    dot: "bg-danger",
     text: "#b91c1c",
     label: "Cancelled",
   },
@@ -367,7 +367,7 @@ export default function AdminDashboardPage() {
                 <Card variant={kpi.ink ? "ink" : "default"} className="lift p-6">
                   <div className="flex items-start justify-between gap-3">
                     <p
-                      className={`text-[11px] tracking-[0.15em] uppercase ${kpi.ink ? "text-brass" : "text-brass-dark"}`}
+                      className={`text-[11px] tracking-[0.15em] uppercase ${kpi.ink ? "text-brass" : "text-brass-ink"}`}
                     >
                       {kpi.label}
                     </p>
@@ -414,7 +414,7 @@ export default function AdminDashboardPage() {
                   <h2 className="text-sm font-medium text-charcoal">Recent orders</h2>
                   <Link
                     href="/admin/orders"
-                    className="group relative inline-flex items-center gap-1 text-sm text-admin-muted transition-colors hover:text-brass-dark after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-['']"
+                    className="group relative inline-flex items-center gap-1 text-sm text-admin-muted transition-colors hover:text-brass-ink after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-['']"
                   >
                     View all
                     <ArrowRight
@@ -467,7 +467,7 @@ export default function AdminDashboardPage() {
                   <h2 className="text-sm font-medium text-charcoal">Messages</h2>
                   <Link
                     href="/admin/chat"
-                    className="group relative inline-flex items-center gap-1 text-sm text-admin-muted transition-colors hover:text-brass-dark after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-['']"
+                    className="group relative inline-flex items-center gap-1 text-sm text-admin-muted transition-colors hover:text-brass-ink after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-['']"
                   >
                     Open
                     <ArrowRight

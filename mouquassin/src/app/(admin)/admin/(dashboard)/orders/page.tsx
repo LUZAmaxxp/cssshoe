@@ -29,7 +29,7 @@ const statusStyles: Record<OrderStatus, { dot: string; bg: string; text: string;
     },
     shipped: { dot: "bg-cream", bg: "#0d0c0a", text: "#f2ede6", label: "Shipped" },
     cancelled: {
-      dot: "bg-destructive",
+      dot: "bg-danger",
       bg: "rgba(220,38,38,0.10)",
       text: "#b91c1c",
       label: "Cancelled",
@@ -508,7 +508,7 @@ export default function OrdersPage() {
                     })}
                     {selectedOrder.status === "cancelled" && (
                       <li className="flex items-center gap-2 text-sm">
-                        <span className="h-2 w-2 rounded-full bg-destructive" aria-hidden="true" />
+                        <span className="h-2 w-2 rounded-full bg-danger" aria-hidden="true" />
                         <span className="text-charcoal">Cancelled</span>
                         <span className="ms-auto text-xs text-admin-muted">Current</span>
                       </li>
@@ -536,13 +536,13 @@ export default function OrdersPage() {
                   )}
                   {(["new", "contacted", "confirmed"] as OrderStatus[]).includes(selectedOrder.status as OrderStatus) && (
                     confirmCancel ? (
-                      <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-3">
+                      <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-danger/20 bg-danger/[0.04] p-3">
                         <p className="w-full text-base md:text-xs text-admin-muted">Cancel this order? Stock will be restored.</p>
                         <button
                           type="button"
                           disabled={updatingId === selectedOrder._id}
                           onClick={() => void updateStatus(selectedOrder._id, "cancelled")}
-                          className="press inline-flex min-h-11 items-center rounded-full bg-destructive px-5 text-base md:text-sm text-white hover:bg-destructive/90 disabled:opacity-50"
+                          className="press inline-flex min-h-11 items-center rounded-full bg-danger px-5 text-base md:text-sm text-white hover:bg-danger/90 disabled:opacity-50"
                         >
                           Confirm cancel
                         </button>
@@ -559,7 +559,7 @@ export default function OrdersPage() {
                         type="button"
                         disabled={updatingId === selectedOrder._id}
                         onClick={() => setConfirmCancel(true)}
-                        className="press inline-flex min-h-11 items-center rounded-full border border-destructive/30 px-5 text-base md:text-sm text-destructive hover:bg-destructive/[0.06] disabled:opacity-50"
+                        className="press inline-flex min-h-11 items-center rounded-full border border-danger/30 px-5 text-base md:text-sm text-danger hover:bg-danger/[0.06] disabled:opacity-50"
                       >
                         Cancel order
                       </button>

@@ -43,7 +43,7 @@ export function MessageList({
               }`}
             >
               {!isOwn && (
-                <p className="mb-0.5 text-[10px] font-medium text-brass-dark">{msg.senderName}</p>
+                <p className="mb-0.5 text-[10px] font-medium text-brass-ink">{msg.senderName}</p>
               )}
               <p className="whitespace-pre-wrap break-words text-sm">{msg.content}</p>
               <div

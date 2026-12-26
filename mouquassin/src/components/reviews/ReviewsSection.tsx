@@ -67,7 +67,7 @@ export function ReviewsSection({
         className={`${SECTION_CLASS} mb-16`}
         aria-labelledby="reviews-heading"
       >
-        <p className="text-[11px] uppercase tracking-[0.24em] text-brass-dark">
+        <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">
           {t("product.reviewsEarlyEyebrow")}
         </p>
         <h2 id="reviews-heading" className="mt-3 font-heading text-3xl text-charcoal lg:text-4xl">
@@ -96,7 +96,7 @@ export function ReviewsSection({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.24em] text-brass-dark">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">
             {t("product.customerReviews")}
           </p>
           <h2
@@ -107,7 +107,7 @@ export function ReviewsSection({
           </h2>
         </div>
         <div className="flex max-w-[400px] items-start gap-2 text-[13px] leading-5 text-muted-foreground">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brass-dark" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
           <p>{t("product.reviewsTrustLine")}</p>
         </div>
       </div>

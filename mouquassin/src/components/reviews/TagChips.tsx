@@ -12,7 +12,7 @@ export function TagChips({ tags }: { tags: Record<string, number> }) {
 
   return (
     <div className="mt-6 min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-brass-dark">
+      <p className="text-[11px] uppercase tracking-[0.16em] text-brass-ink">
         {t("product.reviewsCustomersMention")}
       </p>
       <div
@@ -28,7 +28,7 @@ export function TagChips({ tags }: { tags: Record<string, number> }) {
               type="button"
               aria-pressed={active}
               onClick={() => setTag(active ? undefined : key)}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 active
                   ? "border-charcoal bg-charcoal text-cream"
                   : "border-border bg-[#faf7f2] text-charcoal hover:border-charcoal"

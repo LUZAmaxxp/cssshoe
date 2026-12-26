@@ -265,7 +265,7 @@ export function ShopContent({
             {/* Sparse state placeholder */}
             {products.length < 4 && (
               <div className="bg-white rounded-xl border border-dashed border-border flex flex-col items-center justify-center text-center p-8 min-h-[280px]">
-                <PackageOpen className="w-7 h-7 text-brass mb-2.5" />
+                <PackageOpen className="w-7 h-7 text-brass-ink mb-2.5" />
                 <p className="text-sm text-muted-foreground mb-1">{t("shop.moreArriving")}</p>
                 <p className="text-xs text-muted-foreground/70">{t("shop.newStyles")}</p>
               </div>

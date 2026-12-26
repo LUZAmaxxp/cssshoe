@@ -137,7 +137,7 @@ export default function CheckoutPage() {
   ) : null;
 
   const inputClass = (name: keyof CheckoutFormValues) =>
-    `h-12 w-full border bg-white px-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors[name] ? "border-red-500" : "border-border"}`;
+    `h-12 w-full border bg-white px-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-focus ${errors[name] ? "border-red-500" : "border-border"}`;
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212631604905";
 
@@ -283,7 +283,7 @@ export default function CheckoutPage() {
 
                     <div className="mt-4">
                       <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.address")}</label>
-                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-brass ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
+                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-focus ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
                       {errors.address && <p id="err-address" className="mt-1 text-xs text-red-600" role="alert">{t(errors.address.message ?? "checkout.error")}</p>}
                     </div>
                   </div>
@@ -329,7 +329,7 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {error && <p className="mt-5 text-sm text-destructive" role="alert">{error}</p>}
+                {error && <p className="mt-5 text-sm text-danger" role="alert">{error}</p>}
 
                 <ul className="mt-6 space-y-1.5 text-xs text-muted-foreground">
                   {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
@@ -371,7 +371,7 @@ export default function CheckoutPage() {
                 {reassuranceLines.map((line) => <li key={line} className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{line}</li>)}
                 <li className="flex items-start gap-2"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-brass" aria-hidden="true" />{t("checkout.noPayment")}</li>
               </ul>
-              {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
+              {error && <p className="mt-3 text-sm text-danger" role="alert">{error}</p>}
             </div>
           </aside>
 
@@ -392,7 +392,7 @@ export default function CheckoutPage() {
                 </button>
               )}
             </div>
-            {error && step === 2 && <p className="mt-2 text-xs text-destructive" role="alert">{error}</p>}
+            {error && step === 2 && <p className="mt-2 text-xs text-danger" role="alert">{error}</p>}
           </div>
         </form>
       </div>
