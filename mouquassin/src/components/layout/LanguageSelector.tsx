@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useReducedMotion } from "motion/react";
 import { useLocale } from "@/i18n/context";
 import { locales, localeMetadata, Locale } from "@/i18n/config";
 import { assets } from "@/lib/assets";
@@ -21,6 +22,7 @@ const flagEmoji: Record<Locale, string> = {
 export function LanguageSelector() {
   const { setLocale } = useLocale();
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion() ?? false;
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
 
@@ -39,6 +41,10 @@ export function LanguageSelector() {
 
   const handleSelect = (locale: Locale) => {
     setLocale(locale);
+    if (reduceMotion) {
+      setVisible(false);
+      return;
+    }
     setFading(true);
     setTimeout(() => setVisible(false), 400);
   };
@@ -47,12 +53,12 @@ export function LanguageSelector() {
 
   return (
     <div
-      className={`fixed inset-0 z-[200] bg-charcoal flex flex-col items-center justify-center px-6 transition-opacity duration-400 ${
-        fading ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
+      className={`fixed inset-0 z-[200] flex flex-col items-center justify-center bg-charcoal px-6 ${
+        reduceMotion ? "" : "transition-opacity duration-400"
+      } ${fading ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       {/* Brand */}
-      <div className="mb-12 text-center animate-[fadeInUp_0.6s_ease_0.2s_both]">
+      <div className={`mb-12 text-center ${reduceMotion ? "" : "animate-[fadeInUp_0.6s_ease_0.2s_both]"}`}>
         <Image
           src={assets.logo}
           alt="Lyzane"
@@ -80,8 +86,8 @@ export function LanguageSelector() {
           <button
             key={locale}
             onClick={() => handleSelect(locale)}
-            className="group flex items-center gap-4 w-full py-4 px-5 border border-cream/15 hover:border-brass hover:bg-cream/5 transition-all duration-300 animate-[fadeInUp_0.5s_ease_both]"
-            style={{ animationDelay: `${0.4 + i * 0.1}s` }}
+            className={`group flex w-full items-center gap-4 border border-cream/15 px-5 py-4 transition-colors duration-300 hover:border-brass hover:bg-cream/5 ${reduceMotion ? "" : "animate-[fadeInUp_0.5s_ease_both]"}`}
+            style={reduceMotion ? undefined : { animationDelay: `${0.4 + i * 0.1}s` }}
           >
             <span className="text-2xl">{flagEmoji[locale]}</span>
             <div className="text-left">
