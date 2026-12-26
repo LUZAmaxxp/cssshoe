@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter, Tenor_Sans, Noto_Sans_Arabic } from "next/font/google";
 import { ClientProviders } from "@/components/layout/client-providers";
+import { getServerLocale } from "@/i18n/server";
+import { localeMetadata } from "@/i18n/config";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -103,15 +105,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getServerLocale();
+  const dir = localeMetadata[locale].dir;
+
   return (
     <html
-      lang="en"
-      dir="ltr"
+      lang={locale}
+      dir={dir}
       className={`${playfair.variable} ${inter.variable} ${tenorSans.variable} ${notoArabic.variable} h-full antialiased overflow-x-hidden`}
     >
       <head>
