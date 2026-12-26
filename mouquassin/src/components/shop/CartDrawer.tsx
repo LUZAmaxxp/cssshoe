@@ -203,7 +203,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                         <button type="button" aria-label={t("cart.increaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)} className="inline-flex h-11 w-11 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
-                        </button>
                       </div>
                       <button type="button" onClick={() => scheduleRemove(item, index)} className="min-h-11 px-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-transparent underline-offset-4 transition-colors hover:text-charcoal hover:decoration-border focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                         {t("cart.remove")}
