@@ -128,9 +128,9 @@ export function CraftSection({ id }: CraftSectionProps) {
       {/* Text content */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-16 lg:px-24">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+          initial={reduce ? false : { opacity: 0, y: 30 }}
+          animate={reduce || isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.8, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
           className="max-w-md"
         >
           <h2 className="text-2xl md:text-4xl lg:text-5xl font-heading text-cream leading-[1.1] mb-4 md:mb-6">
