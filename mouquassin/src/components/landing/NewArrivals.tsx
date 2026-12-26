@@ -306,7 +306,7 @@ export function NewArrivals() {
                   onClick={() => { setPaused(true); goTo(index); }}
                   aria-label={item.name}
                   aria-current={index === active ? "true" : undefined}
-                  className="flex h-10 w-10 items-center justify-center focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
                 >
                   <span
                     aria-hidden="true"

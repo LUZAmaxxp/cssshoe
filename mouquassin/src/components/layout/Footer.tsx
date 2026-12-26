@@ -37,19 +37,19 @@ export function Footer() {
             <div className="space-y-2">
               <Link
                 href="/shop"
-                className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.shop.allProducts")}
               </Link>
               <Link
                 href="/shop?category=loafers"
-                className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.shop.loafers")}
               </Link>
               <Link
                 href="/shop?category=oxfords"
-                className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.shop.oxfords")}
               </Link>
@@ -64,17 +64,17 @@ export function Footer() {
             <div className="space-y-2">
               <Link
                 href="/#philosophy"
-                className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.help.ourStory")}
               </Link>
               <Link
                 href="/checkout"
-                className="block text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.help.placeOrder")}
               </Link>
-              <p className="block text-xs text-cream/60 md:text-muted-foreground">
+              <p className="flex min-h-11 items-center text-xs text-cream/60 md:text-muted-foreground">
                 {t("footer.help.shipping")}
               </p>
             </div>
@@ -92,10 +92,10 @@ export function Footer() {
               <input
                 type="email"
                 placeholder={t("footer.connected.emailPlaceholder")}
-                className="flex-1 bg-transparent border border-cream/20 md:border-border px-3 py-2 text-base md:text-xs text-cream md:text-charcoal placeholder:text-cream/40 md:placeholder:text-muted-foreground focus:outline-none focus:border-brass transition-colors"
+                className="min-h-11 flex-1 border border-cream/20 bg-transparent px-3 py-2 text-base text-cream placeholder:text-cream/40 transition-colors focus:border-brass focus:outline-none md:border-border md:text-xs md:text-charcoal md:placeholder:text-muted-foreground"
               />
               <button
-                className="bg-cream text-charcoal md:bg-charcoal md:text-cream px-4 py-2 text-[10px] tracking-[0.15em] uppercase hover:bg-brass hover:text-charcoal transition-colors"
+                className="min-h-11 bg-cream px-4 py-2 text-[10px] uppercase tracking-[0.15em] text-charcoal transition-colors hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 md:bg-charcoal md:text-cream"
                 aria-label={t("footer.connected.subscribeButton")}
               >
                 {t("footer.connected.subscribeButton")}
@@ -106,7 +106,7 @@ export function Footer() {
                 href="https://www.instagram.com/lyzane.ma?igsh=Y3l1dHFweXY0MGJz&utm_source=qr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
               >
                 Instagram
               </a>
@@ -114,7 +114,7 @@ export function Footer() {
                 href="https://www.facebook.com/share/1BvUC9CRxt/?mibextid=wwXIfr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-cream/60 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
               >
                 Facebook
               </a>
@@ -130,13 +130,13 @@ export function Footer() {
           <div className="flex gap-6">
             <a
               href="#"
-              className="text-[10px] tracking-[0.15em] uppercase text-cream/40 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+              className="inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.15em] text-cream/40 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
             >
               {t("footer.privacy")}
             </a>
             <a
               href="#"
-              className="text-[10px] tracking-[0.15em] uppercase text-cream/40 md:text-muted-foreground hover:text-cream md:hover:text-charcoal transition-colors no-underline"
+              className="inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.15em] text-cream/40 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
             >
               {t("footer.terms")}
             </a>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getServerT } from "@/i18n/server";
 import { fetchShopPageData, fetchShopFilters } from "@/lib/shop-data";
 import { ShopContent } from "./ShopContent";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface ShopPageProps {
   searchParams: Promise<{
@@ -34,13 +35,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function ShopSkeleton() {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4" aria-busy="true">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="animate-pulse">
-          <div className="aspect-square bg-muted rounded" />
+        <div key={i}>
+          <Skeleton shape="media" />
           <div className="mt-3 space-y-2">
-            <div className="h-3 bg-muted rounded w-1/3" />
-            <div className="h-4 bg-muted rounded w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="h-4 w-2/3" />
           </div>
         </div>
       ))}

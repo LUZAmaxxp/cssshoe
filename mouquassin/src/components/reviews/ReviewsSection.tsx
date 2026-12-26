@@ -12,6 +12,7 @@ import { TagChips } from "./TagChips";
 import { ReviewList } from "./ReviewList";
 import { ReviewCard } from "./ReviewCard";
 import { TopReview } from "./TopReview";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface ReviewsSectionProps {
   productId: string;
@@ -141,23 +142,28 @@ export function ReviewsSectionSkeleton() {
   return (
     <div className={`${SECTION_CLASS} mb-16`} aria-busy="true" aria-live="polite">
       <span className="sr-only">{t("product.reviewsLoading")}</span>
-      <div className="h-3 w-32 animate-pulse bg-border/60" />
-      <div className="mt-4 h-10 w-full max-w-[520px] animate-pulse bg-border/60" />
+      <Skeleton className="h-3 w-32 bg-border/60" />
+      <Skeleton className="mt-4 h-10 w-full max-w-[520px] bg-border/60" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
         <div className="border border-border bg-[#faf7f2] p-5 lg:border-0 lg:bg-transparent lg:p-0">
-          <div className="h-16 w-32 animate-pulse bg-border/60" />
-          <div className="mt-4 h-4 w-40 animate-pulse bg-border/60" />
+          <Skeleton className="h-16 w-32 bg-border/60" />
+          <Skeleton className="mt-4 h-4 w-40 bg-border/60" />
           <div className="mt-6 space-y-2">
             {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-4 w-full animate-pulse bg-border/60" />
+              <Skeleton key={i} className="h-4 w-full bg-border/60" />
             ))}
           </div>
         </div>
         <div className="min-w-0">
-          <div className="h-11 w-full animate-pulse bg-border/60 md:w-56" />
+          <Skeleton className="h-11 w-full bg-border/60 md:w-56" />
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-56 border border-border bg-[#faf7f2]" />
+              <div key={i} className="h-56 border border-border bg-[#faf7f2] p-6">
+                <Skeleton className="h-4 w-28 bg-border/60" />
+                <Skeleton className="mt-4 h-4 w-full bg-border/60" />
+                <Skeleton className="mt-2 h-4 w-5/6 bg-border/60" />
+                <Skeleton className="mt-2 h-4 w-2/3 bg-border/60" />
+              </div>
             ))}
           </div>
         </div>

@@ -75,10 +75,10 @@ export function SearchModal() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="p-2 hover:text-cream transition-colors"
-        aria-label="Search products"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-cream/80 transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+        aria-label={t("search.open")}
       >
-        <Search className="w-4 h-4" />
+        <Search className="w-4 h-4" aria-hidden="true" />
       </button>
 
       {open && (

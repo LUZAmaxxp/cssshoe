@@ -435,7 +435,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                           aria-label={color.name}
                           aria-pressed={isActive}
                           title={color.name}
-                          className={`relative h-10 w-10 rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${isActive ? "ring-2 ring-charcoal ring-offset-2 ring-offset-cream" : "border-border hover:border-charcoal/40"} ${!selectable ? "opacity-35 cursor-not-allowed" : ""}`}
+                          className={`relative h-11 w-11 rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${isActive ? "ring-2 ring-charcoal ring-offset-2 ring-offset-cream" : "border-border hover:border-charcoal/40"} ${!selectable ? "opacity-35 cursor-not-allowed" : ""}`}
                         >
                           <span className="absolute inset-0.5 rounded-full" style={{ backgroundColor: color.hex }} />
                           {!selectable && <span className="absolute inset-0 flex items-center justify-center"><span className="absolute h-px w-[130%] -rotate-45 bg-charcoal/50" /></span>}
@@ -450,7 +450,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                 <div className="mt-8" ref={sizeGridRef}>
                   <div className="flex items-center justify-between gap-4">
                     <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("product.size")}</p>
-                    <button ref={sizeGuideTriggerRef} type="button" onClick={() => setShowSizeGuide(true)} className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                    <button ref={sizeGuideTriggerRef} type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
                       {t("product.sizeGuide")}
                     </button>
                   </div>
@@ -536,7 +536,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                   href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello, please notify me when ${product.name} (size ${selectedSize}) is back in stock.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex text-sm text-burgundy underline decoration-burgundy/30 underline-offset-4"
+                  className="mt-3 inline-flex min-h-11 items-center text-sm text-burgundy underline decoration-burgundy/30 underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
                 >
                   {t("product.notifyWhatsApp")}
                 </a>

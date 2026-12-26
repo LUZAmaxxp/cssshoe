@@ -3,7 +3,12 @@
     "shop": "Boutique",
     "ourStory": "Notre Histoire",
     "craft": "Savoir-faire",
-    "journal": "Journal"
+    "journal": "Journal",
+    "account": "Compte",
+    "cart": "Panier",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "language": "Langue"
   },
   "hero": {
     "exploreCollection": "Découvrir la Collection",
@@ -142,9 +147,14 @@
     "moreArriving": "Bientôt disponible",
     "newStyles": "Nouveaux modèles ajoutés régulièrement",
     "like": "Ajouter aux favoris",
-    "unlike": "Retirer des favoris"
+    "unlike": "Retirer des favoris",
+    "loadMore": "Charger plus",
+    "loading": "Chargement..."
   },
   "search": {
+    "title": "Recherche",
+    "open": "Rechercher des produits",
+    "close": "Fermer la recherche",
     "placeholder": "Rechercher des produits...",
     "searching": "Recherche...",
     "noResults": "Aucun produit trouvé",
