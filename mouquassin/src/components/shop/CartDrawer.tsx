@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCartStore, type CartItem } from "@/stores/cart";
 import { X, Minus, Plus } from "lucide-react";
 import Link from "next/link";
@@ -10,6 +11,7 @@ import { useLocale } from "@/i18n/context";
 import { FREE_DELIVERY_THRESHOLD, WHATSAPP_CONFIRM_BEFORE_SHIP } from "@/lib/store-config";
 import { drawerSpring, EASE } from "@/lib/motion";
 import { FreeDeliveryProgress } from "@/components/motion/FreeDeliveryProgress";
+import { useOverlay } from "@/components/ui/useOverlay";
 
 interface CartDrawerProps {
   open: boolean;
@@ -27,40 +29,17 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const totalItems = useCartStore((s) => s.totalItems);
   const { t } = useLocale();
   const reduce = useReducedMotion() ?? false;
-  const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const desktopPanelRef = useRef<HTMLDivElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
   const [pending, setPending] = useState<PendingRemoval | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const getRoot = () => {
-      const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-panel="true"]'));
-      return nodes.find((n) => n.offsetParent !== null) || nodes[0] || null;
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Tab") {
-        const root = getRoot();
-        if (!root) return;
-        const focusables = Array.from(root.querySelectorAll<HTMLElement>("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")).filter((n) => !n.hasAttribute("disabled"));
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
+  const { dialogProps } = useOverlay({
+    open,
+    onClose,
+    panelRef: [desktopPanelRef, mobilePanelRef],
+  });
 
   const [prevOpen, setPrevOpen] = useState(open);
   if (prevOpen !== open) {
@@ -124,16 +103,16 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
 
   const visibleSuggestion = open && remainingForFreeDelivery > 0 ? suggestion : null;
 
-  const body = (
+  const renderBody = (titleId: string) => (
     <>
       <div className="flex items-center justify-between border-b border-border px-5 py-5">
-        <h2 className="text-[11px] uppercase tracking-[0.2em] text-charcoal">{title}</h2>
-        <button ref={closeRef} onClick={onClose} aria-label={t("cart.closeBag")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-charcoal/5 hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+        <h2 id={titleId} className="text-[11px] uppercase tracking-[0.2em] text-charcoal">{title}</h2>
+        <button onClick={onClose} aria-label={t("cart.closeBag")} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-charcoal/5 hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-5">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">
         {items.length > 0 && (
           <div className="mb-6">
             <FreeDeliveryProgress
@@ -255,7 +234,9 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
     </>
   );
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">
     <AnimatePresence>
@@ -272,26 +253,25 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
 
           {/* Desktop drawer */}
           <m.div
-            ref={panelRef}
+            ref={desktopPanelRef}
             data-cart-panel="true"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("cart.yourBag")}
+            {...dialogProps}
+            aria-labelledby="cart-title-desktop"
             initial={reduce ? { opacity: 0 } : { x: "100%" }}
             animate={reduce ? { opacity: 1 } : { x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: "100%" }}
             transition={reduce ? { duration: 0.15 } : drawerSpring}
             className="fixed inset-y-0 end-0 z-50 hidden w-full max-w-[460px] flex-col bg-[#faf7f2] shadow-2xl md:flex"
           >
-            {body}
+            {renderBody("cart-title-desktop")}
           </m.div>
 
           {/* Mobile bottom sheet */}
           <m.div
+            ref={mobilePanelRef}
             data-cart-panel="true"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("cart.yourBag")}
+            {...dialogProps}
+            aria-labelledby="cart-title-mobile"
             initial={reduce ? { opacity: 0 } : { y: "100%" }}
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: "100%" }}
@@ -307,12 +287,13 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             <div className="flex justify-center pb-1 pt-3 touch-none" onPointerDown={(e) => dragControls.start(e)}>
               <span className="h-1 w-10 rounded-full bg-charcoal/15" aria-hidden="true" />
             </div>
-            {body}
+            {renderBody("cart-title-mobile")}
           </m.div>
         </>
       )}
     </AnimatePresence>
       </MotionConfig>
-    </LazyMotion>
+    </LazyMotion>,
+    document.body
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/i18n/context";
+import { useOverlay } from "@/components/ui/useOverlay";
 
 interface Product {
   _id: string;
@@ -22,27 +24,31 @@ export function SearchModal() {
   const [results, setResults] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { t } = useLocale();
+
+  const closeSearch = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+    setResults([]);
+  }, []);
+
+  const { dialogProps } = useOverlay({
+    open,
+    onClose: closeSearch,
+    panelRef,
+    triggerRef,
+    initialFocusRef: inputRef,
+  });
 
   const goToResults = () => {
     const q = query.trim();
     if (!q) return;
-    setOpen(false);
-    setQuery("");
-    setResults([]);
+    closeSearch();
     router.push(`/shop?search=${encodeURIComponent(q)}`);
   };
-
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-      setTimeout(() => inputRef.current?.focus(), 150);
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -71,101 +77,127 @@ export function SearchModal() {
     };
   }, [query]);
 
+  const searchOverlay =
+    open && typeof document !== "undefined"
+      ? createPortal(
+          <div className="fixed inset-0 z-[150] flex flex-col">
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={t("search.close")}
+              onClick={closeSearch}
+              className="absolute inset-0 h-full w-full cursor-default bg-charcoal/95 backdrop-blur-sm"
+            />
+            <div
+              ref={panelRef}
+              {...dialogProps}
+              aria-labelledby="search-title"
+              className="relative z-[1] mx-auto w-full max-w-xl px-4 pt-4 md:pt-8"
+            >
+              <h2 id="search-title" className="sr-only">
+                {t("search.title")}
+              </h2>
+              {/* Search input */}
+              <div className="flex items-center gap-3 border-b border-cream/15 pb-3">
+                <Search className="w-5 h-5 text-cream/40 flex-shrink-0" aria-hidden="true" />
+                <label htmlFor="site-search-input" className="sr-only">
+                  {t("search.title")}
+                </label>
+                <input
+                  ref={inputRef}
+                  id="site-search-input"
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setQuery(next);
+                    if (!next.trim()) setResults([]);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") goToResults();
+                  }}
+                  placeholder={t("search.placeholder")}
+                  className="flex-1 bg-transparent text-cream text-base placeholder:text-cream/25 focus:outline-none"
+                />
+                <button
+                  onClick={closeSearch}
+                  className="w-8 h-8 flex items-center justify-center text-cream/40 hover:text-cream transition-colors"
+                  aria-label={t("search.close")}
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Results */}
+              <div className="mt-4 max-h-[70vh] overflow-y-auto overscroll-contain">
+                {loading && (
+                  <p className="text-cream/30 text-sm text-center py-12">{t("search.searching")}</p>
+                )}
+
+                {!loading && query.trim() && results.length === 0 && (
+                  <p className="text-cream/30 text-sm text-center py-12">{t("search.noResults")}</p>
+                )}
+
+                {!loading && results.length > 0 && (
+                  <div className="space-y-1">
+                    {results.map((product) => (
+                      <Link
+                        key={product._id}
+                        href={`/shop/${product.slug || product._id}`}
+                        onClick={closeSearch}
+                        className="flex items-center gap-3 p-3 hover:bg-cream/5 transition-colors rounded"
+                      >
+                        <div className="w-11 h-11 bg-cream/5 flex-shrink-0 rounded overflow-hidden">
+                          {product.images[0] ? (
+                            <Image
+                              src={product.images[0]}
+                              alt={product.name}
+                              width={44}
+                              height={44}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-cream/20 text-[10px] font-heading">M</div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-cream text-sm truncate">{product.name}</p>
+                          <p className="text-cream/30 text-[11px]">{product.category}</p>
+                        </div>
+                        <span className="text-cream/50 text-sm flex-shrink-0">{product.price} DH</span>
+                      </Link>
+                    ))}
+                    <button
+                      onClick={goToResults}
+                      className="w-full text-center py-3 mt-2 text-xs tracking-[0.15em] uppercase text-cream/60 hover:text-cream border-t border-cream/10 transition-colors"
+                    >
+                      {t("search.viewAll")}
+                    </button>
+                  </div>
+                )}
+
+                {!query.trim() && (
+                  <p className="text-cream/20 text-sm text-center py-12">{t("search.typeToSearch")}</p>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <>
       <button
+        ref={triggerRef}
         onClick={() => setOpen(true)}
         className="p-2 hover:text-cream transition-colors"
-        aria-label="Search products"
+        aria-label={t("search.open")}
       >
-        <Search className="w-4 h-4" />
+        <Search className="w-4 h-4" aria-hidden="true" />
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-[150] bg-charcoal/95 backdrop-blur-sm flex flex-col">
-          <div className="container mx-auto px-4 pt-4 md:pt-8 max-w-xl">
-            {/* Search input */}
-            <div className="flex items-center gap-3 border-b border-cream/15 pb-3">
-              <Search className="w-5 h-5 text-cream/40 flex-shrink-0" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setQuery(next);
-                  if (!next.trim()) setResults([]);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") goToResults();
-                }}
-                placeholder={t("search.placeholder")}
-                className="flex-1 bg-transparent text-cream text-base placeholder:text-cream/25 focus:outline-none"
-              />
-              <button
-                onClick={() => { setOpen(false); setQuery(""); setResults([]); }}
-                className="w-8 h-8 flex items-center justify-center text-cream/40 hover:text-cream transition-colors"
-                aria-label="Close search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Results */}
-            <div className="mt-4 max-h-[70vh] overflow-y-auto">
-              {loading && (
-                <p className="text-cream/30 text-sm text-center py-12">{t("search.searching")}</p>
-              )}
-
-              {!loading && query.trim() && results.length === 0 && (
-                <p className="text-cream/30 text-sm text-center py-12">{t("search.noResults")}</p>
-              )}
-
-              {!loading && results.length > 0 && (
-                <div className="space-y-1">
-                  {results.map((product) => (
-                    <Link
-                      key={product._id}
-                      href={`/shop/${product.slug || product._id}`}
-                      onClick={() => { setOpen(false); setQuery(""); setResults([]); }}
-                      className="flex items-center gap-3 p-3 hover:bg-cream/5 transition-colors rounded"
-                    >
-                      <div className="w-11 h-11 bg-cream/5 flex-shrink-0 rounded overflow-hidden">
-                        {product.images[0] ? (
-                          <Image
-                            src={product.images[0]}
-                            alt={product.name}
-                            width={44}
-                            height={44}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-cream/20 text-[10px] font-heading">M</div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-cream text-sm truncate">{product.name}</p>
-                        <p className="text-cream/30 text-[11px]">{product.category}</p>
-                      </div>
-                      <span className="text-cream/50 text-sm flex-shrink-0">{product.price} DH</span>
-                    </Link>
-                  ))}
-                  <button
-                    onClick={goToResults}
-                    className="w-full text-center py-3 mt-2 text-xs tracking-[0.15em] uppercase text-cream/60 hover:text-cream border-t border-cream/10 transition-colors"
-                  >
-                    {t("search.viewAll")}
-                  </button>
-                </div>
-              )}
-
-              {!query.trim() && (
-                <p className="text-cream/20 text-sm text-center py-12">{t("search.typeToSearch")}</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {searchOverlay}
     </>
   );
 }

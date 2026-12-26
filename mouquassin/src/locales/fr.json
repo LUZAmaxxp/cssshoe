@@ -145,6 +145,9 @@
     "unlike": "Retirer des favoris"
   },
   "search": {
+    "title": "Recherche",
+    "open": "Rechercher des produits",
+    "close": "Fermer la recherche",
     "placeholder": "Rechercher des produits...",
     "searching": "Recherche...",
     "noResults": "Aucun produit trouvé",

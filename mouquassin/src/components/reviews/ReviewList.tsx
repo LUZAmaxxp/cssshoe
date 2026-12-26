@@ -18,6 +18,7 @@ import { REVIEW_SORTS, formatNumber, type PublicReview, type ReviewSort } from "
 import { REVIEWS_PAGE_SIZE, REVIEW_TAGS } from "@/lib/store-config";
 import { ReviewCard } from "./ReviewCard";
 import { useReviewFilters } from "./ReviewFiltersContext";
+import { useOverlay, type ElementRefLike } from "@/components/ui/useOverlay";
 
 interface ReviewListProps {
   productId: string;
@@ -147,7 +148,6 @@ export function ReviewList({
 
   const closeSheet = useCallback(() => {
     setSheetOpen(false);
-    requestAnimationFrame(() => filterButtonRef.current?.focus());
   }, []);
 
   const countLabel = formatNumber(total, locale);
@@ -326,7 +326,7 @@ export function ReviewList({
         </div>
       )}
 
-      <ReviewFilterSheet open={sheetOpen} onClose={closeSheet} />
+      <ReviewFilterSheet open={sheetOpen} onClose={closeSheet} triggerRef={filterButtonRef} />
     </div>
   );
 }
@@ -340,52 +340,27 @@ function useIsClient() {
   );
 }
 
-function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function ReviewFilterSheet({
+  open,
+  onClose,
+  triggerRef,
+}: {
+  open: boolean;
+  onClose: () => void;
+  triggerRef: ElementRefLike;
+}) {
   const { t, locale } = useLocale();
   const { rating, tag, sort, setRating, setTag, setSort } = useReviewFilters();
   const reduce = useReducedMotion() ?? false;
   const isClient = useIsClient();
   const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus({ preventScroll: true });
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const root = panelRef.current;
-      if (!root) return;
-      const focusables = Array.from(
-        root.querySelectorAll<HTMLElement>(
-          'button:not([disabled]),a[href],select:not([disabled]),textarea:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])'
-        )
-      );
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
+  const { dialogProps } = useOverlay({
+    open,
+    onClose,
+    panelRef,
+    triggerRef,
+  });
 
   const pillClass = (active: boolean) =>
     `inline-flex min-h-11 items-center justify-center border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
@@ -412,9 +387,8 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
           />
           <m.div
             ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("product.reviewsSortAndFilter")}
+            {...dialogProps}
+            aria-labelledby="review-sheet-title"
             initial={reduce ? false : { y: 48, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={
@@ -427,11 +401,10 @@ function ReviewFilterSheet({ open, onClose }: { open: boolean; onClose: () => vo
           >
             <div className="mx-auto h-1 w-10 rounded-full bg-charcoal/15" aria-hidden="true" />
             <div className="mt-3 flex items-center justify-between gap-3">
-              <h2 className="font-heading text-2xl text-charcoal">
+              <h2 id="review-sheet-title" className="font-heading text-2xl text-charcoal">
                 {t("product.reviewsSortAndFilter")}
               </h2>
               <button
-                ref={closeRef}
                 type="button"
                 aria-label={t("product.reviewsCloseSheet")}
                 onClick={onClose}

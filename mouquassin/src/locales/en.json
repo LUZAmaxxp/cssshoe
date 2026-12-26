@@ -145,6 +145,9 @@
     "unlike": "Remove from wishlist"
   },
   "search": {
+    "title": "Search",
+    "open": "Search products",
+    "close": "Close search",
     "placeholder": "Search products...",
     "searching": "Searching...",
     "noResults": "No products found",
