@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { LazyMotion, MotionConfig, domAnimation, m, AnimatePresence, useReducedMotion, useDragControls } from "motion/react";
 import { useLocale } from "@/i18n/context";
+import { Button } from "@/components/ui/Button";
 import { FREE_DELIVERY_THRESHOLD, WHATSAPP_CONFIRM_BEFORE_SHIP } from "@/lib/store-config";
 import { drawerSpring, EASE } from "@/lib/motion";
 import { FreeDeliveryProgress } from "@/components/motion/FreeDeliveryProgress";
@@ -135,11 +136,11 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     <p className="text-xs text-muted-foreground">{visibleSuggestion.price} DH</p>
                   </div>
                   {visibleSuggestion.sizes && visibleSuggestion.sizes.length > 0 ? (
-                    <Link href={`/shop/${visibleSuggestion.slug || visibleSuggestion._id}`} onClick={onClose} className="inline-flex min-h-10 items-center border border-charcoal px-3 text-[10px] uppercase tracking-[0.12em] text-charcoal hover:bg-charcoal hover:text-cream">
+                    <Link href={`/shop/${visibleSuggestion.slug || visibleSuggestion._id}`} onClick={onClose} className="inline-flex min-h-11 items-center border border-charcoal px-3 text-[10px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
                       {t("cart.view")}
                     </Link>
                   ) : (
-                    <button type="button" onClick={() => { ensureItem({productId:visibleSuggestion._id,name:visibleSuggestion.name,price:visibleSuggestion.price,size:"One Size",image:visibleSuggestion.image}); }} className="inline-flex min-h-10 items-center border border-charcoal px-3 text-[10px] uppercase tracking-[0.12em] text-charcoal hover:bg-charcoal hover:text-cream">+</button>
+                    <button type="button" onClick={() => { ensureItem({productId:visibleSuggestion._id,name:visibleSuggestion.name,price:visibleSuggestion.price,size:"One Size",image:visibleSuggestion.image}); }} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-charcoal px-3 text-[10px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("product.addToBag")}>+</button>
                   )}
                 </div>
               </div>
@@ -150,20 +151,20 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
         {pending && (
           <div className="mb-4 flex items-center justify-between gap-4 border border-border bg-cream px-4 py-3 text-sm">
             <span className="text-muted-foreground">{t("cart.remove")} � {pending.item.name}</span>
-            <button type="button" onClick={undoRemove} className="text-[11px] uppercase tracking-[0.14em] text-charcoal underline underline-offset-4">{t("cart.undo")}</button>
+            <button type="button" onClick={undoRemove} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.14em] text-charcoal underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">{t("cart.undo")}</button>
           </div>
         )}
 
         {items.length === 0 ? (
           <div className="py-14 text-center">
             <p className="font-heading text-3xl text-charcoal">{t("cart.empty")}</p>
-            <Link href="/shop" onClick={onClose} className="mt-6 inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream">
+            <Link href="/shop" onClick={onClose} className="mt-6 inline-flex min-h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
               {t("cart.browseCollection")}
             </Link>
             <div className="mt-6 flex justify-center gap-4 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              <Link href="/shop?category=tuxedo" onClick={onClose} className="hover:text-charcoal">Tuxedo</Link>
-              <Link href="/shop?category=moccasin" onClick={onClose} className="hover:text-charcoal">Moccasin</Link>
-              <Link href="/shop?category=accessories" onClick={onClose} className="hover:text-charcoal">Accessories</Link>
+              <Link href="/shop?category=tuxedo" onClick={onClose} className="inline-flex min-h-11 items-center hover:text-charcoal">Tuxedo</Link>
+              <Link href="/shop?category=moccasin" onClick={onClose} className="inline-flex min-h-11 items-center hover:text-charcoal">Moccasin</Link>
+              <Link href="/shop?category=accessories" onClick={onClose} className="inline-flex min-h-11 items-center hover:text-charcoal">Accessories</Link>
             </div>
           </div>
         ) : (
@@ -195,12 +196,12 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-3">
                       <div className="inline-flex items-center border border-border">
-                        <button type="button" aria-label={t("cart.decreaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
-                          <Minus className="h-3.5 w-3.5" />
+                        <button type="button" aria-label={t("cart.decreaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)} className="inline-flex h-11 w-11 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                         <span className="w-8 text-center text-sm text-charcoal" aria-live="polite">{item.quantity}</span>
-                        <button type="button" aria-label={t("cart.increaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)} className="inline-flex h-8 w-8 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
-                          <Plus className="h-3.5 w-3.5" />
+                        <button type="button" aria-label={t("cart.increaseQty").replace("{name}", item.name)} onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)} className="inline-flex h-11 w-11 items-center justify-center text-charcoal transition-colors hover:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
                       <button type="button" onClick={() => scheduleRemove(item, index)} className="min-h-11 px-1 text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-transparent underline-offset-4 transition-colors hover:text-charcoal hover:decoration-border focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
@@ -223,10 +224,10 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{t("cart.deliveryFreeOver").replace("{threshold}", String(FREE_DELIVERY_THRESHOLD))}</p>
           {WHATSAPP_CONFIRM_BEFORE_SHIP && <p className="mt-1 text-xs text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>}
-          <Link href="/checkout" onClick={onClose} className="mt-5 flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+          <Button href="/checkout" onClick={onClose} variant="commit" block className="mt-5">
             {t("cart.checkoutWithTotal").replace("{total}", String(total))}
-          </Link>
-          <button type="button" onClick={onClose} className="mt-3 flex min-h-11 w-full items-center justify-center text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-charcoal">
+          </Button>
+          <button type="button" onClick={onClose} className="mt-3 flex min-h-11 w-full items-center justify-center text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
             {t("cart.continueShopping")}
           </button>
         </div>

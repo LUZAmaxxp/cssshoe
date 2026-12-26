@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { useLocale } from "@/i18n/context";
+import { Button } from "@/components/ui/Button";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { PackageOpen, X } from "lucide-react";
 import type { ShopProduct, Pagination } from "@/lib/types";
@@ -119,7 +120,7 @@ export function ShopContent({
   };
 
   const selectClass =
-    "text-base md:text-xs tracking-[0.1em] uppercase bg-transparent border border-border rounded-full px-3 py-1.5 text-muted-foreground hover:text-charcoal transition-colors focus:outline-none focus:border-charcoal cursor-pointer";
+    "min-h-11 text-base md:text-xs tracking-[0.1em] uppercase bg-transparent border border-border rounded-full px-3 py-2 text-muted-foreground hover:text-charcoal transition-colors focus:outline-none focus:border-charcoal cursor-pointer";
 
   return (
     <>
@@ -129,7 +130,7 @@ export function ShopContent({
           <div className="flex flex-wrap gap-4 md:gap-6 pb-3 border-b border-border">
             <button
               onClick={() => updateParams({ category: "" })}
-              className={`text-xs tracking-[0.1em] uppercase pb-2 transition-colors ${
+              className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
                 !category
                   ? "text-charcoal border-b-2 border-brass -mb-[1px]"
                   : "text-muted-foreground hover:text-charcoal"
@@ -141,7 +142,7 @@ export function ShopContent({
               <button
                 key={cat}
                 onClick={() => updateParams({ category: cat })}
-                className={`text-xs tracking-[0.1em] uppercase pb-2 transition-colors ${
+                className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
                   category === cat
                     ? "text-charcoal border-b-2 border-brass -mb-[1px]"
                     : "text-muted-foreground hover:text-charcoal"
@@ -161,10 +162,10 @@ export function ShopContent({
             “{search}”
             <button
               onClick={() => updateParams({ search: "" })}
-              className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
               aria-label={t("shop.clearSearch")}
             >
-              <X className="w-3 h-3" />
+              <X className="w-3 h-3" aria-hidden="true" />
             </button>
           </span>
         )}
@@ -209,7 +210,7 @@ export function ShopContent({
             onChange={(e) => setMinInput(e.target.value)}
             placeholder={t("shop.priceMin")}
             aria-label={t("shop.priceMin")}
-            className="w-24 text-base md:text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-charcoal placeholder:text-muted-foreground/70 focus:outline-none focus:border-charcoal"
+            className="min-h-11 w-24 rounded-full border border-border bg-transparent px-3 py-2 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none md:text-xs"
           />
           <span className="text-muted-foreground text-xs">–</span>
           <input
@@ -220,11 +221,11 @@ export function ShopContent({
             onChange={(e) => setMaxInput(e.target.value)}
             placeholder={t("shop.priceMax")}
             aria-label={t("shop.priceMax")}
-            className="w-24 text-base md:text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-charcoal placeholder:text-muted-foreground/70 focus:outline-none focus:border-charcoal"
+            className="min-h-11 w-24 rounded-full border border-border bg-transparent px-3 py-2 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none md:text-xs"
           />
           <button
             type="submit"
-            className="text-xs tracking-[0.1em] uppercase text-muted-foreground hover:text-charcoal transition-colors"
+            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
           >
             {t("shop.apply")}
           </button>
@@ -244,7 +245,7 @@ export function ShopContent({
                 size: "",
               });
             }}
-            className="text-xs tracking-[0.1em] uppercase text-charcoal underline underline-offset-4 hover:text-muted-foreground transition-colors"
+            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-charcoal underline underline-offset-4 transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
           >
             {t("shop.clearFilters")}
           </button>
@@ -274,13 +275,15 @@ export function ShopContent({
 
           {hasMore && (
             <div className="flex justify-center mt-8">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="px-8 py-3 text-sm tracking-wider uppercase border border-charcoal text-charcoal hover:bg-charcoal hover:text-white transition-colors disabled:opacity-50"
+                loading={loadingMore}
+                className="px-8"
               >
-                {loadingMore ? "Loading..." : "Load More"}
-              </button>
+                {loadingMore ? t("shop.loading") : t("shop.loadMore")}
+              </Button>
             </div>
           )}
         </>

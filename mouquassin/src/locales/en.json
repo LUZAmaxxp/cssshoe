@@ -3,7 +3,12 @@
     "shop": "Shop",
     "ourStory": "Our Story",
     "craft": "Craft",
-    "journal": "Journal"
+    "journal": "Journal",
+    "account": "Account",
+    "cart": "Shopping cart",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
   },
   "hero": {
     "exploreCollection": "Explore Collection",
@@ -142,7 +147,9 @@
     "moreArriving": "More arriving soon",
     "newStyles": "New styles added regularly",
     "like": "Add to wishlist",
-    "unlike": "Remove from wishlist"
+    "unlike": "Remove from wishlist",
+    "loadMore": "Load More",
+    "loading": "Loading..."
   },
   "search": {
     "title": "Search",
