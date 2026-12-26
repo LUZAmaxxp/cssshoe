@@ -220,7 +220,7 @@ export default function AdminReviewsPage() {
         </div>
 
         {error && (
-          <p className="mt-6 text-sm text-destructive" role="alert">
+          <p className="mt-6 text-sm text-danger" role="alert">
             {error}
           </p>
         )}

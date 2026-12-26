@@ -58,7 +58,7 @@ export function OrderConfirmation({ order, locale }: Props) {
             <DrawCheck className="h-[72px] w-[72px]" />
           </div>
           {block(0.3, "mt-8", (
-            <p className="text-[11px] uppercase tracking-[0.24em] text-brass-dark">{t("order.received").replace("{id}", shortId)}</p>
+            <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">{t("order.received").replace("{id}", shortId)}</p>
           ))}
           {block(0.4, "mt-4", (
             <h1 className="font-heading text-4xl leading-[1.1] text-charcoal md:text-5xl">

@@ -55,7 +55,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
             transition={{ duration: reduce ? 0 : 1, ease: [0.25, 0.1, 0.25, 1] }}
             className="w-full lg:flex-none lg:max-w-[420px]"
           >
-            <p className="text-[11px] uppercase tracking-[0.3em] text-brass-dark">
+            <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
               {lt("artOfShoe.subtitle")}
             </p>
             <h2 className="mt-6 font-heading text-4xl leading-[1.05] text-charcoal md:text-6xl">
@@ -66,7 +66,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
             </p>
             <Link
               href="/shop"
-              className="group mt-9 inline-flex items-center gap-2 border border-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+              className="group mt-9 inline-flex items-center gap-2 border border-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {lt("artOfShoe.cta")}
               <ArrowRight

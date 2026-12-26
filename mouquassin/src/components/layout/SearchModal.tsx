@@ -121,7 +121,7 @@ export function SearchModal() {
                 />
                 <button
                   onClick={closeSearch}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cream/40 transition-colors hover:bg-cream/10 hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cream/40 transition-colors hover:bg-cream/10 hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                   aria-label={t("search.close")}
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
@@ -145,7 +145,7 @@ export function SearchModal() {
                         key={product._id}
                         href={`/shop/${product.slug || product._id}`}
                         onClick={closeSearch}
-                        className="flex min-h-11 items-center gap-3 p-3 hover:bg-cream/5 transition-colors rounded focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                        className="flex min-h-11 items-center gap-3 p-3 hover:bg-cream/5 transition-colors rounded focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                       >
                         <div className="w-11 h-11 bg-cream/5 flex-shrink-0 rounded overflow-hidden">
                           {product.images[0] ? (
@@ -169,7 +169,7 @@ export function SearchModal() {
                     ))}
                     <button
                       onClick={goToResults}
-                      className="mt-2 flex min-h-11 w-full items-center justify-center border-t border-cream/10 py-3 text-xs tracking-[0.15em] uppercase text-cream/60 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                      className="mt-2 flex min-h-11 w-full items-center justify-center border-t border-cream/10 py-3 text-xs tracking-[0.15em] uppercase text-cream/60 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                     >
                       {t("search.viewAll")}
                     </button>
@@ -191,7 +191,7 @@ export function SearchModal() {
       <button
         ref={triggerRef}
         onClick={() => setOpen(true)}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-cream/80 transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-cream/80 transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         aria-label={t("search.open")}
       >
         <Search className="w-4 h-4" aria-hidden="true" />

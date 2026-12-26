@@ -182,7 +182,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
               </h2>
               <button
                 onClick={closeLightbox}
-                className="pointer-events-auto fixed right-4 top-4 z-[101] flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="pointer-events-auto fixed right-4 top-4 z-[101] flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 aria-label={t("gallery.closeGallery")}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -194,10 +194,10 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
               </div>
               {count > 1 && (
                 <>
-                  <button onClick={prev} className="pointer-events-auto fixed left-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("gallery.previousImage")}>
+                  <button onClick={prev} className="pointer-events-auto fixed left-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("gallery.previousImage")}>
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
-                  <button onClick={next} className="pointer-events-auto fixed right-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("gallery.nextImage")}>
+                  <button onClick={next} className="pointer-events-auto fixed right-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("gallery.nextImage")}>
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
                   <div className="fixed bottom-6 left-1/2 z-[101] -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-xs tracking-[0.12em] text-white" dir="ltr">
@@ -232,7 +232,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                 onClick={() => go(i)}
                 aria-label={t("gallery.imageN").replace("{n}", String(i + 1))}
                 aria-current={i === safeSelected ? "true" : undefined}
-                className={`relative aspect-[4/5] w-[72px] overflow-hidden border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${i === safeSelected ? "border-charcoal" : "border-transparent opacity-60 hover:opacity-100"}`}
+                className={`relative aspect-[4/5] w-[72px] overflow-hidden border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${i === safeSelected ? "border-charcoal" : "border-transparent opacity-60 hover:opacity-100"}`}
               >
                 <Image src={img} alt="" fill className="object-cover" sizes="72px" />
               </button>
@@ -246,7 +246,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
           <button
             type="button"
             onClick={() => setFullscreen(true)}
-            className="absolute inset-0 z-[1] cursor-zoom-in focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-[-4px]"
+            className="absolute inset-0 z-[1] cursor-zoom-in focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-4px]"
             aria-label={t("gallery.openGallery")}
           >
             <span className="sr-only">Open image gallery</span>
@@ -283,7 +283,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
           <button
             type="button"
             onClick={() => setFullscreen(true)}
-            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream/92 text-charcoal shadow-sm transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream/92 text-charcoal shadow-sm transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             aria-label={t("gallery.zoomImage")}
           >
             <ZoomIn className="h-4 w-4" />
@@ -303,7 +303,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
               <div key={img + i} className="relative aspect-[4/5] w-full shrink-0 snap-center">
                 <button
                   type="button"
-                  className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-[-4px]"
+                  className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-4px]"
                   onClick={() => { setSelected(i); setFullscreen(true); }}
                   aria-label={t("gallery.openImage").replace("{n}", String(i + 1))}
                 />
@@ -327,7 +327,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                   onClick={() => scrollToMobile(i)}
                   aria-label={t("gallery.goToImage").replace("{n}", String(i + 1))}
                   aria-current={i === safeSelected ? "true" : undefined}
-                  className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   <span className={`h-1.5 rounded-full transition-all duration-300 ${i === safeSelected ? "w-[18px] bg-charcoal" : "w-1.5 bg-charcoal/35"}`} />
                 </button>

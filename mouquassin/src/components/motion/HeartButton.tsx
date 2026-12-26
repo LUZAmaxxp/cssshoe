@@ -21,7 +21,7 @@ export function HeartButton({ liked, onToggle, label, className = "", size = "lg
       onClick={onToggle}
       aria-label={label}
       aria-pressed={liked}
-      className={`relative inline-flex ${box} shrink-0 items-center justify-center border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+      className={`relative inline-flex ${box} shrink-0 items-center justify-center border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
         liked
           ? "border-burgundy/40 bg-burgundy/[0.05] text-burgundy"
           : "border-charcoal text-charcoal hover:bg-charcoal hover:text-cream"

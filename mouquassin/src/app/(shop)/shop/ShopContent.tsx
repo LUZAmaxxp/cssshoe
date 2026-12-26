@@ -130,7 +130,7 @@ export function ShopContent({
           <div className="flex flex-wrap gap-4 md:gap-6 pb-3 border-b border-border">
             <button
               onClick={() => updateParams({ category: "" })}
-              className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+              className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 !category
                   ? "text-charcoal border-b-2 border-brass -mb-[1px]"
                   : "text-muted-foreground hover:text-charcoal"
@@ -142,7 +142,7 @@ export function ShopContent({
               <button
                 key={cat}
                 onClick={() => updateParams({ category: cat })}
-                className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                   category === cat
                     ? "text-charcoal border-b-2 border-brass -mb-[1px]"
                     : "text-muted-foreground hover:text-charcoal"
@@ -162,7 +162,7 @@ export function ShopContent({
             “{search}”
             <button
               onClick={() => updateParams({ search: "" })}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               aria-label={t("shop.clearSearch")}
             >
               <X className="w-3 h-3" aria-hidden="true" />
@@ -225,7 +225,7 @@ export function ShopContent({
           />
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
           >
             {t("shop.apply")}
           </button>
@@ -245,7 +245,7 @@ export function ShopContent({
                 size: "",
               });
             }}
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-charcoal underline underline-offset-4 transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-charcoal underline underline-offset-4 transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
           >
             {t("shop.clearFilters")}
           </button>
@@ -266,7 +266,7 @@ export function ShopContent({
             {/* Sparse state placeholder */}
             {products.length < 4 && (
               <div className="bg-white rounded-xl border border-dashed border-border flex flex-col items-center justify-center text-center p-8 min-h-[280px]">
-                <PackageOpen className="w-7 h-7 text-brass mb-2.5" />
+                <PackageOpen className="w-7 h-7 text-brass-ink mb-2.5" />
                 <p className="text-sm text-muted-foreground mb-1">{t("shop.moreArriving")}</p>
                 <p className="text-xs text-muted-foreground/70">{t("shop.newStyles")}</p>
               </div>

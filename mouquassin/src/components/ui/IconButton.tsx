@@ -118,7 +118,7 @@ export function IconButton({
       aria-pressed={typeof pressed === "boolean" ? pressed : undefined}
       disabled={disabled}
       className={[
-        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40",
         variantClass,
         className || "",
       ]

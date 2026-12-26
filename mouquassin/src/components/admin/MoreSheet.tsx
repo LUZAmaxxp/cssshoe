@@ -113,7 +113,7 @@ export function MoreSheet({ open, onClose }: MoreSheetProps) {
                     onClick={onClose}
                     className="flex min-h-11 items-center gap-3 rounded-2xl px-4 text-sm text-charcoal hover:bg-white/50"
                   >
-                    <Icon className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+                    <Icon className="h-4 w-4 text-brass-ink" aria-hidden="true" />
                     {item.label}
                   </Link>
                 );
@@ -123,7 +123,7 @@ export function MoreSheet({ open, onClose }: MoreSheetProps) {
                 onClick={() => signOut({ callbackUrl: "/admin/login" })}
                 className="flex min-h-11 items-center gap-3 rounded-2xl px-4 text-sm text-charcoal hover:bg-white/50"
               >
-                <LogOut className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+                <LogOut className="h-4 w-4 text-brass-ink" aria-hidden="true" />
                 Sign out
               </button>
             </div>

@@ -49,7 +49,7 @@ export const Field = forwardRef<
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   const controlBase =
-    "w-full border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 transition-colors duration-300 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 md:text-sm";
+    "w-full border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 transition-colors duration-300 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 md:text-sm";
   const controlState = error
     ? "border-red-600 bg-red-50/30"
     : "border-border hover:border-charcoal/40";

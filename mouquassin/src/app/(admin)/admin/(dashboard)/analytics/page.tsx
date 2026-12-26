@@ -225,8 +225,8 @@ export default function AnalyticsPage() {
             className={`admin-arc lift p-5 ${index === 0 ? "bg-charcoal text-cream" : ""}`}
             style={staggerDelay(index)}
           >
-            <stat.icon className={`mb-4 h-4 w-4 ${index === 0 ? "text-brass" : "text-brass-dark"}`} aria-hidden="true" />
-            <p className={`text-[11px] tracking-[0.15em] uppercase ${index === 0 ? "text-brass" : "text-brass-dark"}`}>
+            <stat.icon className={`mb-4 h-4 w-4 ${index === 0 ? "text-brass" : "text-brass-ink"}`} aria-hidden="true" />
+            <p className={`text-[11px] tracking-[0.15em] uppercase ${index === 0 ? "text-brass" : "text-brass-ink"}`}>
               {stat.label}
             </p>
             <p className={`mt-2 text-3xl font-medium ${index === 0 ? "text-brass" : "text-charcoal"}`}>
@@ -323,7 +323,7 @@ export default function AnalyticsPage() {
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(6, 45)}>
           <div className="mb-5 flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+            <ShoppingBag className="h-4 w-4 text-brass-ink" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-medium text-charcoal">Most purchased products</h2>
               <p className="mt-1 text-xs text-admin-muted">By quantity sold (excluding cancelled orders)</p>
@@ -382,7 +382,7 @@ export default function AnalyticsPage() {
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(8, 45)}>
           <div className="mb-5 flex items-center gap-2">
-            <Users className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+            <Users className="h-4 w-4 text-brass-ink" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-medium text-charcoal">Traffic sources</h2>
               <p className="mt-1 text-xs text-admin-muted">Where visitors came from (last 30 days)</p>
@@ -439,7 +439,7 @@ export default function AnalyticsPage() {
 
         <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(10, 45)}>
           <div className="mb-5 flex items-center gap-2">
-            <Clock3 className="h-4 w-4 text-brass-dark" aria-hidden="true" />
+            <Clock3 className="h-4 w-4 text-brass-ink" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-medium text-charcoal">Longest time on page</h2>
               <p className="mt-1 text-xs text-admin-muted">Average active time (last 30 days)</p>

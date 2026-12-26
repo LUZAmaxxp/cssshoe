@@ -67,7 +67,7 @@ export function Promise() {
                       href={benefit.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block h-full border border-border bg-admin-card p-8 transition-colors duration-300 hover:border-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 motion-reduce:transition-none"
+                      className="block h-full border border-border bg-admin-card p-8 transition-colors duration-300 hover:border-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
                     >
                       <h3 className="font-heading text-[22px] leading-snug text-charcoal">
                         {title}

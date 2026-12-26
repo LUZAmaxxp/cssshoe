@@ -92,10 +92,10 @@ export function Footer() {
               <input
                 type="email"
                 placeholder={t("footer.connected.emailPlaceholder")}
-                className="min-h-11 flex-1 border border-cream/20 bg-transparent px-3 py-2 text-base text-cream placeholder:text-cream/40 transition-colors focus:border-brass focus:outline-none md:border-border md:text-xs md:text-charcoal md:placeholder:text-muted-foreground"
+                className="min-h-11 flex-1 border border-cream/20 bg-transparent px-3 py-2 text-base text-cream placeholder:text-cream/40 transition-colors focus:border-focus focus:outline-none md:border-border md:text-xs md:text-charcoal md:placeholder:text-muted-foreground"
               />
               <button
-                className="min-h-11 bg-cream px-4 py-2 text-[10px] uppercase tracking-[0.15em] text-charcoal transition-colors hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 md:bg-charcoal md:text-cream"
+                className="min-h-11 bg-cream px-4 py-2 text-[10px] uppercase tracking-[0.15em] text-charcoal transition-colors hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:bg-charcoal md:text-cream"
                 aria-label={t("footer.connected.subscribeButton")}
               >
                 {t("footer.connected.subscribeButton")}

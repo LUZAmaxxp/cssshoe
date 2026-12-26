@@ -362,7 +362,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
 
             <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-brass-dark">{product.category}</p>
+                <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">{product.category}</p>
                 {ratingLink}
               </div>
               <h1 className="mt-4 font-heading text-4xl leading-[1.05] text-charcoal lg:text-5xl">{product.name}</h1>
@@ -422,7 +422,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                           aria-label={color.name}
                           aria-pressed={isActive}
                           title={color.name}
-                          className={`relative h-11 w-11 rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${isActive ? "ring-2 ring-charcoal ring-offset-2 ring-offset-cream" : "border-border hover:border-charcoal/40"} ${!selectable ? "opacity-35 cursor-not-allowed" : ""}`}
+                          className={`relative h-11 w-11 rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${isActive ? "ring-2 ring-charcoal ring-offset-2 ring-offset-cream" : "border-border hover:border-charcoal/40"} ${!selectable ? "opacity-35 cursor-not-allowed" : ""}`}
                         >
                           <span className="absolute inset-0.5 rounded-full" style={{ backgroundColor: color.hex }} />
                           {!selectable && <span className="absolute inset-0 flex items-center justify-center"><span className="absolute h-px w-[130%] -rotate-45 bg-charcoal/50" /></span>}
@@ -437,7 +437,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                 <div className="mt-8" ref={sizeGridRef}>
                   <div className="flex items-center justify-between gap-4">
                     <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("product.size")}</p>
-                    <button ref={sizeGuideTriggerRef} type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                    <button ref={sizeGuideTriggerRef} type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                       {t("product.sizeGuide")}
                     </button>
                   </div>
@@ -459,7 +459,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                           aria-pressed={selected}
                           aria-label={available ? t("product.sizeOption").replace("{size}", size) : t("product.sizeUnavailable").replace("{size}", size)}
                           onClick={() => { if (!available) return; setSelectedSize(size); setShowSizeError(false); }}
-                          className={`h-[52px] border text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                          className={`h-[52px] border text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                             !available
                               ? "cursor-not-allowed border-border bg-charcoal/[0.04] text-charcoal/30 line-through"
                               : selected
@@ -479,7 +479,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                       <p role="alert" className="text-xs text-burgundy">{t("product.selectSize")}</p>
                     )}
                     {!showSizeError && lowStock && selectedSize && (
-                      <p className="text-xs text-brass-dark">{t("product.lowStock").replace("{count}", String(lowStock)).replace("{size}", selectedSize)}</p>
+                      <p className="text-xs text-brass-ink">{t("product.lowStock").replace("{count}", String(lowStock)).replace("{size}", selectedSize)}</p>
                     )}
                   </div>
                 </div>
@@ -503,7 +503,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                   type="button"
                   onClick={handleBuyNow}
                   disabled={soldOut}
-                  className="h-[52px] w-full border border-charcoal text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="h-[52px] w-full border border-charcoal text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   {t("product.buyNow")}
                 </button>
@@ -523,7 +523,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                   href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello, please notify me when ${product.name} (size ${selectedSize}) is back in stock.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-11 items-center text-sm text-burgundy underline decoration-burgundy/30 underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="mt-3 inline-flex min-h-11 items-center text-sm text-burgundy underline decoration-burgundy/30 underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   {t("product.notifyWhatsApp")}
                 </a>
@@ -582,7 +582,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                       )}
                     </div>
                     <div className="mt-3">
-                      <h3 className="text-sm text-charcoal transition-colors group-hover:text-brass-dark">{rp.name}</h3>
+                      <h3 className="text-sm text-charcoal transition-colors group-hover:text-brass-ink">{rp.name}</h3>
                       <p className="mt-1 text-sm text-muted-foreground">{rp.price} DH</p>
                     </div>
                   </Link>
@@ -627,7 +627,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
           >
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <h3 id="size-guide-title" className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("product.sizeGuide")}</h3>
-              <button type="button" onClick={closeSizeGuide} aria-label={t("product.closeSizeGuide")} className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+              <button type="button" onClick={closeSizeGuide} aria-label={t("product.closeSizeGuide")} className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                 <span aria-hidden="true" className="text-2xl leading-none">&times;</span>
               </button>
             </div>

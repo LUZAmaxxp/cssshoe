@@ -35,10 +35,10 @@ const stepFields: (keyof ProductFormValues)[][] = [
 ];
 
 const inputClass =
-  "w-full border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass transition-colors";
+  "w-full border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-focus/40 focus:border-focus transition-colors";
 
 const inputClassInvalid =
-  "w-full border border-burgundy rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-burgundy transition-colors";
+  "w-full border border-burgundy rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-focus/40 focus:border-burgundy transition-colors";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -723,7 +723,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                             addSizeToColor(activeColorIdx);
                           }
                         }}
-                        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass transition-colors"
+                        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-focus/40 focus:border-focus transition-colors"
                         placeholder="e.g. 42"
                         {...register(`colors.${activeColorIdx}.sizeInput`)}
                       />

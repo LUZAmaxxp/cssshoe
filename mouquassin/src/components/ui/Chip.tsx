@@ -26,10 +26,10 @@ export function Chip({
   ...props
 }: ChipProps) {
   const base =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-xs transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40";
+    "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-xs transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40";
   const styles = pressed
     ? variant === "tag"
-      ? "border-brass bg-brass/15 text-brass-dark"
+      ? "border-brass bg-brass/15 text-brass-ink"
       : "border-charcoal bg-charcoal text-cream"
     : "border-border bg-transparent text-charcoal hover:border-charcoal/40 hover:bg-white/50";
 

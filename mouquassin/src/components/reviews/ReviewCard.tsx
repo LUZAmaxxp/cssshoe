@@ -22,7 +22,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
     <article
       id={`review-${review._id}`}
       tabIndex={-1}
-      className="flex min-w-0 flex-col border border-border bg-[#faf7f2] p-6 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+      className="flex min-w-0 flex-col border border-border bg-[#faf7f2] p-6 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
     >
       <div className="flex items-center justify-between gap-3">
         <Stars rating={review.rating} size={15} ariaLabel={starsAria} />
@@ -43,7 +43,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className="-ms-1 mt-1 inline-flex min-h-11 items-center px-1 text-xs text-brass-dark underline decoration-brass/50 underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 md:hidden"
+          className="-ms-1 mt-1 inline-flex min-h-11 items-center px-1 text-xs text-brass-ink underline decoration-brass/50 underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:hidden"
         >
           {expanded ? t("product.reviewsShowLess") : t("product.reviewsReadMore")}
         </button>
@@ -64,7 +64,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
 
       {review.reply?.text && (
         <div className="mt-4 border-s-2 border-brass bg-cream px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-brass-dark">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-brass-ink">
             {t("product.reviewsReplyFrom")}
           </p>
           <p className="mt-1.5 text-sm leading-6 text-charcoal">{review.reply.text}</p>

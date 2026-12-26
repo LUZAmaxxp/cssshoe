@@ -102,7 +102,7 @@ export function CategoryTriptych() {
             >
               <Link
                 href={category.href}
-                className="group relative block aspect-[4/5] overflow-hidden bg-[#e8e2d8] focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-4"
+                className="group relative block aspect-[4/5] overflow-hidden bg-[#e8e2d8] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4"
               >
                 <LandingImage
                   src={media[`category-${category.id}`]?.url || category.image}
@@ -148,7 +148,7 @@ export function CategoryTriptych() {
               onClick={() => goTo(index)}
               aria-label={lt(category.labelKey)}
               aria-current={index === activeIndex ? "true" : undefined}
-              className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+              className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               <span
                 aria-hidden="true"

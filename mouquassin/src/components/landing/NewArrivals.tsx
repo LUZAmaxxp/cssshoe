@@ -191,7 +191,7 @@ export function NewArrivals() {
       >
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.3em] text-brass-dark">
+            <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
               {lt("newArrivals.eyebrow")}
             </p>
             <h2 className="mt-4 font-heading text-4xl leading-[1.05] text-charcoal md:text-5xl">
@@ -205,7 +205,7 @@ export function NewArrivals() {
                 type="button"
                 onClick={() => { setPaused(true); goTo(active - 1); }}
                 aria-label="Previous"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
@@ -213,7 +213,7 @@ export function NewArrivals() {
                 type="button"
                 onClick={() => { setPaused(true); goTo(active + 1); }}
                 aria-label="Next"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
@@ -259,7 +259,7 @@ export function NewArrivals() {
                       href={item.href}
                       aria-label={item.name}
                       onClick={() => setActiveIndex(index)}
-                      className="group block focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-4"
+                      className="group block focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4"
                     >
                       <div className="relative aspect-[4/5] overflow-hidden bg-[#e8e2d8]">
                         <LandingImage
@@ -284,7 +284,7 @@ export function NewArrivals() {
                             </p>
                           )}
                         </div>
-                        <span className={`mt-1 hidden text-[11px] tracking-[0.18em] text-brass-dark transition-opacity duration-500 md:block ${isActive ? "opacity-100" : "opacity-0"}`}>
+                        <span className={`mt-1 hidden text-[11px] tracking-[0.18em] text-brass-ink transition-opacity duration-500 md:block ${isActive ? "opacity-100" : "opacity-0"}`}>
                           {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>
@@ -306,7 +306,7 @@ export function NewArrivals() {
                   onClick={() => { setPaused(true); goTo(index); }}
                   aria-label={item.name}
                   aria-current={index === active ? "true" : undefined}
-                  className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   <span
                     aria-hidden="true"
@@ -333,7 +333,7 @@ export function NewArrivals() {
         <div className="mt-12 flex justify-center md:justify-start">
           <Link
             href="/shop"
-            className="group inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:border-charcoal hover:text-brass-dark focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 motion-reduce:transition-none"
+            className="group inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:border-charcoal hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
           >
             {lt("newArrivals.cta")}
             <ArrowRight

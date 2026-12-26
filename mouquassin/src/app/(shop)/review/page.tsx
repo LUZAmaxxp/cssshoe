@@ -264,7 +264,7 @@ function ReviewPageInner() {
             >
               {t("review.title")}
             </h1>
-            <p className="mt-4 text-sm text-destructive" role="alert">
+            <p className="mt-4 text-sm text-danger" role="alert">
               {t("review.invalid")}
             </p>
           </div>
@@ -322,13 +322,13 @@ function ReviewPageInner() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("review.shareWhatsapp")}
               </a>
               <Link
                 href="/shop"
-                className="inline-flex h-[52px] items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="inline-flex h-[52px] items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("review.browseCollection")}
               </Link>
@@ -431,9 +431,9 @@ function ReviewPageInner() {
                     tabIndex={rating ? (selected ? 0 : -1) : n === 1 ? 0 : -1}
                     onClick={() => selectRating(n)}
                     onKeyDown={(e) => onStarKeyDown(e, n)}
-                    className={`flex h-[52px] w-[52px] items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                    className={`flex h-[52px] w-[52px] items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                       active
-                        ? "border-brass bg-brass/15 text-brass"
+                        ? "border-brass bg-brass/15 text-brass-ink"
                         : "border-border bg-white text-brass/40 hover:border-brass/70"
                     }`}
                   >
@@ -449,7 +449,7 @@ function ReviewPageInner() {
             </div>
             <div className="mt-2 min-h-5 text-sm">
               {errors.rating ? (
-                <p id="rating-error" className="text-destructive" role="alert">
+                <p id="rating-error" className="text-danger" role="alert">
                   {errors.rating}
                 </p>
               ) : (
@@ -487,7 +487,7 @@ function ReviewPageInner() {
                     tabIndex={fit ? (selected ? 0 : -1) : index === 0 ? 0 : -1}
                     onClick={() => setFit(selected ? null : value)}
                     onKeyDown={(e) => onFitKeyDown(e, index)}
-                    className={`min-h-12 border px-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                    className={`min-h-12 border px-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                       selected
                         ? "border-charcoal bg-charcoal text-cream"
                         : "border-border bg-white text-charcoal hover:border-charcoal"
@@ -526,7 +526,7 @@ function ReviewPageInner() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleTag(tag)}
-                    className={`min-h-11 border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                    className={`min-h-11 border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                       active
                         ? "border-charcoal bg-charcoal text-cream"
                         : "border-border bg-white text-charcoal hover:border-charcoal"
@@ -543,7 +543,7 @@ function ReviewPageInner() {
           <div>
             <label htmlFor="review-text" className="mb-1.5 block text-sm text-charcoal">
               {t("review.text")}{" "}
-              <span className="text-destructive" aria-hidden="true">
+              <span className="text-danger" aria-hidden="true">
                 *
               </span>
             </label>
@@ -562,12 +562,12 @@ function ReviewPageInner() {
               placeholder={t("review.textPlaceholder")}
               aria-invalid={Boolean(errors.text)}
               aria-describedby={errors.text ? "text-error text-counter" : "text-counter"}
-              className="min-h-[140px] w-full border border-border bg-white px-3.5 py-3 text-base leading-7 text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+              className="min-h-[140px] w-full border border-border bg-white px-3.5 py-3 text-base leading-7 text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             />
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <div className="min-h-5 text-xs">
                 {errors.text && (
-                  <p id="text-error" className="text-destructive" role="alert">
+                  <p id="text-error" className="text-danger" role="alert">
                     {errors.text}
                   </p>
                 )}
@@ -585,7 +585,7 @@ function ReviewPageInner() {
             <div>
               <label htmlFor="review-name" className="mb-1.5 block text-sm text-charcoal">
                 {t("review.name")}{" "}
-                <span className="text-destructive" aria-hidden="true">
+                <span className="text-danger" aria-hidden="true">
                   *
                 </span>
               </label>
@@ -604,10 +604,10 @@ function ReviewPageInner() {
                 placeholder={t("review.namePlaceholder")}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "name-error" : undefined}
-                className="h-12 w-full border border-border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="h-12 w-full border border-border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               />
               {errors.name && (
-                <p id="name-error" className="mt-1.5 text-xs text-destructive" role="alert">
+                <p id="name-error" className="mt-1.5 text-xs text-danger" role="alert">
                   {errors.name}
                 </p>
               )}
@@ -624,7 +624,7 @@ function ReviewPageInner() {
                 maxLength={80}
                 autoComplete="address-level2"
                 placeholder={t("review.cityPlaceholder")}
-                className="h-12 w-full border border-border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                className="h-12 w-full border border-border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               />
             </div>
           </div>
@@ -637,14 +637,14 @@ function ReviewPageInner() {
           {/* Single responsive submit area: fixed bar on mobile, inline on desktop */}
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-cream/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur-sm md:static md:mt-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
             {formError && (
-              <p className="mb-2 text-sm text-destructive md:mb-3" role="alert">
+              <p className="mb-2 text-sm text-danger md:mb-3" role="alert">
                 {formError}
               </p>
             )}
             <button
               type="submit"
               disabled={submitting}
-              className="h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+              className="h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {submitting ? t("review.submitting") : t("review.submit")}
             </button>

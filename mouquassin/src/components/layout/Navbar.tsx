@@ -114,7 +114,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
               <div className="flex items-center gap-8 text-[11px] uppercase tracking-[0.15em] text-cream/70">
                 {navLinks.map((link) => (
-                  <Link key={link.label + link.href} href={link.href} className="inline-flex min-h-11 items-center text-cream/70 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+                  <Link key={link.label + link.href} href={link.href} className="inline-flex min-h-11 items-center text-cream/70 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                     {link.label}
                   </Link>
                 ))}
@@ -122,13 +122,13 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
               <div className="flex items-center gap-3 text-cream/70">
                 <SearchModal />
-                <button className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("nav.account")}>
+                <button className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("nav.account")}>
                   <User className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <div className="relative">
                   <button
                     onClick={(e) => { e.stopPropagation(); setLangOpen(!langOpen); }}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[11px] uppercase tracking-[0.1em] transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[11px] uppercase tracking-[0.1em] transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                     aria-label={t("nav.language")}
                     aria-haspopup="menu"
                     aria-expanded={langOpen}
@@ -152,7 +152,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                     </div>
                   )}
                 </div>
-                <button onClick={() => setCartOpen(true)} data-cart-target="desktop" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("nav.cart")}>
+                <button onClick={() => setCartOpen(true)} data-cart-target="desktop" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("nav.cart")}>
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                   {cartHydrated && totalItemsCount > 0 && (
                     <motion.span
@@ -179,7 +179,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               </Link>
 
               <div className="flex items-center gap-1 text-cream/80">
-                <button onClick={() => setCartOpen(true)} data-cart-target="mobile" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("nav.cart")}>
+                <button onClick={() => setCartOpen(true)} data-cart-target="mobile" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("nav.cart")}>
                   <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                   {cartHydrated && totalItemsCount > 0 && (
                     <motion.span
@@ -194,7 +194,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                   )}
                 </button>
                 <button
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                   aria-expanded={menuOpen}
@@ -220,7 +220,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                   <Link
                     key={link.label + link.href + "m"}
                     href={link.href}
-                    className="flex min-h-11 items-center rounded-xl px-2 py-3 text-[11px] uppercase tracking-[0.15em] text-cream/75 transition-colors hover:bg-cream/5 hover:text-cream focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                    className="flex min-h-11 items-center rounded-xl px-2 py-3 text-[11px] uppercase tracking-[0.15em] text-cream/75 transition-colors hover:bg-cream/5 hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                     onClick={() => setMenuOpen(false)}
                   >
                     {link.label}
@@ -234,7 +234,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                     <button
                       key={loc}
                       onClick={() => { setLocale(loc); setMenuOpen(false); }}
-                      className={`min-h-11 rounded-full border px-3 text-[11px] uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 ${
+                      className={`min-h-11 rounded-full border px-3 text-[11px] uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                         locale === loc
                           ? "border-brass/40 bg-brass/10 text-brass"
                           : "border-cream/12 text-cream/70 hover:border-cream/25 hover:text-cream"

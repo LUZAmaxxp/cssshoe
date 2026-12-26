@@ -39,7 +39,7 @@ function classes({
   className?: string;
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 border text-[11px] uppercase tracking-[0.2em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40";
+    "inline-flex items-center justify-center gap-2 border text-[11px] uppercase tracking-[0.2em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40";
   const sizes = {
     lg: "min-h-[52px] px-6 py-3",
     md: "min-h-12 px-5 py-2.5",
@@ -52,7 +52,7 @@ function classes({
     outline:
       "border-charcoal/30 bg-transparent text-charcoal hover:border-charcoal hover:bg-white/40 disabled:hover:bg-transparent",
     quiet:
-      "min-h-11 border-transparent bg-transparent px-0 py-2 text-charcoal underline decoration-border underline-offset-4 tracking-[0.12em] hover:text-brass-dark hover:decoration-brass disabled:hover:text-charcoal",
+      "min-h-11 border-transparent bg-transparent px-0 py-2 text-charcoal underline decoration-border underline-offset-4 tracking-[0.12em] hover:text-brass-ink hover:decoration-brass disabled:hover:text-charcoal",
   }[variant];
   return [base, sizes, variants, block ? "w-full" : "", className || ""]
     .filter(Boolean)
