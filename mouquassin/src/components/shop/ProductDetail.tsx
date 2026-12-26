@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
 import { ChevronDown, Truck, RefreshCw } from "lucide-react";
 import { ProductGallery } from "@/components/shop/ProductGallery";
+import { useOverlay } from "@/components/ui/useOverlay";
 import { useCartStore } from "@/stores/cart";
 import { useWishlistStore, useWishlistHydrated } from "@/stores/wishlist";
 import { useLocale } from "@/i18n/context";
@@ -103,7 +105,15 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
   const inlineCtaRef = useRef<HTMLDivElement>(null);
   const sizeGridRef = useRef<HTMLDivElement>(null);
   const sizeGuideTriggerRef = useRef<HTMLButtonElement>(null);
-  const sizeGuideCloseRef = useRef<HTMLButtonElement>(null);
+  const sizeGuidePanelRef = useRef<HTMLDivElement>(null);
+
+  const closeSizeGuide = useCallback(() => setShowSizeGuide(false), []);
+  const { dialogProps: sizeGuideDialogProps } = useOverlay({
+    open: showSizeGuide,
+    onClose: closeSizeGuide,
+    panelRef: sizeGuidePanelRef,
+    triggerRef: sizeGuideTriggerRef,
+  });
 
   useEffect(() => {
     trackMetaEvent("ViewContent", {
@@ -164,29 +174,6 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
     io.observe(el);
     return () => io.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (!showSizeGuide) return;
-    sizeGuideCloseRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setShowSizeGuide(false);
-        sizeGuideTriggerRef.current?.focus();
-      }
-      if (e.key === "Tab") {
-        const root = document.getElementById("size-guide-dialog");
-        if (!root) return;
-        const focusables = Array.from(root.querySelectorAll<HTMLElement>('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter((n) => !n.hasAttribute("disabled"));
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [showSizeGuide]);
 
   const hasColors = product.colors && product.colors.length > 0;
   const activeColor = hasColors ? product.colors[selectedColorIdx] : null;
@@ -629,13 +616,18 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
       </div>
 
       {/* Size guide modal */}
-      {showSizeGuide && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("product.sizeGuide")}>
-          <button type="button" className="absolute inset-0 bg-charcoal/50" aria-label={t("product.closeSizeGuide")} onClick={() => { setShowSizeGuide(false); sizeGuideTriggerRef.current?.focus(); }} />
-          <div id="size-guide-dialog" className="relative z-[1] max-h-[90vh] w-full max-w-2xl overflow-y-auto bg-cream">
+      {showSizeGuide && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <button type="button" className="absolute inset-0 bg-charcoal/50" aria-label={t("product.closeSizeGuide")} onClick={closeSizeGuide} />
+          <div
+            ref={sizeGuidePanelRef}
+            {...sizeGuideDialogProps}
+            aria-labelledby="size-guide-title"
+            className="relative z-[1] max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain bg-cream"
+          >
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h3 className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("product.sizeGuide")}</h3>
-              <button ref={sizeGuideCloseRef} type="button" onClick={() => { setShowSizeGuide(false); sizeGuideTriggerRef.current?.focus(); }} aria-label={t("product.closeSizeGuide")} className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
+              <h3 id="size-guide-title" className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("product.sizeGuide")}</h3>
+              <button type="button" onClick={closeSizeGuide} aria-label={t("product.closeSizeGuide")} className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2">
                 <span aria-hidden="true" className="text-2xl leading-none">&times;</span>
               </button>
             </div>
@@ -643,7 +635,8 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
               <Image src="/images/guide_size.PNG" alt="Size guide" width={1536} height={1024} className="h-auto w-full" />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
       </MotionConfig>

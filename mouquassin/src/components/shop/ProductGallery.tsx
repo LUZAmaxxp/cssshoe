@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useLocale } from "@/i18n/context";
+import { useOverlay } from "@/components/ui/useOverlay";
 
 interface ProductGalleryProps {
   images: string[];
@@ -26,6 +27,14 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
   const tiltCurrent = useRef({ rx: 0, ry: 0, scale: 1, gx: 50, gy: 50 });
   const tiltVel = useRef({ rx: 0, ry: 0, scale: 0, gx: 0, gy: 0 });
   const tiltRaf = useRef<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const closeLightbox = useCallback(() => setFullscreen(false), []);
+  const { dialogProps } = useOverlay({
+    open: fullscreen,
+    onClose: closeLightbox,
+    panelRef,
+  });
 
   const count = images.length;
   const safeSelected = count === 0 ? 0 : Math.min(selected, count - 1);
@@ -41,18 +50,12 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
 
   useEffect(() => {
     if (!fullscreen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFullscreen(false);
       if (e.key === "ArrowLeft") setSelected((s) => (count === 0 ? 0 : (s - 1 + count) % count));
       if (e.key === "ArrowRight") setSelected((s) => (count === 0 ? 0 : (s + 1) % count));
     };
     window.addEventListener("keydown", handleKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKey);
-    };
+    return () => window.removeEventListener("keydown", handleKey);
   }, [fullscreen, count]);
 
   useEffect(() => {
@@ -157,36 +160,56 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
     onIndexChange?.(idx);
   };
 
-  const lightbox = fullscreen ? createPortal(
-    <div className="fixed inset-0 z-[100] bg-black/95" role="dialog" aria-modal="true" aria-label={t("gallery.imageGallery")}>
-      <button
-        onClick={() => setFullscreen(false)}
-        className="fixed right-4 top-4 z-[101] flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
-        aria-label={t("gallery.closeGallery")}
-      >
-        <X className="h-5 w-5" />
-      </button>
-      <div className="relative flex h-full w-full items-center justify-center p-4 md:p-16">
-        {images[safeSelected] && (
-          <Image src={images[safeSelected]} alt={name} fill className="object-contain" sizes="100vw" priority />
-        )}
-      </div>
-      {count > 1 && (
-        <>
-          <button onClick={prev} className="fixed left-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70" aria-label={t("gallery.previousImage")}>
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button onClick={next} className="fixed right-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70" aria-label={t("gallery.nextImage")}>
-            <ChevronRight className="h-5 w-5" />
-          </button>
-          <div className="fixed bottom-6 left-1/2 z-[101] -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-xs tracking-[0.12em] text-white" dir="ltr">
-            {safeSelected + 1} / {count}
-          </div>
-        </>
-      )}
-    </div>,
-    document.body
-  ) : null;
+  const lightbox =
+    fullscreen && typeof document !== "undefined"
+      ? createPortal(
+          <div className="fixed inset-0 z-[100] bg-black/95">
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={t("gallery.closeGallery")}
+              onClick={closeLightbox}
+              className="absolute inset-0 h-full w-full cursor-default"
+            />
+            <div
+              ref={panelRef}
+              {...dialogProps}
+              aria-labelledby="gallery-title"
+              className="pointer-events-none relative z-[1] h-full w-full"
+            >
+              <h2 id="gallery-title" className="sr-only">
+                {t("gallery.imageGallery")}
+              </h2>
+              <button
+                onClick={closeLightbox}
+                className="pointer-events-auto fixed right-4 top-4 z-[101] flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+                aria-label={t("gallery.closeGallery")}
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <div className="relative flex h-full w-full items-center justify-center p-4 md:p-16">
+                {images[safeSelected] && (
+                  <Image src={images[safeSelected]} alt={name} fill className="object-contain" sizes="100vw" priority />
+                )}
+              </div>
+              {count > 1 && (
+                <>
+                  <button onClick={prev} className="pointer-events-auto fixed left-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("gallery.previousImage")}>
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button onClick={next} className="pointer-events-auto fixed right-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2" aria-label={t("gallery.nextImage")}>
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <div className="fixed bottom-6 left-1/2 z-[101] -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-xs tracking-[0.12em] text-white" dir="ltr">
+                    {safeSelected + 1} / {count}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   if (count === 0) {
     return (
