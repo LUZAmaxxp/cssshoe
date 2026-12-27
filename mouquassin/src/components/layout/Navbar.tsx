@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -114,9 +115,9 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
 
               <div className="flex items-center gap-8 text-[11px] uppercase tracking-[0.15em] text-cream/70">
                 {navLinks.map((link) => (
-                  <Link key={link.label + link.href} href={link.href} className="inline-flex min-h-11 items-center text-cream/70 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+                  <TransitionLink key={link.label + link.href} href={link.href} className="lz-sweep inline-flex min-h-11 items-center text-cream/70 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                     {link.label}
-                  </Link>
+                  </TransitionLink>
                 ))}
               </div>
 
@@ -217,14 +218,14 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               </div>
               <div className="space-y-1 border-t border-cream/10 pt-3">
                 {navLinks.map((link) => (
-                  <Link
+                  <TransitionLink
                     key={link.label + link.href + "m"}
                     href={link.href}
                     className="flex min-h-11 items-center rounded-xl px-2 py-3 text-[11px] uppercase tracking-[0.15em] text-cream/75 transition-colors hover:bg-cream/5 hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                     onClick={() => setMenuOpen(false)}
                   >
                     {link.label}
-                  </Link>
+                  </TransitionLink>
                 ))}
               </div>
               <div className="mt-3 border-t border-cream/10 pt-4">

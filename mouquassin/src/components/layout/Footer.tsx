@@ -11,9 +11,9 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-charcoal md:bg-cream">
       <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 md:gap-12">
           {/* Brand column */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <Image
               src={assets.logo}
               alt="Lyzane"
@@ -81,7 +81,7 @@ export function Footer() {
           </div>
 
           {/* Stay Connected column */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <h2 className="text-[10px] tracking-[0.15em] uppercase font-sans font-normal text-cream md:text-charcoal mb-3">
               {t("footer.connected.title")}
             </h2>

@@ -2,9 +2,11 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/i18n/context";
+import { Parallax } from "@/components/motion/Parallax";
+import { MagneticButton } from "@/components/motion/MagneticButton";
 
 export function HeroCarousel() {
   const { t } = useLocale();
@@ -12,7 +14,7 @@ export function HeroCarousel() {
 
   return (
     <section className="relative h-[100dvh] overflow-hidden bg-charcoal">
-      <div className="absolute inset-0 z-0 bg-charcoal">
+      <Parallax layer="media" className="absolute inset-0 z-0 bg-charcoal">
         <video
           autoPlay
           loop
@@ -29,7 +31,7 @@ export function HeroCarousel() {
             type="video/mp4"
           />
         </video>
-      </div>
+      </Parallax>
 
       <div
         className="absolute inset-0 z-[1] pointer-events-none"
@@ -65,16 +67,19 @@ export function HeroCarousel() {
             transition={{ duration: 1, delay: 1 }}
             className="mt-6"
           >
-            <Link
-              href="/shop"
-              className="inline-flex items-center gap-2 px-6 py-3 border border-brass text-brass text-[11px] tracking-[0.2em] uppercase hover:bg-brass hover:text-charcoal transition-colors duration-300 group focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
-            >
-              {t("hero.exploreCollection")}
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            <MagneticButton>
+              <TransitionLink
+                href="/shop"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-brass text-brass text-[11px] tracking-[0.2em] uppercase hover:bg-brass hover:text-charcoal transition-colors duration-300 group focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              >
+                {t("hero.exploreCollection")}
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </TransitionLink>
+            </MagneticButton>
           </motion.div>
         </div>
       </div>
+      <span className="lz-cue absolute bottom-8 left-1/2 z-[3] hidden h-[88px] w-px -translate-x-1/2 bg-brass/80 md:block" aria-hidden="true" />
     </section>
   );
 }

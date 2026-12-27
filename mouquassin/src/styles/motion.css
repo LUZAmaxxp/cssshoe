@@ -1,0 +1,256 @@
+/* ------------------------------------------------------------------
+   Lyzane motion layer
+   Import once, after globals.css:   @import "../styles/motion.css";
+   Adds motion tokens + CSS-only effects. Changes no existing colour,
+   spacing or layout rule.
+------------------------------------------------------------------- */
+
+:root {
+  /* Four easings. No more. */
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Six durations. */
+  --dur-instant: 120ms;
+  --dur-feedback: 240ms;
+  --dur-move: 360ms;
+  --dur-reveal: 600ms;
+  --dur-media: 900ms;
+  --dur-curtain: 1200ms;
+
+  --stagger: 80ms;
+}
+
+/* Tailwind v4: makes duration-feedback / ease-entrance available as utilities. */
+@theme inline {
+  --ease-standard: var(--ease-standard);
+  --ease-entrance: var(--ease-entrance);
+  --ease-exit: var(--ease-exit);
+  --ease-curtain: var(--ease-curtain);
+  --animate-duration-feedback: var(--dur-feedback);
+}
+
+/* ------------------------------------------------------------------
+   1. Scroll reveal — CSS-only, no JS, no observer.
+   Final state is the element's own style; the animation only supplies
+   the start, so content is visible if the animation never runs.
+------------------------------------------------------------------- */
+@keyframes lz-rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.lz-reveal { opacity: 1; transform: none; }
+
+@supports (animation-timeline: view()) {
+  .lz-reveal {
+    animation: lz-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+/* Stagger inside one group, capped at four. */
+.lz-group > *:nth-child(1) { --lz-delay: 0ms; }
+.lz-group > *:nth-child(2) { --lz-delay: var(--stagger); }
+.lz-group > *:nth-child(3) { --lz-delay: calc(var(--stagger) * 2); }
+.lz-group > *:nth-child(n + 4) { --lz-delay: calc(var(--stagger) * 3); }
+
+/* ------------------------------------------------------------------
+   2. Parallax — scroll-linked, compositor-only.
+   .lz-parallax on the media, inside a position:relative + overflow:hidden box.
+   Slower than the page (scale absorbs the travel, so no gap at either edge).
+------------------------------------------------------------------- */
+@keyframes lz-drift {
+  from { transform: translateY(-5%) scale(1.06); }
+  to   { transform: translateY(5%) scale(1.06); }
+}
+
+/* Copy layer that moves faster than the media behind it. */
+@keyframes lz-lift {
+  from { transform: translateY(60px); }
+  to   { transform: translateY(-40px); }
+}
+
+@supports (animation-timeline: view()) {
+  .lz-parallax {
+    animation: lz-drift linear both;
+    animation-timeline: view();
+    animation-range: cover;
+    will-change: transform;
+  }
+  .lz-parallax-fast {
+    animation: lz-lift linear both;
+    animation-timeline: view();
+    animation-range: cover;
+    will-change: transform;
+  }
+  /* Scroll cue that retracts instead of looping. */
+  .lz-cue {
+    transform-origin: top;
+    animation: lz-shrink linear both;
+    animation-timeline: view();
+    animation-range: exit -40% exit 10%;
+  }
+}
+
+@keyframes lz-shrink {
+  from { transform: scaleY(1); }
+  to   { transform: scaleY(0); }
+}
+
+/* ------------------------------------------------------------------
+   3. Section transition — the dark block slides over the one above.
+   Wrap the outgoing section in .lz-pin, put the dark one next as .lz-over.
+------------------------------------------------------------------- */
+.lz-pin { position: relative; z-index: 1; }
+.lz-pin > * { position: sticky; top: var(--lz-nav-h, 80px); }
+.lz-over { position: relative; z-index: 2; }
+
+/* ------------------------------------------------------------------
+   4. Micro-interactions
+------------------------------------------------------------------- */
+.lz-lift { transition: transform var(--dur-feedback) var(--ease-entrance); }
+.lz-lift:hover { transform: translateY(-3px); }
+
+.lz-press { transition: transform var(--dur-instant) var(--ease-standard); }
+.lz-press:active { transform: scale(0.97); }
+
+/* Underline that sweeps in from the start edge. RTL-safe. */
+.lz-sweep { position: relative; }
+.lz-sweep::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 100%;
+  bottom: -6px;
+  height: 1px;
+  background: var(--brass, #c9a876);
+  transition: inset-inline-end var(--dur-feedback) var(--ease-standard);
+}
+.lz-sweep:hover::after { inset-inline-end: 0; }
+
+/* Image zoom on hover — 900ms, because photography should not snap. */
+.lz-zoom { overflow: hidden; }
+.lz-zoom img,
+.lz-zoom [data-zoom] { transition: transform var(--dur-media) var(--ease-standard); }
+.lz-zoom:hover img,
+.lz-zoom:hover [data-zoom] { transform: scale(1.045); }
+
+/* Rule that grows under a card on hover. */
+.lz-rule { width: 24px; transition: width var(--dur-move) var(--ease-entrance); }
+.lz-zoom:hover .lz-rule,
+.lz-card:hover .lz-rule { width: 64px; }
+
+@keyframes lz-shake {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(6px); }
+  45%  { transform: translateX(-6px); }
+  70%  { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+.lz-shake { animation: lz-shake 300ms var(--ease-standard); }
+
+@keyframes lz-pop {
+  from { transform: scale(1.4); }
+  to   { transform: scale(1); }
+}
+.lz-pop { animation: lz-pop var(--dur-feedback) var(--ease-standard); }
+
+/* Stale content held on screen while a refetch resolves. */
+.lz-pending { opacity: 0.6; transition: opacity var(--dur-feedback) var(--ease-standard); }
+
+/* ------------------------------------------------------------------
+   5. Page transition curtain (styling only; PageTransition.tsx drives it)
+------------------------------------------------------------------- */
+.lz-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-inverse, #0d0c0a);
+  transform: translateY(100%);
+  transition: transform var(--dur-reveal) var(--ease-curtain);
+  pointer-events: none;
+}
+.lz-curtain[data-phase="covering"] { transform: translateY(0); pointer-events: auto; }
+.lz-curtain[data-phase="revealing"] { transform: translateY(-100%); }
+.lz-curtain[data-phase="reset"] { transition: none; transform: translateY(100%); }
+
+/* Shared element: the product photo travels, it does not fade. */
+::view-transition-old(lz-hero),
+::view-transition-new(lz-hero) {
+  animation-duration: var(--dur-reveal);
+  animation-timing-function: var(--ease-entrance);
+  mix-blend-mode: normal;
+}
+
+/* ------------------------------------------------------------------
+   6. Cursor (Cursor.tsx renders it; this is its skin)
+------------------------------------------------------------------- */
+.lz-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border: 1px solid var(--brass, #c9a876);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-inverse, #f2ede6);
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    width var(--dur-feedback) var(--ease-entrance),
+    height var(--dur-feedback) var(--ease-entrance),
+    margin var(--dur-feedback) var(--ease-entrance),
+    background-color var(--dur-feedback) var(--ease-standard),
+    opacity var(--dur-feedback) var(--ease-standard);
+}
+.lz-cursor[data-on="true"] { opacity: 1; }
+.lz-cursor[data-label]:not([data-label=""]) {
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  background: #0d0c0ae6;
+}
+/* Hide the native pointer only over fields that declare a cursor label. */
+[data-cursor] { cursor: none; }
+
+/* ------------------------------------------------------------------
+   7. Reduced motion — no movement, not less movement.
+   State changes stay visible; they become instant.
+------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .lz-reveal,
+  .lz-parallax,
+  .lz-parallax-fast,
+  .lz-cue { animation: none; }
+
+  .lz-shake,
+  .lz-pop { animation: none; }
+
+  .lz-lift:hover,
+  .lz-press:active { transform: none; }
+
+  .lz-zoom:hover img,
+  .lz-zoom:hover [data-zoom] { transform: none; }
+
+  .lz-curtain { transition: opacity var(--dur-instant) var(--ease-standard); }
+  .lz-cursor { display: none; }
+  [data-cursor] { cursor: auto; }
+
+  .lz-pin > * { position: static; }
+}

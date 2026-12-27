@@ -6,6 +6,7 @@ export function VideoAutoplay() {
   useEffect(() => {
     const playAll = () => {
       document.querySelectorAll("video").forEach((v) => {
+        if (v.dataset.autoplayManaged === "true") return;
         if (v.paused) {
           v.play().catch(() => {});
         }

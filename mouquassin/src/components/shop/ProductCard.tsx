@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useCartStore } from "@/stores/cart";
@@ -100,8 +100,8 @@ export function ProductCard({
 
   return (
     <div className="group block">
-      <div className="relative aspect-square overflow-hidden bg-muted">
-        <Link href={href} className="absolute inset-0">
+      <div className="relative aspect-square overflow-hidden bg-muted lz-zoom" data-cursor="View">
+        <TransitionLink href={href} className="absolute inset-0">
           {displayImage ? (
             <Image
               src={displayImage}
@@ -114,7 +114,7 @@ export function ProductCard({
               M
             </div>
           )}
-        </Link>
+        </TransitionLink>
 
         <button
           onClick={handleLike}
@@ -133,9 +133,9 @@ export function ProductCard({
         <p className="text-[10px] md:text-xs text-muted-foreground uppercase tracking-wider">
           {category}
         </p>
-        <Link href={href}>
+        <TransitionLink href={href}>
           <h3 className="text-sm font-medium mt-1 hover:text-brass-ink transition-colors line-clamp-1">{name}</h3>
-        </Link>
+        </TransitionLink>
 
         {/* Price + Likes row */}
         <div className="flex items-center justify-between mt-0.5">

@@ -1,26 +1,49 @@
-"use client";
+'use client';
 
-import { m, useReducedMotion } from "motion/react";
-import { durations, EASE } from "@/lib/motion";
-import type { ReactNode } from "react";
+import { type ReactNode } from 'react';
+import { m } from 'motion/react';
+import { revealVariants, EASE, durations } from '../../lib/motion';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
-export function Reveal({
-  children,
-  delay = 0,
-  className = "",
-}: {
+type Props = {
   children: ReactNode;
+  /** Position in its group, for stagger. */
+  index?: number;
+  /** Legacy delay (seconds). */
   delay?: number;
   className?: string;
-}) {
-  const reduce = useReducedMotion() ?? false;
+  /** How far into the viewport before it plays. */
+  margin?: string;
+};
+
+export function Reveal({ children, index = 0, delay, className, margin = '-80px' }: Props) {
+  const reduced = usePrefersReducedMotion();
+
+  if (delay !== undefined) {
+    if (reduced) return <div className={className}>{children}</div>;
+    return (
+      <m.div
+        className={className}
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin }}
+        transition={{ duration: durations.reveal, ease: EASE, delay }}
+      >
+        {children}
+      </m.div>
+    );
+  }
+
+  if (reduced) return <div className={className}>{children}</div>;
+
   return (
     <m.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={reduce ? { duration: 0 } : { duration: durations.reveal, ease: EASE, delay }}
+      custom={index}
+      variants={revealVariants}
+      initial="hidden"
+      whileInView="shown"
+      viewport={{ once: true, margin }}
     >
       {children}
     </m.div>

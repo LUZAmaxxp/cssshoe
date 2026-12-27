@@ -69,11 +69,21 @@ export function CraftSection({ id }: CraftSectionProps) {
           if (!video.paused) video.pause();
         }
       },
-      { rootMargin: "200px 0px", threshold: 0.1 }
+      { rootMargin: "300px 0px", threshold: 0.15 }
     );
     io.observe(el);
     return () => io.disconnect();
   }, [reduce, media.mediaType]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || media.mediaType !== "video" || !shouldLoadVideo) return;
+    // Sources are always rendered; ensure the browser picks them up after preload unlock.
+    video.load();
+    if (!reduce) {
+      void video.play().catch(() => {});
+    }
+  }, [shouldLoadVideo, media.mediaType, media.url, reduce]);
 
   return (
     <section
@@ -102,23 +112,21 @@ export function CraftSection({ id }: CraftSectionProps) {
       ) : (
         <video
           ref={videoRef}
+          data-autoplay-managed="true"
           autoPlay={!reduce}
           loop
           muted
           playsInline
           controls={false}
+          disablePictureInPicture
           preload={shouldLoadVideo ? "metadata" : "none"}
           poster={media.url.includes("res.cloudinary.com") && media.url.includes("/video/upload/") ? media.url.replace("/video/upload/", "/video/upload/so_0/f_auto,q_auto/").replace(/\.(mp4|webm)(\?.*)?$/i, ".jpg") : undefined}
           aria-hidden="true"
           tabIndex={-1}
           className="absolute inset-0 h-full w-full object-cover pointer-events-none"
         >
-          {shouldLoadVideo && (
-            <>
-              <source media="(max-width: 768px)" src={optimizeCraftVideoUrl(media.url, 720)} />
-              <source src={optimizeCraftVideoUrl(media.url, 1280)} />
-            </>
-          )}
+          <source media="(max-width: 768px)" src={optimizeCraftVideoUrl(media.url, 720)} />
+          <source src={optimizeCraftVideoUrl(media.url, 1280)} />
         </video>
       )}
 
