@@ -20,6 +20,7 @@ interface PublicOrder {
   _id: string;
   status: OrderStatus;
   customerName: string;
+  phone: string;
   deliveryAddress: string;
   items: { productId?: string; name: string; price: number; qty: number; size?: string; image?: string }[];
   totalPrice: number;
@@ -40,6 +41,7 @@ async function fetchPublicOrder(id: string): Promise<PublicOrder | null> {
     _id: String(order._id),
     status: order.status as OrderStatus,
     customerName: order.customerName,
+    phone: order.phone || "",
     deliveryAddress: order.deliveryLocation?.address ?? "",
     items: (order.items || []).map((item: { productId?: unknown; name: string; price: number; qty: number; size?: string; image?: string }) => ({
       productId: item.productId ? String(item.productId) : undefined,
@@ -78,6 +80,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
           _id: order._id,
           status: order.status,
           customerName: order.customerName,
+          phone: order.phone,
           deliveryAddress: order.deliveryAddress,
           items: order.items,
           totalPrice: order.totalPrice,

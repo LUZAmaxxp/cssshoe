@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect } from "react";
 import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
 import { DrawCheck } from "@/components/motion/DrawCheck";
 import { EASE, durations, STAGGER } from "@/lib/motion";
 import { useLocale } from "@/i18n/context";
 import { statusConfig, type OrderStatus } from "@/lib/types";
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
 
 interface OrderItem {
   productId?: string;
@@ -22,6 +24,7 @@ interface Props {
     _id: string;
     status: OrderStatus;
     customerName: string;
+    phone?: string;
     deliveryAddress: string;
     items: OrderItem[];
     totalPrice: number;
@@ -36,6 +39,28 @@ export function OrderConfirmation({ order, locale }: Props) {
   const shortId = order._id.slice(-6).toUpperCase();
   const firstName = order.customerName.trim().split(/\s+/)[0] || order.customerName;
   const steps = [t("order.nextStep1"), t("order.nextStep2"), t("order.nextStep3")];
+  const whatsappUrl = buildWhatsAppOrderUrl({
+    orderId: order._id,
+    customerName: order.customerName,
+    phone: order.phone,
+    deliveryAddress: order.deliveryAddress,
+    items: order.items,
+    totalPrice: order.totalPrice,
+  });
+
+  useEffect(() => {
+    const key = `lyzane_whatsapp_confirm_${order._id}`;
+    try {
+      if (window.sessionStorage.getItem(key) === "1") return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      // If storage is unavailable, still try once.
+    }
+    const timer = window.setTimeout(() => {
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [order._id, whatsappUrl]);
 
   const block = (delay: number, className: string, children: React.ReactNode) => (
     <m.div
@@ -149,17 +174,17 @@ export function OrderConfirmation({ order, locale }: Props) {
 
         {block(0.95, "mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center", (
           <>
-            <Link href="/shop" className="inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal">
-              {t("order.continueShopping")}
-            </Link>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Lyzane order ${order._id.slice(-6).toUpperCase()}`)}`}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream"
+              className="inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
-              {t("product.shareOnWhatsApp")}
+              {t("order.confirmOnWhatsApp")}
             </a>
+            <Link href="/shop" className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+              {t("order.continueShopping")}
+            </Link>
             <p className="text-xs text-muted-foreground">{t("checkout.noPayment")}</p>
           </>
         ))}

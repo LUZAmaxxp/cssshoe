@@ -370,7 +370,8 @@
     "continueShopping": "Continue shopping",
     "total": "Total",
     "size": "Size",
-    "qty": "Qty"
+    "qty": "Qty",
+    "confirmOnWhatsApp": "Confirm order on WhatsApp"
   },
   "footer": {
     "tagline": "Timeless by nature",

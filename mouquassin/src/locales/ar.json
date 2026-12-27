@@ -370,7 +370,8 @@
     "continueShopping": "متابعة التسوق",
     "total": "المجموع",
     "size": "المقاس",
-    "qty": "الكمية"
+    "qty": "الكمية",
+    "confirmOnWhatsApp": "تأكيد الطلب عبر واتساب"
   },
   "footer": {
     "tagline": "خالد بطبيعته",

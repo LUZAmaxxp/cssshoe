@@ -370,7 +370,8 @@
     "continueShopping": "Continuer vos achats",
     "total": "Total",
     "size": "Taille",
-    "qty": "Qté"
+    "qty": "Qté",
+    "confirmOnWhatsApp": "Confirmer la commande sur WhatsApp"
   },
   "footer": {
     "tagline": "Intemporel par nature",
