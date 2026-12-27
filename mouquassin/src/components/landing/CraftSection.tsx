@@ -78,11 +78,24 @@ export function CraftSection({ id }: CraftSectionProps) {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || media.mediaType !== "video" || !shouldLoadVideo) return;
-    // Sources are always rendered; ensure the browser picks them up after preload unlock.
+    // Mobile Safari can ignore autoplay unless muted is set as a property.
+    video.muted = true;
+    video.defaultMuted = true;
     video.load();
-    if (!reduce) {
+    if (reduce) return;
+    const tryPlay = () => {
       void video.play().catch(() => {});
+    };
+    if (video.readyState >= 2) {
+      tryPlay();
+    } else {
+      video.addEventListener("loadeddata", tryPlay, { once: true });
+      video.addEventListener("canplay", tryPlay, { once: true });
     }
+    return () => {
+      video.removeEventListener("loadeddata", tryPlay);
+      video.removeEventListener("canplay", tryPlay);
+    };
   }, [shouldLoadVideo, media.mediaType, media.url, reduce]);
 
   return (

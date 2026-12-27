@@ -22,8 +22,9 @@ const Ctx = createContext<{ navigate: (href: string) => void; busy: boolean }>({
 
 export const usePageTransition = () => useContext(Ctx);
 
-const COVER_MS = 700;
-const REVEAL_MS = 700;
+const COVER_MS = 900;
+const REVEAL_MS = 900;
+const HOLD_MS = 120;
 
 export function PageTransition({
   children,
@@ -52,7 +53,7 @@ export function PageTransition({
       guard.current = setTimeout(() => {
         pending.current = null;
         setPhase('revealing');
-      }, COVER_MS * 4);
+      }, COVER_MS * 5);
     },
     [pathname, phase, reduced, router]
   );
@@ -62,7 +63,7 @@ export function PageTransition({
     if (pathname !== pending.current) return;
     pending.current = null;
     if (guard.current) clearTimeout(guard.current);
-    const t = setTimeout(() => setPhase('revealing'), 80);
+    const t = setTimeout(() => setPhase('revealing'), HOLD_MS);
     return () => clearTimeout(t);
   }, [pathname, phase]);
 
@@ -87,7 +88,7 @@ export function PageTransition({
           className="lz-curtain"
           data-phase={phase}
           aria-hidden="true"
-          style={{ transitionDuration: `${COVER_MS}ms` }}
+          style={phase === 'reset' ? { transitionDuration: '0ms' } : { transitionDuration: `${phase === 'revealing' ? REVEAL_MS : COVER_MS}ms` }}
         >
           <div className="flex flex-col items-center justify-center">
             <Image

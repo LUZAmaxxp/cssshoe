@@ -34,22 +34,22 @@ export function Footer() {
             <h2 className="text-[10px] tracking-[0.15em] uppercase font-sans font-normal text-cream md:text-charcoal mb-3">
               {t("footer.shop.title")}
             </h2>
-            <div className="space-y-2">
+            <div className="flex flex-col items-start gap-1">
               <Link
                 href="/shop"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.shop.allProducts")}
               </Link>
               <Link
                 href="/shop?category=loafers"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.shop.loafers")}
               </Link>
               <Link
                 href="/shop?category=oxfords"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.shop.oxfords")}
               </Link>
@@ -61,16 +61,16 @@ export function Footer() {
             <h2 className="text-[10px] tracking-[0.15em] uppercase font-sans font-normal text-cream md:text-charcoal mb-3">
               {t("footer.help.title")}
             </h2>
-            <div className="space-y-2">
+            <div className="flex flex-col items-start gap-1">
               <Link
                 href="/#philosophy"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.help.ourStory")}
               </Link>
               <Link
                 href="/checkout"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
               >
                 {t("footer.help.placeOrder")}
               </Link>
