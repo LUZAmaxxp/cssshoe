@@ -1,0 +1,1263 @@
+{
+  "name": "Lyzane home page scroll",
+  "version": 2,
+  "reference": "lyzane-scroll-preview.html is a working page driven by this same file. Open it next to your build. Its functions frame, arm, valueOf, shapeAt and parts may be copied. If the text here and the preview seem to disagree, ask the owner.",
+  "replaces": "lyzane-transitions.json (version 1). Delete that version and everything built from it before you start.",
+  "goal": "One calm scroll that tells how a pair is made, while the pair, its price and the way to buy it stay on screen from the second section to the last.",
+  "pattern": {
+    "inOneSentence": "Content clears, the ground moves, new content arrives. Always in that order, always at the same moments.",
+    "beats": [
+      {
+        "name": "clear",
+        "t": [0, 0.2],
+        "what": "Text and products of the old section fade out. Nothing moves."
+      },
+      {
+        "name": "move",
+        "t": [0.2, 0.8],
+        "what": "One movement of the ground: rise, frame, sole, seam or draw across. It is the only movement on screen. If the new section has a product picture on an empty ground (parts, made to order), it fades in without moving from t = 0.55 to 0.8."
+      },
+      {
+        "name": "arrive",
+        "t": [0.8, 1],
+        "what": "Text of the new section fades in and rises 2% of the screen. Nothing else moves."
+      }
+    ],
+    "never": [
+      "Two shoes cross-fading or overlapping",
+      "Two texts readable at the same time",
+      "A different length, ease or beat for one transition",
+      "Movement that starts by time and not by scroll, inside the stage",
+      "Random values, springs, bounce, or stagger between items",
+      "Hiding, moving or fading the buy bar during a transition"
+    ]
+  },
+  "eases": {
+    "linear": [0, 0, 1, 1],
+    "move": [0.45, 0, 0.55, 1],
+    "out": [0.22, 1, 0.36, 1]
+  },
+  "units": {
+    "length, start, end": "screens. 1 screen = the height of the stage (100svh) on that device",
+    "t, p, at": "0 to 1 inside that transition or chapter",
+    "x, y": "percent of stage width, height",
+    "boxPercent": "left, top, width, height in percent of the frame"
+  },
+  "stage": {
+    "structure": "<div data-scroll-track><div data-scroll-stage> all six sections, each position:absolute; inset:0 </div></div><BuyBar/>",
+    "track": {
+      "position": "relative",
+      "height": "calc((totalScreens + 1) * 100svh)"
+    },
+    "stage": {
+      "position": "sticky",
+      "top": 0,
+      "height": "100svh",
+      "overflow": "hidden"
+    },
+    "sections": "Remove each section's own tall height and own sticky pin (.lzh[data-pin], .lzp[data-pin]). Every section is exactly as high as the stage, and its content ends 72px above the bottom (64px on phones) so the buy bar covers nothing.",
+    "parents": "No parent of the stage may have overflow hidden or auto, a transform or a filter. Use overflow-x: clip.",
+    "visible": "Only the current section, or the two sections of the running transition, are visible. All others: visibility hidden and inert.",
+    "leaveClean": "At t = 0 and t = 1 remove every inline style and helper element the transition added."
+  },
+  "clock": {
+    "rule": "There is exactly one requestAnimationFrame loop and one number, playhead, in screens. Every value on the page is computed from playhead. No section reads window.scrollY itself.",
+    "eachFrame": [
+      "dt = min(0.05, seconds since the last frame)",
+      "target = (scrollY - top of the track) / stage height, limited to 0 .. totalScreens",
+      "step = (target - playhead) * (1 - exp(-dt / smoothingSeconds))",
+      "limit = maxScreensPerSecond.transition if playhead is inside a transition, else maxScreensPerSecond.chapter, times dt",
+      "playhead += clamp(step, -limit, limit)",
+      "if abs(target - playhead) < 0.0005: playhead = target, and stop the loop until the next scroll",
+      "find the timeline entry that holds playhead, compute t = (playhead - start) / (end - start), draw it"
+    ],
+    "smoothingSeconds": 0.16,
+    "maxScreensPerSecond": {
+      "transition": 1.0,
+      "chapter": 2.0
+    },
+    "why": "With a length of 1.5 screens and a limit of 1.0, no transition can ever play in less than 1.5 seconds, however hard the visitor flicks. The dt formula gives the same speed at 60 and 120 Hz.",
+    "settle": {
+      "when": "no scroll, wheel, touch or key for 180 ms, no finger on the screen, and playhead = target inside a transition",
+      "do": "scroll the window to the end of the transition if t >= 0.5, else to its start",
+      "seconds": 0.9,
+      "ease": "move",
+      "cancel": "any wheel, touch, key or pointer press",
+      "why": "The page never rests half way between two sections."
+    },
+    "jump": "Links to a section, the End and Home keys and a reload set playhead = target at once, with no animation in between.",
+    "resize": "Keep the same timeline entry and t, recompute the scroll position from them. Ignore height changes under 120px on touch devices (the address bar)."
+  },
+  "totalScreens": 16.5,
+  "timeline": [
+    {
+      "type": "chapter",
+      "id": "hero",
+      "start": 0,
+      "end": 1.2
+    },
+    {
+      "type": "transition",
+      "id": "hero-arrivals",
+      "start": 1.2,
+      "end": 2.7
+    },
+    {
+      "type": "chapter",
+      "id": "arrivals",
+      "start": 2.7,
+      "end": 3.6
+    },
+    {
+      "type": "transition",
+      "id": "arrivals-parts",
+      "start": 3.6,
+      "end": 5.1
+    },
+    {
+      "type": "chapter",
+      "id": "parts",
+      "start": 5.1,
+      "end": 9.3
+    },
+    {
+      "type": "transition",
+      "id": "parts-made",
+      "start": 9.3,
+      "end": 10.8
+    },
+    {
+      "type": "chapter",
+      "id": "made",
+      "start": 10.8,
+      "end": 11.7
+    },
+    {
+      "type": "transition",
+      "id": "made-categories",
+      "start": 11.7,
+      "end": 13.2
+    },
+    {
+      "type": "chapter",
+      "id": "categories",
+      "start": 13.2,
+      "end": 14.1
+    },
+    {
+      "type": "transition",
+      "id": "categories-craft",
+      "start": 14.1,
+      "end": 15.6
+    },
+    {
+      "type": "chapter",
+      "id": "craft",
+      "start": 15.6,
+      "end": 16.5
+    }
+  ],
+  "phone": {
+    "maxWidth": 860,
+    "note": "Same beats and same lengths. Only the fields inside a transition's phone block differ."
+  },
+  "transitions": [
+    {
+      "id": "hero-arrivals",
+      "from": "hero",
+      "to": "arrivals",
+      "over": "to",
+      "move": "rise",
+      "says": "The new page slides up over the shoes, with a line of thread along its top edge.",
+      "thread": {
+        "kind": "edge",
+        "on": "to",
+        "side": "top",
+        "inset": 14,
+        "color": "#7d6238"
+      },
+      "tracks": [
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lzh-cta",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "move",
+          "target": "shade",
+          "prop": "opacity",
+          "at": [0.2, 0.8],
+          "from": 0,
+          "to": 0.5,
+          "ease": "move"
+        },
+        {
+          "beat": "move",
+          "target": "to",
+          "prop": "y",
+          "at": [0.2, 0.8],
+          "from": 100,
+          "to": 0,
+          "ease": "move"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lza-top",
+          "prop": "opacity",
+          "at": [0.8, 1],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lza-top",
+          "prop": "y",
+          "at": [0.8, 1],
+          "from": 2,
+          "to": 0,
+          "ease": "out"
+        }
+      ],
+      "length": 1.5
+    },
+    {
+      "id": "arrivals-parts",
+      "from": "arrivals",
+      "to": "parts",
+      "over": "to",
+      "move": "frame",
+      "rect": ".lza-t:first-child",
+      "thread": {
+        "kind": "rect",
+        "inset": 14,
+        "color": "#7d6238"
+      },
+      "says": "The page clears, then the stitched frame of the first product opens until it is the whole screen. The same shoe fades in inside it.",
+      "tracks": [
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lza-top",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lza-t:not(:first-child)",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lza-t:first-child > *",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "clear",
+          "target": "to",
+          "prop": "opacity",
+          "at": [0.1, 0.2],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "move",
+          "target": "to",
+          "prop": "clipRect",
+          "at": [0.2, 0.8],
+          "from": 0,
+          "to": 1,
+          "ease": "move"
+        },
+        {
+          "beat": "move",
+          "target": "to",
+          "select": ".lzp-frame",
+          "prop": "opacity",
+          "at": [0.55, 0.8],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzp-text",
+          "prop": "opacity",
+          "at": [0.8, 1],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzp-text",
+          "prop": "y",
+          "at": [0.8, 1],
+          "from": 2,
+          "to": 0,
+          "ease": "out"
+        }
+      ],
+      "length": 1.5
+    },
+    {
+      "id": "parts-made",
+      "from": "parts",
+      "to": "made",
+      "over": "to",
+      "move": "sole",
+      "shape": "sole",
+      "says": "A stitched sole is cut out of the pale page and opens onto the dark leather.",
+      "thread": {
+        "kind": "shape",
+        "grow": 1.06,
+        "color": "#7d6238"
+      },
+      "tracks": [
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lzp-text",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lzp-frame",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "move",
+          "target": "to",
+          "prop": "clipShape",
+          "at": [0.2, 0.8],
+          "from": 0.012,
+          "to": 1,
+          "ease": "move",
+          "curve": "exponential"
+        },
+        {
+          "beat": "move",
+          "target": "to",
+          "select": ".lzl-box",
+          "prop": "opacity",
+          "at": [0.55, 0.8],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzl-in",
+          "prop": "opacity",
+          "at": [0.8, 1],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzl-in",
+          "prop": "y",
+          "at": [0.8, 1],
+          "from": 2,
+          "to": 0,
+          "ease": "out"
+        }
+      ],
+      "length": 1.5
+    },
+    {
+      "id": "made-categories",
+      "from": "made",
+      "to": "categories",
+      "over": "from",
+      "move": "seam",
+      "split": 53.85,
+      "says": "A thread runs down the empty dark leather, then the two halves part.",
+      "thread": {
+        "kind": "line",
+        "at": 53.85,
+        "color": "#c9a876"
+      },
+      "tracks": [
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lzl-in",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lzl-box",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "clear",
+          "target": "thread",
+          "prop": "draw",
+          "at": [0, 0.2],
+          "from": 0,
+          "to": 1,
+          "ease": "move"
+        },
+        {
+          "beat": "move",
+          "target": "thread",
+          "prop": "opacity",
+          "at": [0.2, 0.28],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "move",
+          "target": "from.a",
+          "prop": "x",
+          "at": [0.2, 0.8],
+          "from": 0,
+          "to": -54.5,
+          "ease": "move"
+        },
+        {
+          "beat": "move",
+          "target": "from.b",
+          "prop": "x",
+          "at": [0.2, 0.8],
+          "from": 0,
+          "to": 47,
+          "ease": "move"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg",
+          "prop": "opacity",
+          "at": [0.8, 1],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg",
+          "prop": "y",
+          "at": [0.8, 1],
+          "from": 2,
+          "to": 0,
+          "ease": "out"
+        }
+      ],
+      "phone": {
+        "split": 50,
+        "thread": {
+          "kind": "line",
+          "at": 50,
+          "color": "#c9a876"
+        },
+        "replace": {
+          "from.a x": [0, -51],
+          "from.b x": [0, 51]
+        }
+      },
+      "length": 1.5
+    },
+    {
+      "id": "categories-craft",
+      "from": "categories",
+      "to": "craft",
+      "over": "to",
+      "move": "draw across",
+      "says": "The last picture is drawn across the screen from the left, with thread on its leading edge.",
+      "thread": {
+        "kind": "edge",
+        "on": "to",
+        "side": "right",
+        "inset": 14,
+        "color": "#c9a876"
+      },
+      "tracks": [
+        {
+          "beat": "clear",
+          "target": "from",
+          "select": ".lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg",
+          "prop": "opacity",
+          "at": [0, 0.2],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "beat": "move",
+          "target": "to",
+          "prop": "clipRight",
+          "at": [0.2, 0.8],
+          "from": 100,
+          "to": 0,
+          "ease": "move"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzf-t",
+          "prop": "opacity",
+          "at": [0.8, 1],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "beat": "arrive",
+          "target": "to",
+          "select": ".lzf-t",
+          "prop": "y",
+          "at": [0.8, 1],
+          "from": 2,
+          "to": 0,
+          "ease": "out"
+        }
+      ],
+      "arabic": "Mirror it: draw from the right",
+      "length": 1.5
+    }
+  ],
+  "release": {
+    "after": "craft",
+    "what": "The story ends here. The stage is no longer pinned and leaves with normal scroll, like a lid. Put the next section of the page directly after the track. No effect, no speed limit."
+  },
+  "shapes": {
+    "sole": {
+      "center": [0, -0.2],
+      "inner": 0.5,
+      "rotateDegrees": 24,
+      "onStage": [0.5, 0.5],
+      "path": "M0 -1.25C.45 -1.25 .62 -.7 .6 -.15C.58 .35 .38 .6 .36 1C.34 1.4 .42 1.6 .38 1.95C.34 2.3 -.3 2.3 -.36 1.95C-.42 1.55 -.36 1.35 -.42 .95C-.48 .5 -.68 .25 -.66 -.25C-.62 -.85 -.4 -1.25 0 -1.25Z",
+      "sizePx": "value * (half of the stage diagonal) / inner. 1 covers the stage"
+    }
+  },
+  "propertiesExplained": {
+    "clipRect": "clip-path: inset(). 0 = the rectangle of the element in rect, 1 = the whole stage",
+    "clipShape": "clip-path: path() of the shape at that size. Exponential curve: value = from * (to / from) ^ eased t",
+    "clipRight": "clip-path: inset(0 value% 0 0)",
+    "draw": "how much of the thread is drawn",
+    "split": "clone the old section once (aria-hidden, inert). The original shows left of split %, the clone shows right of it. Remove the clone at the end",
+    "shade": "a #050403 layer over the old section",
+    "thread kinds": "edge = along one side of the moving section. rect = just inside the opening frame. shape = around the opening shape. line = down the screen",
+    "thread": "2.5px dashed line, 14 on 9 off, square ends"
+  },
+  "chapters": [
+    {
+      "id": "hero",
+      "component": "HeroWordmark",
+      "selector": ".lzh",
+      "length": 1.2,
+      "job": "Desire. One action: Explore the collection.",
+      "buyBar": "hidden",
+      "inside": {
+        "id": "turn",
+        "at": [0.1, 0.8],
+        "frames": 46,
+        "rule": "frame = round(p * 45). The wordmark and the cut-out in front of it fade from 1 to 0 over the first 0.12 of p. The picture covers the stage, and its vertical position goes from 0% to 60% with p, so the shoes stay in view on wide screens. On phones the still picture stays. No lamp or pointer effect once p > 0."
+      }
+    },
+    {
+      "id": "arrivals",
+      "component": "ArrivalsGrid",
+      "selector": ".lza",
+      "length": 0.9,
+      "job": "Choice. Every product shows its photo, name and price. The first tile is the featured product.",
+      "buyBar": "shown",
+      "inside": null
+    },
+    {
+      "id": "parts",
+      "component": "SevenParts",
+      "selector": ".lzp",
+      "length": 4.2,
+      "job": "Reason to pay. Shows how the featured pair is built.",
+      "buyBar": "shown",
+      "inside": {
+        "id": "apart",
+        "at": [0.04, 0.96],
+        "open": [0, 0.15],
+        "close": [0.85, 1],
+        "ease": "move",
+        "pictureSizePx": [1680, 1400],
+        "stops": [
+          {
+            "part": "laces",
+            "at": [0.15, 0.25],
+            "boxPercent": [41.964, 9.286, 15.536, 17.714],
+            "openShiftPx": [6.5, -587.1],
+            "name": {
+              "en": "Laces",
+              "fr": "Lacets",
+              "ar": "الأربطة"
+            },
+            "text": {
+              "en": "Five eyelets a side. They draw the two sides in over your instep",
+              "fr": "Cinq œillets de chaque côté. Ils resserrent les deux quartiers sur le cou-de-pied",
+              "ar": "خمس فتحات في كل جانب، تشد الجانبين فوق مشط القدم"
+            }
+          },
+          {
+            "part": "cap",
+            "at": [0.25, 0.35],
+            "boxPercent": [72.619, 47.429, 21.131, 17.286],
+            "openShiftPx": [234.7, -348.1],
+            "name": {
+              "en": "Toe cap",
+              "fr": "Bout",
+              "ar": "مقدمة الحذاء"
+            },
+            "text": {
+              "en": "A second layer of calf over the toe, closed with two rows of stitching",
+              "fr": "Une deuxième épaisseur de veau sur les orteils, fermée par deux rangs de couture",
+              "ar": "طبقة ثانية من جلد العجل فوق الأصابع، مغلقة بصفين من الخياطة"
+            }
+          },
+          {
+            "part": "upper",
+            "at": [0.35, 0.45],
+            "boxPercent": [16.488, 21.429, 62.917, 39.643],
+            "openShiftPx": [0.0, -397.4],
+            "name": {
+              "en": "Upper",
+              "fr": "Tige",
+              "ar": "الوجه"
+            },
+            "text": {
+              "en": "One front and two sides, sewn together, then pulled over the wooden last",
+              "fr": "Un avant et deux côtés, cousus ensemble puis tirés sur la forme en bois",
+              "ar": "قطعة أمامية وجانبان، تُخاط معًا ثم تُشد على القالب الخشبي"
+            }
+          },
+          {
+            "part": "insole",
+            "at": [0.45, 0.55],
+            "boxPercent": [17.5, 45.857, 61.726, 22.357],
+            "openShiftPx": [0.0, -275.1],
+            "name": {
+              "en": "Insole",
+              "fr": "Première",
+              "ar": "النعل الداخلي"
+            },
+            "text": {
+              "en": "The layer your foot stands on. The rest of the shoe is built around it",
+              "fr": "La couche sur laquelle le pied repose. Le reste se construit autour",
+              "ar": "الطبقة التي تقف عليها القدم، وحولها يُبنى باقي الحذاء"
+            }
+          },
+          {
+            "part": "welt",
+            "at": [0.55, 0.65],
+            "boxPercent": [15.655, 51.857, 65.417, 24.643],
+            "openShiftPx": [0.0, -198.7],
+            "name": {
+              "en": "Welt",
+              "fr": "Trépointe",
+              "ar": "الحاشية"
+            },
+            "text": {
+              "en": "The strip that the upper and the sole are both sewn to",
+              "fr": "La bande à laquelle la tige et la semelle sont toutes deux cousues",
+              "ar": "الشريط الذي يُخاط إليه الوجه والنعل معًا"
+            }
+          },
+          {
+            "part": "sole",
+            "at": [0.65, 0.75],
+            "boxPercent": [15.655, 58.643, 65.357, 25.5],
+            "openShiftPx": [0.0, -114.6],
+            "name": {
+              "en": "Sole",
+              "fr": "Semelle",
+              "ar": "النعل"
+            },
+            "text": {
+              "en": "The part that meets the ground, trimmed level with the welt",
+              "fr": "La partie qui touche le sol, arasée au niveau de la trépointe",
+              "ar": "الجزء الذي يلامس الأرض، مقصوص بمحاذاة الحاشية"
+            }
+          },
+          {
+            "part": "heel",
+            "at": [0.75, 0.85],
+            "boxPercent": [15.774, 66.286, 21.31, 14.643],
+            "openShiftPx": [0.0, -30.6],
+            "name": {
+              "en": "Heel",
+              "fr": "Talon",
+              "ar": "الكعب"
+            },
+            "text": {
+              "en": "Built up in layers, with a rubber tip where it lands",
+              "fr": "Monté en couches, avec un bonbout en caoutchouc",
+              "ar": "مبني من طبقات، وفي أسفله قطعة من المطاط"
+            }
+          }
+        ],
+        "rule": "Parts sit in their open place in the pictures. Offset of a part = -openShiftPx * (1 - open), in picture pixels scaled to the frame. During a stop, the active part has opacity 1 and the others 0.18. The name and sentence of a stop fade in over its first 20%, hold, and fade out over its last 20%, so two names are never on screen together. A click on a row scrolls to the middle of that stop."
+      }
+    },
+    {
+      "id": "made",
+      "component": "MadeToOrder",
+      "selector": ".lzl",
+      "length": 0.9,
+      "job": "Make it theirs. Same shoe, five leathers. One action: Open this pair in Craft.",
+      "buyBar": "shown",
+      "inside": null
+    },
+    {
+      "id": "categories",
+      "component": "CategoryIndex",
+      "selector": ".lzc",
+      "length": 0.9,
+      "job": "A second way in for people who want another pair.",
+      "buyBar": "shown",
+      "inside": null
+    },
+    {
+      "id": "craft",
+      "component": "CraftFilm",
+      "selector": ".lzf",
+      "length": 0.9,
+      "job": "Trust. Last reason, then the page is released.",
+      "buyBar": "shown",
+      "inside": null
+    }
+  ],
+  "buyBar": {
+    "purpose": "The visitor always knows which pair this is about, what it costs and how to get it.",
+    "product": "One featured product, chosen in the admin (a 'Featured on the home page' switch). Use the same product for the first arrivals tile, the parts section, the made-to-order starting look and this bar. If none is chosen, use the newest product in stock. Name, price, photo and sizes come from the product. Never write them by hand.",
+    "layout": {
+      "position": "fixed, bottom 0, full width, above the stage",
+      "heightPx": {
+        "desktop": 72,
+        "phone": 64
+      },
+      "background": "#faf7f2",
+      "borderTop": "1px solid #d8d0c4",
+      "left": "photo 56 x 56, name, price",
+      "right": "the action. Keep 104px free on the right for the WhatsApp and chat buttons on desktop. On phones raise those two buttons 76px above the bottom instead"
+    },
+    "states": [
+      {
+        "id": "closed",
+        "shows": "photo, name, price, button 'Choose your size'"
+      },
+      {
+        "id": "sizes",
+        "shows": "photo, name, price, the sizes in stock as 44px buttons",
+        "opens": "in place, same height"
+      },
+      {
+        "id": "ready",
+        "shows": "chosen size, burgundy button 'Add to bag'"
+      },
+      {
+        "id": "added",
+        "shows": "'In your bag, size {size}', button 'Go to bag'",
+        "note": "Stays like this for the rest of the visit"
+      }
+    ],
+    "colors": {
+      "button": "#0d0c0a on #f2ede6 text",
+      "addToBag": "#6b1f2a with #f2ede6 text. The only burgundy on the page"
+    },
+    "text": {
+      "en": {
+        "choose": "Choose your size",
+        "add": "Add to bag",
+        "added": "In your bag, size {size}",
+        "go": "Go to bag"
+      },
+      "fr": {
+        "choose": "Choisir votre pointure",
+        "add": "Ajouter au panier",
+        "added": "Dans votre panier, pointure {size}",
+        "go": "Voir le panier"
+      },
+      "ar": {
+        "choose": "اختر مقاسك",
+        "add": "أضف إلى السلة",
+        "added": "في سلتك، مقاس {size}",
+        "go": "اذهب إلى السلة"
+      }
+    },
+    "enters": {
+      "transition": "hero-arrivals",
+      "at": [0.8, 1],
+      "y": "100% to 0",
+      "ease": "out"
+    },
+    "leaves": "When the footer comes on screen, or when the bag or a menu is open",
+    "duringTransitions": "Does not move, fade or change",
+    "keyboard": "Reached with Tab right after the header. The state change is announced with aria-live=polite"
+  },
+  "performance": [
+    "Animate only transform, opacity and clip-path",
+    "Load and decode the pictures of the next section before its transition begins",
+    "No CSS transition on any property the clock writes",
+    "Keep each frame under 8 ms of script on a mid-range phone"
+  ],
+  "reducedMotion": "With prefers-reduced-motion, a stage lower than 560px, or no JavaScript: no stage, no clock. The sections follow each other in normal scroll, SevenParts shows the closed shoe with all seven names and sentences as a list. The buy bar stays.",
+  "removeFirst": [
+    "Every scroll or in-view animation on the home page: whileInView, useScroll, useSpring, GSAP, Lenis, AOS, IntersectionObserver reveals",
+    "The scroll reading and smoothing inside engine/lamp.js, engine/apart.js and engine/film.js. Turn each into a function draw(p) that the clock calls",
+    "The opening effect of the craft film",
+    "scroll-behavior: smooth and scroll-snap on html and body",
+    "Page or section transition wrappers around the home page"
+  ],
+  "buildOrder": [
+    "Do removeFirst. The page must now scroll with no movement at all",
+    "Build the stage and the clock with empty coloured sections. Check the timeline table",
+    "Add the six sections, then the insides of hero and parts",
+    "Add the transitions in order, one at a time. Compare each with checkpoints before the next",
+    "Add the buy bar and connect it to the real bag",
+    "Run every test in acceptance and show the owner screenshots"
+  ],
+  "checkpoints": {
+    "note": "The exact values at seven moments of each transition, desktop. Set the playhead to the number given, then compare.",
+    "list": [
+      {
+        "transition": "hero-arrivals",
+        "values": [
+          {
+            "t": 0.1,
+            "playhead": 1.35,
+            "from .lzh-cta opacity": 0.5,
+            "shade opacity": 0,
+            "to y": 100,
+            "to .lza-top opacity": 0,
+            "to .lza-top y": 2
+          },
+          {
+            "t": 0.2,
+            "playhead": 1.5,
+            "from .lzh-cta opacity": 0,
+            "shade opacity": 0,
+            "to y": 100,
+            "to .lza-top opacity": 0,
+            "to .lza-top y": 2
+          },
+          {
+            "t": 0.35,
+            "playhead": 1.725,
+            "from .lzh-cta opacity": 0,
+            "shade opacity": 0.06,
+            "to y": 87.985,
+            "to .lza-top opacity": 0,
+            "to .lza-top y": 2
+          },
+          {
+            "t": 0.5,
+            "playhead": 1.95,
+            "from .lzh-cta opacity": 0,
+            "shade opacity": 0.25,
+            "to y": 50,
+            "to .lza-top opacity": 0,
+            "to .lza-top y": 2
+          },
+          {
+            "t": 0.65,
+            "playhead": 2.175,
+            "from .lzh-cta opacity": 0,
+            "shade opacity": 0.44,
+            "to y": 12.015,
+            "to .lza-top opacity": 0,
+            "to .lza-top y": 2
+          },
+          {
+            "t": 0.8,
+            "playhead": 2.4,
+            "from .lzh-cta opacity": 0,
+            "shade opacity": 0.5,
+            "to y": 0,
+            "to .lza-top opacity": 0,
+            "to .lza-top y": 2
+          },
+          {
+            "t": 0.9,
+            "playhead": 2.55,
+            "from .lzh-cta opacity": 0,
+            "shade opacity": 0.5,
+            "to y": 0,
+            "to .lza-top opacity": 0.5,
+            "to .lza-top y": 0.077
+          }
+        ]
+      },
+      {
+        "transition": "arrivals-parts",
+        "values": [
+          {
+            "t": 0.1,
+            "playhead": 3.75,
+            "from .lza-top opacity": 0.5,
+            "from .lza-t:not(:first-child) opacity": 0.5,
+            "from .lza-t:first-child > * opacity": 0.5,
+            "to opacity": 0,
+            "to clipRect": 0,
+            "to .lzp-frame opacity": 0,
+            "to .lzp-text opacity": 0,
+            "to .lzp-text y": 2
+          },
+          {
+            "t": 0.2,
+            "playhead": 3.9,
+            "from .lza-top opacity": 0,
+            "from .lza-t:not(:first-child) opacity": 0,
+            "from .lza-t:first-child > * opacity": 0,
+            "to opacity": 1,
+            "to clipRect": 0,
+            "to .lzp-frame opacity": 0,
+            "to .lzp-text opacity": 0,
+            "to .lzp-text y": 2
+          },
+          {
+            "t": 0.35,
+            "playhead": 4.125,
+            "from .lza-top opacity": 0,
+            "from .lza-t:not(:first-child) opacity": 0,
+            "from .lza-t:first-child > * opacity": 0,
+            "to opacity": 1,
+            "to clipRect": 0.12,
+            "to .lzp-frame opacity": 0,
+            "to .lzp-text opacity": 0,
+            "to .lzp-text y": 2
+          },
+          {
+            "t": 0.5,
+            "playhead": 4.35,
+            "from .lza-top opacity": 0,
+            "from .lza-t:not(:first-child) opacity": 0,
+            "from .lza-t:first-child > * opacity": 0,
+            "to opacity": 1,
+            "to clipRect": 0.5,
+            "to .lzp-frame opacity": 0,
+            "to .lzp-text opacity": 0,
+            "to .lzp-text y": 2
+          },
+          {
+            "t": 0.65,
+            "playhead": 4.575,
+            "from .lza-top opacity": 0,
+            "from .lza-t:not(:first-child) opacity": 0,
+            "from .lza-t:first-child > * opacity": 0,
+            "to opacity": 1,
+            "to clipRect": 0.88,
+            "to .lzp-frame opacity": 0.4,
+            "to .lzp-text opacity": 0,
+            "to .lzp-text y": 2
+          },
+          {
+            "t": 0.8,
+            "playhead": 4.8,
+            "from .lza-top opacity": 0,
+            "from .lza-t:not(:first-child) opacity": 0,
+            "from .lza-t:first-child > * opacity": 0,
+            "to opacity": 1,
+            "to clipRect": 1,
+            "to .lzp-frame opacity": 1,
+            "to .lzp-text opacity": 0,
+            "to .lzp-text y": 2
+          },
+          {
+            "t": 0.9,
+            "playhead": 4.95,
+            "from .lza-top opacity": 0,
+            "from .lza-t:not(:first-child) opacity": 0,
+            "from .lza-t:first-child > * opacity": 0,
+            "to opacity": 1,
+            "to clipRect": 1,
+            "to .lzp-frame opacity": 1,
+            "to .lzp-text opacity": 0.5,
+            "to .lzp-text y": 0.077
+          }
+        ]
+      },
+      {
+        "transition": "parts-made",
+        "values": [
+          {
+            "t": 0.1,
+            "playhead": 9.45,
+            "from .lzp-text opacity": 0.5,
+            "from .lzp-frame opacity": 0.5,
+            "to clipShape": 0,
+            "to .lzl-box opacity": 0,
+            "to .lzl-in opacity": 0,
+            "to .lzl-in y": 2
+          },
+          {
+            "t": 0.2,
+            "playhead": 9.6,
+            "from .lzp-text opacity": 0,
+            "from .lzp-frame opacity": 0,
+            "to clipShape": 0,
+            "to .lzl-box opacity": 0,
+            "to .lzl-in opacity": 0,
+            "to .lzl-in y": 2
+          },
+          {
+            "t": 0.35,
+            "playhead": 9.825,
+            "from .lzp-text opacity": 0,
+            "from .lzp-frame opacity": 0,
+            "to clipShape": 0.02,
+            "to .lzl-box opacity": 0,
+            "to .lzl-in opacity": 0,
+            "to .lzl-in y": 2
+          },
+          {
+            "t": 0.5,
+            "playhead": 10.05,
+            "from .lzp-text opacity": 0,
+            "from .lzp-frame opacity": 0,
+            "to clipShape": 0.11,
+            "to .lzl-box opacity": 0,
+            "to .lzl-in opacity": 0,
+            "to .lzl-in y": 2
+          },
+          {
+            "t": 0.65,
+            "playhead": 10.275,
+            "from .lzp-text opacity": 0,
+            "from .lzp-frame opacity": 0,
+            "to clipShape": 0.588,
+            "to .lzl-box opacity": 0.4,
+            "to .lzl-in opacity": 0,
+            "to .lzl-in y": 2
+          },
+          {
+            "t": 0.8,
+            "playhead": 10.5,
+            "from .lzp-text opacity": 0,
+            "from .lzp-frame opacity": 0,
+            "to clipShape": 1,
+            "to .lzl-box opacity": 1,
+            "to .lzl-in opacity": 0,
+            "to .lzl-in y": 2
+          },
+          {
+            "t": 0.9,
+            "playhead": 10.65,
+            "from .lzp-text opacity": 0,
+            "from .lzp-frame opacity": 0,
+            "to clipShape": 1,
+            "to .lzl-box opacity": 1,
+            "to .lzl-in opacity": 0.5,
+            "to .lzl-in y": 0.077
+          }
+        ]
+      },
+      {
+        "transition": "made-categories",
+        "values": [
+          {
+            "t": 0.1,
+            "playhead": 11.85,
+            "from .lzl-in opacity": 0.5,
+            "from .lzl-box opacity": 0.5,
+            "thread draw": 0.5,
+            "thread opacity": 1,
+            "from.a x": 0,
+            "from.b x": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 2
+          },
+          {
+            "t": 0.2,
+            "playhead": 12,
+            "from .lzl-in opacity": 0,
+            "from .lzl-box opacity": 0,
+            "thread draw": 1,
+            "thread opacity": 1,
+            "from.a x": 0,
+            "from.b x": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 2
+          },
+          {
+            "t": 0.35,
+            "playhead": 12.225,
+            "from .lzl-in opacity": 0,
+            "from .lzl-box opacity": 0,
+            "thread draw": 1,
+            "thread opacity": 0,
+            "from.a x": -6.548,
+            "from.b x": 5.647,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 2
+          },
+          {
+            "t": 0.5,
+            "playhead": 12.45,
+            "from .lzl-in opacity": 0,
+            "from .lzl-box opacity": 0,
+            "thread draw": 1,
+            "thread opacity": 0,
+            "from.a x": -27.25,
+            "from.b x": 23.5,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 2
+          },
+          {
+            "t": 0.65,
+            "playhead": 12.675,
+            "from .lzl-in opacity": 0,
+            "from .lzl-box opacity": 0,
+            "thread draw": 1,
+            "thread opacity": 0,
+            "from.a x": -47.952,
+            "from.b x": 41.353,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 2
+          },
+          {
+            "t": 0.8,
+            "playhead": 12.9,
+            "from .lzl-in opacity": 0,
+            "from .lzl-box opacity": 0,
+            "thread draw": 1,
+            "thread opacity": 0,
+            "from.a x": -54.5,
+            "from.b x": 47,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 2
+          },
+          {
+            "t": 0.9,
+            "playhead": 13.05,
+            "from .lzl-in opacity": 0,
+            "from .lzl-box opacity": 0,
+            "thread draw": 1,
+            "thread opacity": 0,
+            "from.a x": -54.5,
+            "from.b x": 47,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0.5,
+            "to .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg y": 0.077
+          }
+        ]
+      },
+      {
+        "transition": "categories-craft",
+        "values": [
+          {
+            "t": 0.1,
+            "playhead": 14.25,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0.5,
+            "to clipRight": 100,
+            "to .lzf-t opacity": 0,
+            "to .lzf-t y": 2
+          },
+          {
+            "t": 0.2,
+            "playhead": 14.4,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to clipRight": 100,
+            "to .lzf-t opacity": 0,
+            "to .lzf-t y": 2
+          },
+          {
+            "t": 0.35,
+            "playhead": 14.625,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to clipRight": 87.985,
+            "to .lzf-t opacity": 0,
+            "to .lzf-t y": 2
+          },
+          {
+            "t": 0.5,
+            "playhead": 14.85,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to clipRight": 50,
+            "to .lzf-t opacity": 0,
+            "to .lzf-t y": 2
+          },
+          {
+            "t": 0.65,
+            "playhead": 15.075,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to clipRight": 12.015,
+            "to .lzf-t opacity": 0,
+            "to .lzf-t y": 2
+          },
+          {
+            "t": 0.8,
+            "playhead": 15.3,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to clipRight": 0,
+            "to .lzf-t opacity": 0,
+            "to .lzf-t y": 2
+          },
+          {
+            "t": 0.9,
+            "playhead": 15.45,
+            "from .lzc-list h2, .lzc-list a > span, .lzc-list a[data-on=true] svg opacity": 0,
+            "to clipRight": 0,
+            "to .lzf-t opacity": 0.5,
+            "to .lzf-t y": 0.077
+          }
+        ]
+      }
+    ]
+  },
+  "acceptance": [
+    "Flick as hard as you can from the top: each transition still takes at least 1.5 seconds",
+    "Stop scrolling in the middle of each transition: within 1.2 seconds the page rests on a full section",
+    "Scroll up: everything plays exactly backwards",
+    "Reload in the middle of the page: the same picture is shown at once",
+    "The same scroll at 60 Hz and 120 Hz takes the same time",
+    "At every checkpoint the values match within 1%",
+    "In every screenshot from arrivals to craft, the name, the price and the buy button can be seen. Only exception: on phones the name and price give way to the sizes while the visitor picks one",
+    "From any point after the hero, a pair is in the bag in 3 taps: choose, size, add",
+    "Test at 1896x835, 1440x900, 390x844 and 360x640, in English, French and Arabic",
+    "No console errors, no sideways scroll"
+  ]
+}
