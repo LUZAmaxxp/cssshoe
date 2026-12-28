@@ -123,7 +123,7 @@ export function LoginCard() {
               <p className="font-brand text-[15px] text-cream">Lyzane</p>
             </Rise>
             <Rise delay={PANEL_TEXT_START_DELAY + PANEL_TEXT_STAGGER} reducedMotion={reducedMotion}>
-              <p className="text-[11px] tracking-[0.3em] uppercase text-brass">Manager portal</p>
+              <p className="text-[11px] text-brass">Manager portal</p>
             </Rise>
             <Rise
               delay={PANEL_TEXT_START_DELAY + PANEL_TEXT_STAGGER * 2}
@@ -167,7 +167,7 @@ export function LoginCard() {
         >
           <div className="absolute top-0 left-0 right-0 p-6">
             <p className="font-brand text-[15px] text-cream">Lyzane</p>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-brass">Manager portal</p>
+            <p className="text-[11px] text-brass">Manager portal</p>
             <h1 className="font-heading text-2xl leading-[1.05] text-cream">Welcome back</h1>
           </div>
           <Sphere size={130} className="absolute bottom-0 right-0" />

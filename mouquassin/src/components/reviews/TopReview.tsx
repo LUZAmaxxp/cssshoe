@@ -19,9 +19,7 @@ export function TopReview({ review }: { review: PublicReview }) {
         aria-hidden="true"
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-brass">
-          {t("product.reviewsTopLabel")}
-        </p>
+        <p className="text-[11px] text-brass">{t("product.reviewsTopLabel")}</p>
         <Stars
           rating={review.rating}
           size={16}

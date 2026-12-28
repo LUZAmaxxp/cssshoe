@@ -1,0 +1,4 @@
+/* Film grain. The parent needs position:relative and overflow:hidden. */
+.film-grain{position:absolute;inset:-160px;background:url(/shoe3d/grain.png);opacity:.2;pointer-events:none;animation:film-grain .9s steps(1) infinite}.film-grain--light{opacity:.1}
+@keyframes film-grain{0%{transform:translate(0,0)}12%{transform:translate(-60px,40px)}25%{transform:translate(50px,-80px)}37%{transform:translate(-90px,-30px)}50%{transform:translate(80px,60px)}62%{transform:translate(-30px,90px)}75%{transform:translate(30px,-50px)}87%{transform:translate(-70px,70px)}}
+@media (prefers-reduced-motion:reduce){.film-grain{animation:none}}

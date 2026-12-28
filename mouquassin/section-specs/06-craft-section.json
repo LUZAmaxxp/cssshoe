@@ -1,0 +1,75 @@
+{
+  "id": "craft",
+  "name": "Craft / Atelier Section",
+  "placement": {
+    "route": "/ (home page)",
+    "order": 6,
+    "componentFile": "mouquassin/src/components/landing/CraftSection.tsx",
+    "parentWrapper": "LandingSections > SectionCurtainOver",
+    "anchorId": "craft (used by /#craft links)"
+  },
+  "purpose": "Communicate craftsmanship and link users to the shop/craft experience with an immersive media backdrop.",
+  "content": {
+    "ghostNumeral": "03 decorative background numeral",
+    "title": "lt('craft.title') (h2)",
+    "body": "lt('craft.body')",
+    "cta": {
+      "label": "lt('craft.cta')",
+      "href": "/shop",
+      "icon": "ArrowRight"
+    },
+    "media": "Background image or video from landing media key 'craft-poster'; fallback to default Cloudinary craft-video.mp4"
+  },
+  "layout": {
+    "section": "relative min-h-[70vh] md:min-h-[80vh], flex items-center, overflow-hidden",
+    "background": "Absolute full-bleed image or video behind dark overlay.",
+    "content": "Relative z-10 container max-w-7xl with left-aligned text block max-w-md.",
+    "ghostNumeral": "Absolute top-right large heading numeral, very low opacity."
+  },
+  "visualStyle": {
+    "backgroundMedia": "Object-cover video/image fills section.",
+    "overlay": "bg-charcoal/60 for text legibility.",
+    "title": "Cream heading, 2xl to 5xl responsive, Playfair.",
+    "body": "Cream at 55% opacity, small/medium responsive text.",
+    "cta": "Small uppercase tracked link style (cream/70 to brass hover), arrow translates on hover.",
+    "ghostNumeral": "Playfair 90/120px, rgba(242,237,230,0.05), pointer-events none."
+  },
+  "animations": {
+    "textEntrance": {
+      "type": "Framer Motion",
+      "initial": "opacity 0, y 30 (unless reduced motion)",
+      "animateWhenInView": "opacity 1, y 0",
+      "duration": 0.8,
+      "delay": 0.2,
+      "ease": "[0.25, 0.1, 0.25, 1]",
+      "trigger": "useInView once, margin -100px"
+    },
+    "videoPlayback": {
+      "type": "Managed autoplay/pause",
+      "description": "IntersectionObserver (rootMargin 300px, threshold 0.15) loads video and plays when in view (and not reduced motion), pauses when out of view.",
+      "attributes": "autoPlay (unless reduced motion), loop, muted, playsInline, controls false, disablePictureInPicture, preload metadata only after shouldLoadVideo",
+      "mobileSafariHandling": "Sets muted/defaultMuted properties and calls load/play; retries on loadeddata/canplay.",
+      "optimization": "Cloudinary URLs rewritten to add ac_none,vc_auto,q_auto:eco,w_720/1280,fps_24 transforms when not already present."
+    },
+    "reducedMotion": "Disables entrance motion and autoplay; video not auto-played."
+  },
+  "interactions": [
+    "CTA links to /shop.",
+    "Video pauses when section leaves viewport to save resources."
+  ],
+  "dataSources": [
+    "GET /api/landing-media (craft-poster)",
+    "useLandingText() for copy",
+    "Fallback DEFAULT_CRAFT Cloudinary video URL"
+  ],
+  "accessibility": {
+    "video": "aria-hidden, tabIndex -1, decorative background treatment.",
+    "imageAlt": "Uses craft title or 'Craftsmanship' fallback.",
+    "focus": "CTA has focus-visible outline.",
+    "motion": "Respects reduced motion."
+  },
+  "notes": [
+    "Wrapped in SectionCurtainOver in LandingSections (participates in section curtain reveal).",
+    "Has id='craft' so /#craft anchors still work (navbar now links to /craft page, but anchor remains)."
+  ]
+}

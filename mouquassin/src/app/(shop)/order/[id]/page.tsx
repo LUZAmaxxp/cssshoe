@@ -22,7 +22,14 @@ interface PublicOrder {
   customerName: string;
   phone: string;
   deliveryAddress: string;
-  items: { productId?: string; name: string; price: number; qty: number; size?: string; image?: string }[];
+  items: {
+    productId?: string;
+    name: string;
+    price: number;
+    qty: number;
+    size?: string;
+    image?: string;
+  }[];
   totalPrice: number;
   createdAt: Date;
 }
@@ -43,14 +50,23 @@ async function fetchPublicOrder(id: string): Promise<PublicOrder | null> {
     customerName: order.customerName,
     phone: order.phone || "",
     deliveryAddress: order.deliveryLocation?.address ?? "",
-    items: (order.items || []).map((item: { productId?: unknown; name: string; price: number; qty: number; size?: string; image?: string }) => ({
-      productId: item.productId ? String(item.productId) : undefined,
-      name: item.name,
-      price: item.price,
-      qty: item.qty,
-      size: item.size,
-      image: item.image || undefined,
-    })),
+    items: (order.items || []).map(
+      (item: {
+        productId?: unknown;
+        name: string;
+        price: number;
+        qty: number;
+        size?: string;
+        image?: string;
+      }) => ({
+        productId: item.productId ? String(item.productId) : undefined,
+        name: item.name,
+        price: item.price,
+        qty: item.qty,
+        size: item.size,
+        image: item.image || undefined,
+      })
+    ),
     totalPrice: order.totalPrice,
     createdAt: order.createdAt,
   };

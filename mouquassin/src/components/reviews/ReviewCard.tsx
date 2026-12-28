@@ -54,7 +54,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
           {review.tags.map((tag) => (
             <span
               key={tag}
-              className="border border-border bg-white/60 px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
+              className="border border-border bg-white/60 px-2 py-1 text-[10px] text-muted-foreground"
             >
               {t(`review.tags.${tag}`)}
             </span>
@@ -64,9 +64,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
 
       {review.reply?.text && (
         <div className="mt-4 border-s-2 border-brass bg-cream px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-brass-ink">
-            {t("product.reviewsReplyFrom")}
-          </p>
+          <p className="text-[10px] text-brass-ink">{t("product.reviewsReplyFrom")}</p>
           <p className="mt-1.5 text-sm leading-6 text-charcoal">{review.reply.text}</p>
         </div>
       )}

@@ -106,7 +106,9 @@ export default function OrdersPage() {
     setHiddenIds((prev) => {
       if (prev.includes(id)) return prev;
       const next = [...prev, id];
-      try { window.localStorage.setItem("lyzane-admin-hidden-orders", JSON.stringify(next)); } catch {}
+      try {
+        window.localStorage.setItem("lyzane-admin-hidden-orders", JSON.stringify(next));
+      } catch {}
       return next;
     });
     setSelectedId((current) => (current === id ? null : current));
@@ -132,7 +134,11 @@ export default function OrdersPage() {
       } else if (msg) {
         await navigator.clipboard?.writeText(msg);
       }
-      show(data?.emailed ? "Review email sent + WhatsApp ready" : "Review request ready (email not sent)");
+      show(
+        data?.emailed
+          ? "Review email sent + WhatsApp ready"
+          : "Review request ready (email not sent)"
+      );
     } catch {
       show("Failed to generate review request");
     }
@@ -181,7 +187,9 @@ export default function OrdersPage() {
 
   const filtered = useMemo(
     () =>
-      visibleOrders.filter((o) => (filter === "all" || o.status === filter) && matchesSearch(o, query)),
+      visibleOrders.filter(
+        (o) => (filter === "all" || o.status === filter) && matchesSearch(o, query)
+      ),
     [filter, visibleOrders, query]
   );
 
@@ -210,7 +218,9 @@ export default function OrdersPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        throw new Error(typeof data?.error === "string" ? data.error : `Request failed: ${res.status}`);
+        throw new Error(
+          typeof data?.error === "string" ? data.error : `Request failed: ${res.status}`
+        );
       }
       setOrders((current) => current.map((o) => (o._id === orderId ? { ...o, status: next } : o)));
       setConfirmCancel(false);
@@ -222,7 +232,9 @@ export default function OrdersPage() {
       setFlashId(orderId);
       window.setTimeout(() => setFlashId(null), 700);
     } catch (err) {
-      setStatusError(err instanceof Error ? err.message : "Failed to update order status. Please try again.");
+      setStatusError(
+        err instanceof Error ? err.message : "Failed to update order status. Please try again."
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -277,7 +289,9 @@ export default function OrdersPage() {
 
       <Card className="overflow-hidden p-0">
         {visibleOrders.length === 0 ? (
-          <p className="px-6 py-12 text-center text-base md:text-sm text-admin-muted">No orders yet</p>
+          <p className="px-6 py-12 text-center text-base md:text-sm text-admin-muted">
+            No orders yet
+          </p>
         ) : (
           <>
             <div ref={tableRef} className="rb-x hidden overflow-x-auto md:block">
@@ -534,10 +548,14 @@ export default function OrdersPage() {
                       ].label.toLowerCase()}
                     </button>
                   )}
-                  {(["new", "contacted", "confirmed"] as OrderStatus[]).includes(selectedOrder.status as OrderStatus) && (
-                    confirmCancel ? (
+                  {(["new", "contacted", "confirmed"] as OrderStatus[]).includes(
+                    selectedOrder.status as OrderStatus
+                  ) &&
+                    (confirmCancel ? (
                       <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-danger/20 bg-danger/[0.04] p-3">
-                        <p className="w-full text-base md:text-xs text-admin-muted">Cancel this order? Stock will be restored.</p>
+                        <p className="w-full text-base md:text-xs text-admin-muted">
+                          Cancel this order? Stock will be restored.
+                        </p>
                         <button
                           type="button"
                           disabled={updatingId === selectedOrder._id}
@@ -563,8 +581,7 @@ export default function OrdersPage() {
                       >
                         Cancel order
                       </button>
-                    )
-                  )}
+                    ))}
                   {selectedOrder.status === "cancelled" && (
                     <button
                       type="button"

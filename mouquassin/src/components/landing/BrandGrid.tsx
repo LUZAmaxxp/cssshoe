@@ -17,7 +17,11 @@ export function BrandGrid() {
     { image: "https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804010/lyzane/grid4.png" },
   ];
 
-  const titles = tArray("brandGrid.items") as unknown as Array<{ num: string; title: string; desc: string }>;
+  const titles = tArray("brandGrid.items") as unknown as Array<{
+    num: string;
+    title: string;
+    desc: string;
+  }>;
 
   return (
     <section ref={ref} className="bg-charcoal">
@@ -41,10 +45,8 @@ export function BrandGrid() {
             <div className="absolute inset-0 bg-black/50 transition-opacity duration-500 group-hover:bg-black/60" />
 
             <div className="absolute inset-0 flex flex-col justify-end p-4 md:p-6">
-              <p className="text-brass text-[9px] md:text-[10px] tracking-[0.2em] mb-1 md:mb-2">
-                {titles[i]?.num}
-              </p>
-              <h3 className="text-cream text-sm md:text-lg font-heading uppercase tracking-wider mb-1 md:mb-2">
+              <p className="text-brass text-[9px] md:text-[10px] mb-1 md:mb-2">{titles[i]?.num}</p>
+              <h3 className="text-cream text-sm md:text-lg font-heading mb-1 md:mb-2">
                 {titles[i]?.title}
               </h3>
               <p className="text-cream/60 text-[11px] md:text-sm leading-relaxed max-w-xs">

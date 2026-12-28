@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { type ReactNode } from 'react';
+import { type ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
   /**
-   * 'media'  — the photo or video. Drifts slower than the page.
-   * 'copy'   — the layer in front. Travels faster, so the two separate.
+   * 'media' — the photo or video. Drifts slower than the page.
+   * 'copy' — the layer in front. Travels faster, so the two separate.
    */
-  layer?: 'media' | 'copy';
+  layer?: "media" | "copy";
   className?: string;
 };
 
@@ -24,12 +24,12 @@ type Props = {
  * should be `position: absolute; inset: 0; object-fit: cover` — the 1.06 scale
  * in the keyframes covers the travel so no edge ever shows through.
  *
- *   <div className="relative h-[760px] overflow-hidden">
- *     <Parallax layer="media"><Image fill … /></Parallax>
- *     <Parallax layer="copy" className="absolute inset-0 flex items-center">…</Parallax>
- *   </div>
+ * <div className="relative h-[760px] overflow-hidden">
+ * <Parallax layer="media"><Image fill … /></Parallax>
+ * <Parallax layer="copy" className="absolute inset-0 flex items-center">…</Parallax>
+ * </div>
  */
-export function Parallax({ children, layer = 'media', className }: Props) {
-  const base = layer === 'media' ? 'lz-parallax' : 'lz-parallax-fast';
+export function Parallax({ children, layer = "media", className }: Props) {
+  const base = layer === "media" ? "lz-parallax" : "lz-parallax-fast";
   return <div className={className ? `${base} ${className}` : base}>{children}</div>;
 }

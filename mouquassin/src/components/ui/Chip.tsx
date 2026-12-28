@@ -2,8 +2,10 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export interface ChipProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onToggle"> {
+export interface ChipProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "children" | "onToggle"
+> {
   variant?: "default" | "tag";
   pressed?: boolean;
   removable?: boolean;
@@ -34,9 +36,7 @@ export function Chip({
     : "border-border bg-transparent text-charcoal hover:border-charcoal/40 hover:bg-white/50";
 
   const label =
-    typeof children === "string" && removable
-      ? `Remove ${children}`
-      : props["aria-label"];
+    typeof children === "string" && removable ? `Remove ${children}` : props["aria-label"];
 
   return (
     <button

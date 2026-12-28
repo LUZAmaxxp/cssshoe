@@ -12,7 +12,8 @@ interface ArtOfShoeProps {
 }
 
 const DEFAULT_ART_OF_SHOE_IMAGE = "/images/artoftheshoe.jpeg";
-const SLOT_ART_OF_SHOE_IMAGE = "https://res.cloudinary.com/dzrsbjdma/image/upload/lyzane/landing/art-of-shoe.jpg";
+const SLOT_ART_OF_SHOE_IMAGE =
+  "https://res.cloudinary.com/dzrsbjdma/image/upload/lyzane/landing/art-of-shoe.jpg";
 const ART_OF_SHOE_ALT = "Close-up of a handcrafted Lyzane black cap-toe shoe resting on stone";
 
 export function ArtOfShoe({ id }: ArtOfShoeProps) {
@@ -29,7 +30,9 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
       try {
         const res = await fetch("/api/landing-media", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { media?: Record<string, { url: string; mediaType: "image" | "video" }> };
+        const data = (await res.json()) as {
+          media?: Record<string, { url: string; mediaType: "image" | "video" }>;
+        };
         const media = data.media?.["art-of-shoe"];
         if (!cancelled && media?.url && media.mediaType === "image") {
           setSrc(media.url);
@@ -42,7 +45,9 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
         // keep default
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -55,9 +60,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
             transition={{ duration: reduce ? 0 : 1, ease: [0.25, 0.1, 0.25, 1] }}
             className="w-full lg:flex-none lg:max-w-[420px]"
           >
-            <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
-              {lt("artOfShoe.subtitle")}
-            </p>
+            <p className="text-[11px] text-brass-ink">{lt("artOfShoe.subtitle")}</p>
             <h2 className="mt-6 font-heading text-4xl leading-[1.05] text-charcoal md:text-6xl">
               {lt("artOfShoe.title")}
             </h2>
@@ -66,7 +69,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
             </p>
             <Link
               href="/shop"
-              className="group mt-9 inline-flex items-center gap-2 border border-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="group mt-9 inline-flex items-center gap-2 border border-charcoal px-6 py-3 text-[11px] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {lt("artOfShoe.cta")}
               <ArrowRight

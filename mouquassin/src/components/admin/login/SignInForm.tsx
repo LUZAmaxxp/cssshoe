@@ -13,7 +13,10 @@ export function SignInForm() {
   const searchParams = useSearchParams();
   const rawCallback = searchParams.get("callbackUrl");
   const callbackUrl =
-    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//") && !rawCallback.includes("\\")
+    rawCallback &&
+    rawCallback.startsWith("/") &&
+    !rawCallback.startsWith("//") &&
+    !rawCallback.includes("\\")
       ? rawCallback
       : "/admin";
 
@@ -60,7 +63,7 @@ export function SignInForm() {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-center mb-6">Sign In</h2>
+      <h2 className="text-xl text-center mb-6">Sign In</h2>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div>
@@ -110,7 +113,10 @@ export function SignInForm() {
         </div>
 
         {error && (
-          <p className="text-base md:text-sm text-burgundy bg-burgundy/10 p-3 rounded-xl" role="alert">
+          <p
+            className="text-base md:text-sm text-burgundy bg-burgundy/10 p-3 rounded-xl"
+            role="alert"
+          >
             {error}
           </p>
         )}

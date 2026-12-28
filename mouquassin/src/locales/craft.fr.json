@@ -1,0 +1,16 @@
+{
+  "title": "Créez votre paire", "description": "Choisissez le cuir, les coutures et la semelle de votre paire, en 3D.",
+  "hint": "Faites glisser pour tourner. Cliquez sur une partie pour la changer", "noWebgl": "La 3D n’est pas disponible dans ce navigateur. Vos choix restent notés sur la fiche ci-dessous",
+  "stage": "Votre chaussure", "choices": "Vos choix", "partGroup": "Partie de la chaussure", "finishGroup": "Finition", "foilGroup": "Dorure", "modelGroup": "Modèle", "shapeGroup": "Forme", "viewGroup": "Vue",
+  "everywhere": "Appliquer partout", "undo": "Annuler", "reset": "Recommencer", "initialsLabel": "Trois lettres au maximum, pressées près du talon",
+  "shape": "Forme", "size": "Pointure EU", "sizeNone": "Pas encore choisie", "none": "Aucune", "send": "Envoyer sur WhatsApp", "sendNote": "Nous répondons avec le prix et la date de livraison. Rien n’est coupé sans votre accord.",
+  "ticketTitle": "La fiche de votre paire", "ticketBody": "Voici ce que reçoit l’atelier. Elle suit chacun de vos changements", "from": "À partir de {name}. La chaussure en 3D s’en approche, sans être une copie exacte",
+  "models": { "derby": "Derby", "moccasin": "Mocassin" },
+  "shapes": { "derby": { "cap": "bout rapporté", "plain": "bout uni" }, "moccasin": { "cap": "bride penny", "plain": "plateau uni" } },
+  "parts": { "vamp": "Empeigne", "body": "Tige", "cap": "Bout", "quarter": "Quartiers", "apron": "Plateau", "strap": "Bride et col", "collar": "Col", "thread": "Coutures", "lace": "Lacets", "edge": "Semelle et talon", "lining": "Doublure", "initials": "Initiales" },
+  "finishes": { "calf": "lisse", "suede": "daim", "patent": "verni" },
+  "foils": { "gold": "or", "silver": "argent", "blind": "sans dorure" },
+  "views": { "three": "Avant", "side": "Côté", "top": "Dessus", "back": "Arrière", "sole": "Semelle" },
+  "colours": { "black": "Noir", "espresso": "Espresso", "chestnut": "Châtaigne", "cognac": "Cognac", "tobacco": "Tabac", "oxblood": "Sang de bœuf", "midnight": "Bleu nuit", "olive": "Olive", "stone": "Pierre", "cream": "Crème", "brown": "Marron", "brass": "Laiton", "flax": "Lin", "white": "Blanc", "tan": "Fauve", "darkBrown": "Marron foncé", "natural": "Naturel", "sand": "Sable" },
+  "message": { "hello": "Bonjour Lyzane, j’ai créé une paire sur votre site.", "from": "À partir de", "ask": "Pouvez-vous me confirmer le prix et la date de livraison ?", "open": "Ouvrir le modèle" }
+}

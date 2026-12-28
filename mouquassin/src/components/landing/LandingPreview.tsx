@@ -16,7 +16,6 @@ export type LandingMediaTypes = Record<string, "image" | "video">;
 const ARRIVAL_IDS = ["arrivals-01", "arrivals-02", "arrivals-03", "arrivals-04", "arrivals-05"];
 const CATEGORY_IDS = ["category-tuxedo", "category-moccasin", "category-accessories"];
 
-
 const EDITABLE_ARRIVAL_FRAMES = [
   {
     size: "h-[112px] w-[76px] min-[1360px]:h-[136px] min-[1360px]:w-[92px]",
@@ -39,8 +38,6 @@ const EDITABLE_ARRIVAL_FRAMES = [
     angle: -16,
   },
 ];
-
-
 
 interface ImageBoxProps {
   src?: string;
@@ -100,8 +97,12 @@ function ArtOfShoe({ images }: { images: LandingImages }) {
       <SectionHeading>Art of the shoe</SectionHeading>
       <div className="mt-4 flex gap-4 items-center">
         <div className="w-1/2">
-          <h3 className="mt-2 font-heading text-2xl leading-snug text-charcoal">The art of the shoe</h3>
-          <p className="mt-2 text-sm text-muted-foreground">Every pair shaped by hand, finished with care.</p>
+          <h3 className="mt-2 font-heading text-2xl leading-snug text-charcoal">
+            The art of the shoe
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Every pair shaped by hand, finished with care.
+          </p>
           <Link
             href="/shop"
             className="mt-4 inline-flex items-center border border-charcoal px-4 py-2 text-sm text-charcoal transition-colors hover:bg-charcoal hover:text-cream"
@@ -141,7 +142,13 @@ function CategoryTriptych({ images }: { images: LandingImages }) {
   );
 }
 
-function CraftsmanshipBlock({ images, mediaTypes }: { images: LandingImages; mediaTypes?: LandingMediaTypes }) {
+function CraftsmanshipBlock({
+  images,
+  mediaTypes,
+}: {
+  images: LandingImages;
+  mediaTypes?: LandingMediaTypes;
+}) {
   const src = images["craft-poster"];
   const isVideo = mediaTypes?.["craft-poster"] === "video" || src?.match(/\.(mp4|webm)(\?|$)/i);
   return (
@@ -151,7 +158,14 @@ function CraftsmanshipBlock({ images, mediaTypes }: { images: LandingImages; med
         <div className="relative h-[180px] w-1/2 overflow-hidden bg-[#e3dbcd]">
           {src ? (
             isVideo ? (
-              <video src={src} className="h-full w-full object-cover" muted playsInline loop autoPlay />
+              <video
+                src={src}
+                className="h-full w-full object-cover"
+                muted
+                playsInline
+                loop
+                autoPlay
+              />
             ) : (
               <ImageBox src={src} alt="Craftsmanship" className="h-full w-full" />
             )
@@ -280,7 +294,11 @@ function EditablePreview({
       </section>
 
       <section id="landing-section-artOfShoe" className="scroll-mt-6">
-        <EditableSectionHeader id="artOfShoe" done={counts.artOfShoe.done} total={counts.artOfShoe.total} />
+        <EditableSectionHeader
+          id="artOfShoe"
+          done={counts.artOfShoe.done}
+          total={counts.artOfShoe.total}
+        />
         <div className="mt-3 flex flex-col gap-6 rounded-2xl bg-background p-6 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-lg font-medium text-charcoal">The art of the shoe</p>

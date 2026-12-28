@@ -4,11 +4,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 
 type SessionUser = { role?: string };
 
-export default async function AdminDashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   const role = (session?.user as SessionUser | undefined)?.role;
 

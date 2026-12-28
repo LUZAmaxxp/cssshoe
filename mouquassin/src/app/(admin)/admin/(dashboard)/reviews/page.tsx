@@ -168,7 +168,7 @@ export default function AdminReviewsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Admin</p>
+            <p className="text-[11px] text-muted-foreground">Admin</p>
             <h1 className="mt-2 font-heading text-4xl text-charcoal">Reviews</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Approve real customer reviews before they appear on product pages.
@@ -183,7 +183,7 @@ export default function AdminReviewsPage() {
                   setStatus(s);
                   void load(s);
                 }}
-                className={`h-10 border px-4 text-[11px] uppercase tracking-[0.12em] ${status === s ? "border-charcoal bg-charcoal text-cream" : "border-border bg-white text-charcoal"}`}
+                className={`h-10 border px-4 text-[11px] ${status === s ? "border-charcoal bg-charcoal text-cream" : "border-border bg-white text-charcoal"}`}
               >
                 {s}
               </button>
@@ -192,7 +192,7 @@ export default function AdminReviewsPage() {
         </div>
 
         <div className="mt-8 border border-border bg-white p-5">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             Generate signed review link (WhatsApp after delivery)
           </p>
           <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
@@ -211,7 +211,7 @@ export default function AdminReviewsPage() {
             <button
               type="button"
               onClick={() => void generateLink()}
-              className="h-11 border border-charcoal bg-charcoal px-4 text-[11px] uppercase tracking-[0.12em] text-cream"
+              className="h-11 border border-charcoal bg-charcoal px-4 text-[11px] text-cream"
             >
               Generate & copy
             </button>
@@ -244,7 +244,7 @@ export default function AdminReviewsPage() {
                           )}
                         </span>
                         {r.featured && (
-                          <span className="inline-flex items-center gap-1 border border-brass/50 bg-brass/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[#5a4524]">
+                          <span className="inline-flex items-center gap-1 border border-brass/50 bg-brass/15 px-2 py-0.5 text-[10px] text-[#5a4524]">
                             <Star className="h-3 w-3" fill="currentColor" aria-hidden="true" />
                             Top review
                           </span>
@@ -262,7 +262,7 @@ export default function AdminReviewsPage() {
                           {r.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="border border-border bg-[#faf7f2] px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
+                              className="border border-border bg-[#faf7f2] px-2 py-0.5 text-[10px] text-muted-foreground"
                             >
                               {tag}
                             </span>
@@ -275,7 +275,7 @@ export default function AdminReviewsPage() {
                         {"★".repeat(r.rating)}
                         {"☆".repeat(5 - r.rating)}
                       </span>
-                      <span className="border border-border px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      <span className="border border-border px-2 py-1 text-[10px] text-muted-foreground">
                         {r.status}
                       </span>
                     </div>
@@ -285,21 +285,21 @@ export default function AdminReviewsPage() {
                     <button
                       type="button"
                       onClick={() => void setReviewStatus(r._id, "approved")}
-                      className="h-10 border border-charcoal bg-charcoal px-4 text-[11px] uppercase tracking-[0.12em] text-cream"
+                      className="h-10 border border-charcoal bg-charcoal px-4 text-[11px] text-cream"
                     >
                       Approve
                     </button>
                     <button
                       type="button"
                       onClick={() => void setReviewStatus(r._id, "rejected")}
-                      className="h-10 border border-border px-4 text-[11px] uppercase tracking-[0.12em] text-charcoal"
+                      className="h-10 border border-border px-4 text-[11px] text-charcoal"
                     >
                       Reject
                     </button>
                     <button
                       type="button"
                       onClick={() => void setReviewStatus(r._id, "pending")}
-                      className="h-10 border border-border px-4 text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
+                      className="h-10 border border-border px-4 text-[11px] text-muted-foreground"
                     >
                       Pending
                     </button>
@@ -314,7 +314,7 @@ export default function AdminReviewsPage() {
                             ? `Unfeature ${r.customerName}'s review`
                             : `Feature ${r.customerName}'s review`
                         }
-                        className={`inline-flex h-10 items-center gap-1.5 border px-4 text-[11px] uppercase tracking-[0.12em] transition-colors disabled:opacity-50 ${
+                        className={`inline-flex h-10 items-center gap-1.5 border px-4 text-[11px] transition-colors disabled:opacity-50 ${
                           r.featured
                             ? "border-brass bg-brass/20 text-[#5a4524]"
                             : "border-border bg-white text-charcoal"
@@ -334,7 +334,7 @@ export default function AdminReviewsPage() {
                     <div className="mt-4 border-t border-border pt-4">
                       <label
                         htmlFor={`reply-${r._id}`}
-                        className="block text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
+                        className="block text-[11px] text-muted-foreground"
                       >
                         Reply from Lyzane (English, max 400)
                       </label>
@@ -354,7 +354,7 @@ export default function AdminReviewsPage() {
                           type="button"
                           onClick={() => void saveReply(r)}
                           disabled={replyBusy === r._id}
-                          className="h-9 border border-charcoal bg-charcoal px-4 text-[11px] uppercase tracking-[0.12em] text-cream disabled:opacity-50"
+                          className="h-9 border border-charcoal bg-charcoal px-4 text-[11px] text-cream disabled:opacity-50"
                         >
                           {replyBusy === r._id ? "Saving..." : "Save reply"}
                         </button>
@@ -363,7 +363,7 @@ export default function AdminReviewsPage() {
                             type="button"
                             onClick={() => void saveReply(r, true)}
                             disabled={replyBusy === r._id}
-                            className="h-9 border border-border px-4 text-[11px] uppercase tracking-[0.12em] text-muted-foreground disabled:opacity-50"
+                            className="h-9 border border-border px-4 text-[11px] text-muted-foreground disabled:opacity-50"
                           >
                             Remove
                           </button>

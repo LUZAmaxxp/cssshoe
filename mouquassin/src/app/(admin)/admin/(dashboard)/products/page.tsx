@@ -76,7 +76,10 @@ export default function ProductsListPage() {
     setBusyId(deleteTarget._id);
     setActionError(null);
     try {
-      const res = await fetch(`/api/products/${deleteTarget._id}`, { method: "DELETE", credentials: "include" });
+      const res = await fetch(`/api/products/${deleteTarget._id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
       setProducts((current) => current.filter((product) => product._id !== deleteTarget._id));
       show("Product deleted");
@@ -300,7 +303,7 @@ export default function ProductsListPage() {
                     <p className="truncate text-sm font-medium">{product.name}</p>
                     <p className="text-xs text-admin-muted">{product.category}</p>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="text-sm font-semibold">{product.price} DH</span>
+                      <span className="text-sm font-medium">{product.price} DH</span>
                       <ProductStatus archived={product.isArchived} />
                     </div>
                   </div>
@@ -324,14 +327,20 @@ export default function ProductsListPage() {
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete product"
-        description={deleteTarget ? `Delete "${deleteTarget.name}" permanently. This cannot be undone.` : undefined}
+        description={
+          deleteTarget
+            ? `Delete "${deleteTarget.name}" permanently. This cannot be undone.`
+            : undefined
+        }
         confirmLabel="Delete product"
         cancelLabel="Cancel"
         busyLabel="Deleting..."
         tone="danger"
         busy={deleting}
         onConfirm={() => void confirmDeleteProduct()}
-        onClose={() => { if (!deleting) setDeleteTarget(null); }}
+        onClose={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}
       />
       <Toast toast={toast} onClose={close} onPause={pause} onResume={resume} />
     </div>

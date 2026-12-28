@@ -22,6 +22,8 @@ export interface IProduct extends Document {
   likeCount: number;
   /** Per-size quantities; absent = inventory not tracked. */
   stock?: Record<string, number>;
+  /** Optional 3D craft base (derby/moccasin design). Missing/null = photos only. */
+  craftBase?: unknown;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +54,8 @@ const productSchema = new Schema<IProduct>(
     likeCount: { type: Number, default: 0 },
     // No default: legacy products stay untracked (unlimited) until edited.
     stock: { type: Map, of: Number },
+    // Optional craft customisation base. Missing/null means photos only.
+    craftBase: { type: Schema.Types.Mixed, default: null },
   },
   { timestamps: true }
 );

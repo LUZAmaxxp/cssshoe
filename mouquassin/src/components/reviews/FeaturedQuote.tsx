@@ -15,9 +15,7 @@ export function FeaturedQuote({ review, count }: { review: PublicReview; count: 
   return (
     <div className="mt-6 border-s-2 border-brass bg-[#faf7f2] px-4 py-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-brass-ink">
-          {t("product.reviewsTopLabel")}
-        </p>
+        <p className="text-[10px] text-brass-ink">{t("product.reviewsTopLabel")}</p>
         <Stars
           rating={review.rating}
           size={13}

@@ -3,11 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import {
-  META_PIXEL_ID,
-  metaPixelEnabled,
-  trackMetaEvent,
-} from "@/lib/meta-pixel";
+import { META_PIXEL_ID, metaPixelEnabled, trackMetaEvent } from "@/lib/meta-pixel";
 
 /**
  * Meta Pixel loader + SPA page tracking.
@@ -61,9 +57,9 @@ fbq('init', ${JSON.stringify(META_PIXEL_ID)});
       />
       <noscript>
         {/* eslint-disable-next-line @next/next/no-img-element -- deliberate
-            1×1 tracking pixel: next/image would route it through the image
-            optimizer and facebook.com is not an allowed remote pattern. It is
-            invisible, non-JS only, and carries no LCP or bandwidth cost. */}
+ 1×1 tracking pixel: next/image would route it through the image
+ optimizer and facebook.com is not an allowed remote pattern. It is
+ invisible, non-JS only, and carries no LCP or bandwidth cost. */}
         <img
           height="1"
           width="1"

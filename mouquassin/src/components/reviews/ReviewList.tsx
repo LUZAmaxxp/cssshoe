@@ -235,7 +235,7 @@ export function ReviewList({
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs uppercase tracking-[0.12em] text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
           <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
           {t("product.reviewsSortButton")}
@@ -245,7 +245,7 @@ export function ReviewList({
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs uppercase tracking-[0.12em] text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 border border-border bg-[#faf7f2] px-4 text-xs text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           {t("product.reviewsFilterButton")}
@@ -275,7 +275,7 @@ export function ReviewList({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 inline-flex min-h-11 items-center border border-charcoal px-5 text-[11px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="mt-4 inline-flex min-h-11 items-center border border-charcoal px-5 text-[11px] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("product.reviewsClearFilters")}
               </button>
@@ -287,15 +287,12 @@ export function ReviewList({
       </div>
 
       {filterError && (
-        <div
-          className="mt-4 flex flex-wrap items-center gap-3 text-sm text-danger"
-          role="alert"
-        >
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-danger" role="alert">
           <span>{filterError}</span>
           <button
             type="button"
             onClick={() => setReloadKey((n) => n + 1)}
-            className="inline-flex min-h-11 items-center border border-charcoal px-4 text-[11px] uppercase tracking-[0.12em] text-charcoal"
+            className="inline-flex min-h-11 items-center border border-charcoal px-4 text-[11px] text-charcoal"
           >
             {t("product.reviewsRetry")}
           </button>
@@ -314,7 +311,7 @@ export function ReviewList({
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore || isPending}
-            className="inline-flex min-h-[52px] w-full items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.16em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:opacity-50 md:w-auto"
+            className="inline-flex min-h-[52px] w-full items-center justify-center border border-charcoal px-6 text-[11px] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:opacity-50 md:w-auto"
           >
             {loadingMore
               ? t("product.reviewsLoading")
@@ -415,10 +412,7 @@ function ReviewFilterSheet({
             </div>
 
             <section className="mt-4" aria-labelledby="review-sheet-sort">
-              <h3
-                id="review-sheet-sort"
-                className="text-[11px] uppercase tracking-[0.16em] text-brass-ink"
-              >
+              <h3 id="review-sheet-sort" className="text-[11px] text-brass-ink">
                 {t("product.reviewsSortLabel")}
               </h3>
               <div className="mt-2 grid gap-2">
@@ -437,10 +431,7 @@ function ReviewFilterSheet({
             </section>
 
             <section className="mt-5" aria-labelledby="review-sheet-rating">
-              <h3
-                id="review-sheet-rating"
-                className="text-[11px] uppercase tracking-[0.16em] text-brass-ink"
-              >
+              <h3 id="review-sheet-rating" className="text-[11px] text-brass-ink">
                 {t("product.reviewsRatingFilter")}
               </h3>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -467,10 +458,7 @@ function ReviewFilterSheet({
             </section>
 
             <section className="mt-5" aria-labelledby="review-sheet-tag">
-              <h3
-                id="review-sheet-tag"
-                className="text-[11px] uppercase tracking-[0.16em] text-brass-ink"
-              >
+              <h3 id="review-sheet-tag" className="text-[11px] text-brass-ink">
                 {t("product.reviewsTagFilter")}
               </h3>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -499,7 +487,7 @@ function ReviewFilterSheet({
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="mt-6 h-[52px] w-full bg-burgundy px-6 text-[11px] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {t("product.reviewsDone")}
             </button>

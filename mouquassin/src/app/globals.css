@@ -2,14 +2,17 @@
 @import "tw-animate-css";
 @import "../styles/motion.css";
 
+
+
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-hanken), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-playfair);
+  --font-heading: var(--font-tenor), var(--font-heading-ar), Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -66,6 +69,7 @@
 }
 
 :root {
+  --lz-nav-h: 80px;
   --background: #f2ede6;
   --foreground: #1a1a1a;
   --card: #ffffff;
@@ -111,6 +115,7 @@
   }
   html {
     @apply font-sans;
+    font-family: var(--font-hanken), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   }
   h1,
   h2,
@@ -118,7 +123,9 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-playfair), serif;
+    font-family: var(--font-tenor), var(--font-heading-ar), Georgia, serif;
+    font-weight: 400;
+    font-style: normal;
   }
 
   /* RTL support: flip text alignment for Arabic */
@@ -285,29 +292,32 @@
 }
 
 .font-brand {
-  font-family: var(--font-tenor), sans-serif !important;
+  font-family: var(--font-tenor), var(--font-heading-ar), Georgia, serif !important;
   font-weight: 400 !important;
   font-style: normal !important;
-  text-transform: uppercase;
-  letter-spacing: 0.35em;
+  text-transform: none;
+  letter-spacing: 0;
   font-feature-settings:
     "ss01" on,
     "ss02" on;
 }
 
-/* Arabic font override */
-[dir="rtl"] .font-brand {
-  font-family: var(--font-arabic), sans-serif !important;
-  letter-spacing: 0.05em;
+/* Titles never use bold or italic. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-weight: 400 !important;
+  font-style: normal !important;
 }
 
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3,
-[dir="rtl"] h4,
-[dir="rtl"] h5,
-[dir="rtl"] h6 {
-  font-family: var(--font-arabic), var(--font-playfair), serif !important;
+/* Arabic has no letter spacing. */
+[dir="rtl"],
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
 }
 
 @keyframes fadeInUp {

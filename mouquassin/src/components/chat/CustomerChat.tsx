@@ -59,7 +59,11 @@ export function CustomerChat() {
         const res = await fetch("/api/chat/session", { credentials: "include" });
         if (!res.ok) return;
         const data = (await res.json()) as { customerId?: string };
-        if (!cancelled && typeof data.customerId === "string" && data.customerId.startsWith("cust_")) {
+        if (
+          !cancelled &&
+          typeof data.customerId === "string" &&
+          data.customerId.startsWith("cust_")
+        ) {
           setCustomerId(data.customerId);
         }
       } catch (err) {
@@ -173,7 +177,9 @@ export function CustomerChat() {
               </p>
             </div>
           )}
-          <p className="text-sm text-muted-foreground">Enter your name to start chatting with our team.</p>
+          <p className="text-sm text-muted-foreground">
+            Enter your name to start chatting with our team.
+          </p>
           <input
             type="text"
             value={customerName}
@@ -202,7 +208,9 @@ export function CustomerChat() {
       <div className="flex items-center justify-between px-4 py-3 bg-charcoal text-cream">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-medium">Chat with us</h3>
-          <div className={`w-2 h-2 rounded-full ${connectionState === "connected" ? "bg-burgundy" : "bg-brass/80"}`} />
+          <div
+            className={`w-2 h-2 rounded-full ${connectionState === "connected" ? "bg-burgundy" : "bg-brass/80"}`}
+          />
         </div>
         <div className="flex items-center gap-1">
           <button

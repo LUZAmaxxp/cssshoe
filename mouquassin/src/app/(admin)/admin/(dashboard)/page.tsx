@@ -366,9 +366,7 @@ export default function AdminDashboardPage() {
               <motion.div key={kpi.label} {...fadeUp(0.07 * (i + 1), reducedMotion)}>
                 <Card variant={kpi.ink ? "ink" : "default"} className="lift p-6">
                   <div className="flex items-start justify-between gap-3">
-                    <p
-                      className={`text-[11px] tracking-[0.15em] uppercase ${kpi.ink ? "text-brass" : "text-brass-ink"}`}
-                    >
+                    <p className={`text-[11px] ${kpi.ink ? "text-brass" : "text-brass-ink"}`}>
                       {kpi.label}
                     </p>
                     {kpi.ink && data.ordersPerDay.some((v) => v > 0) && (

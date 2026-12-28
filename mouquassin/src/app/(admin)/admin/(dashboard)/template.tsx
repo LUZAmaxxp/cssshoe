@@ -13,10 +13,6 @@ import { arcRise } from "@/components/admin/animation";
  * The header (Lyzane / PillNav / TopActions) lives in the layout above this,
  * so it stays mounted and the nav pill can slide between items uninterrupted.
  */
-export default function DashboardTemplate({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardTemplate({ children }: { children: React.ReactNode }) {
   return <motion.div {...arcRise(0, 0.5)}>{children}</motion.div>;
 }

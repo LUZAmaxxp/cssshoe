@@ -1,0 +1,72 @@
+{
+  "id": "categories",
+  "name": "Category Triptych",
+  "placement": {
+    "route": "/ (home page)",
+    "order": 5,
+    "componentFile": "mouquassin/src/components/landing/CategoryTriptych.tsx",
+    "parentWrapper": "LandingSections > SectionCurtainPinned"
+  },
+  "purpose": "Show the three main product categories and route users into filtered shop views.",
+  "content": {
+    "title": "lt('categories.title') (h2)",
+    "categories": "LANDING_CATEGORIES (3 items) from lib/landing-content.ts; each has id, href, image, altKey, labelKey.",
+    "cardOverlay": "Index number (01-03), localized category name, decorative line and arrow.",
+    "mobileIndicators": "Dot buttons below carousel on mobile."
+  },
+  "layout": {
+    "section": "section#categories bg-cream py-20 md:py-28",
+    "container": "max-w-[1400px] px-6 md:px-12",
+    "header": "Title row with margin bottom.",
+    "grid": "Mobile: horizontal snap carousel (flex, overflow-x-auto, cards w-[82vw] max-w-[360px]). Desktop: md:grid md:grid-cols-3 md:gap-5.",
+    "card": "Link with aspect-[4/5], image fills, overlays and bottom text."
+  },
+  "visualStyle": {
+    "title": "Playfair 4xl/5xl charcoal",
+    "cardImage": "LandingImage with cover behavior, fallback to category image or landing media API image.",
+    "overlay": "Subtle dark hover overlay (charcoal/0 -> charcoal/10). Bottom gradient from charcoal/55 to transparent.",
+    "index": "Top-left small numeric label (cream/75).",
+    "label": "Large Playfair cream label at bottom-left.",
+    "accentLine": "Small horizontal line that grows and turns brass on hover; arrow nudges right."
+  },
+  "animations": {
+    "headerEntrance": {
+      "type": "Framer Motion whileInView",
+      "initial": "opacity 0, y 20",
+      "animate": "opacity 1, y 0",
+      "duration": 0.8,
+      "ease": "[0.22,1,0.36,1]",
+      "viewport": "once:true, margin -80px"
+    },
+    "cardEntrance": {
+      "type": "Framer Motion whileInView per card",
+      "initial": "opacity 0, y 28",
+      "animate": "opacity 1, y 0",
+      "duration": 0.9,
+      "staggerDelay": "index * 0.12"
+    },
+    "imageHover": "scale to 1.045 over 1100ms cubic-bezier(0.22,1,0.36,1) (disabled for reduced motion).",
+    "overlayHover": "background color transition 700ms.",
+    "labelHover": "text block translates up slightly (-1) and line grows (w-8 to w-12) and turns brass; arrow translates.",
+    "reducedMotion": "Transitions disabled/reduced via motion-reduce classes and reduced-motion checks."
+  },
+  "interactions": [
+    "Click card to navigate to category href.",
+    "Mobile swipe scroll updates active indicator.",
+    "Mobile dot buttons scroll to specific card.",
+    "Hover effects on desktop."
+  ],
+  "dataSources": [
+    "LANDING_CATEGORIES from lib/landing-content.ts",
+    "GET /api/landing-media for category images (category-{id})",
+    "useLocale/useLandingText for labels"
+  ],
+  "accessibility": {
+    "links": "Cards are links with visible labels and image alt text.",
+    "dotButtons": "aria-label with category name, aria-current for active, 44px targets.",
+    "focus": "focus-visible outlines on links/buttons."
+  },
+  "notes": [
+    "Wrapped in SectionCurtainPinned in LandingSections, so it participates in curtain/section transition behavior."
+  ]
+}

@@ -11,7 +11,13 @@ interface HeartButtonProps {
   size?: "md" | "lg";
 }
 
-export function HeartButton({ liked, onToggle, label, className = "", size = "lg" }: HeartButtonProps) {
+export function HeartButton({
+  liked,
+  onToggle,
+  label,
+  className = "",
+  size = "lg",
+}: HeartButtonProps) {
   const reduce = useReducedMotion() ?? false;
   const box = size === "lg" ? "h-[52px] w-[52px]" : "h-11 w-11";
 

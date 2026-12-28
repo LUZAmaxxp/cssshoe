@@ -8,11 +8,7 @@ export default function EditProductPage() {
   const id = typeof params.id === "string" ? params.id : undefined;
 
   if (!id) {
-    return (
-      <p className="text-sm text-muted-foreground py-16 text-center">
-        Missing product id.
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground py-16 text-center">Missing product id.</p>;
   }
 
   return <ProductForm productId={id} />;

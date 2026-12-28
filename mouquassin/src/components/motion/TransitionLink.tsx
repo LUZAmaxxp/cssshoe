@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { type ComponentProps, type MouseEvent } from 'react';
-import { usePageTransition } from './PageTransition';
+import Link from "next/link";
+import { type ComponentProps, type MouseEvent } from "react";
+import { usePageTransition } from "./PageTransition";
 
 type Props = ComponentProps<typeof Link> & { href: string };
 
@@ -20,8 +20,8 @@ export function TransitionLink({ href, onClick, ...rest }: Props) {
     onClick?.(e);
     if (e.defaultPrevented) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (rest.target === '_blank') return;
-    if (!href.startsWith('/')) return;
+    if (rest.target === "_blank") return;
+    if (!href.startsWith("/")) return;
     e.preventDefault();
     navigate(href);
   };

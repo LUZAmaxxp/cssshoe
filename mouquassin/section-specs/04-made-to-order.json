@@ -1,0 +1,70 @@
+{
+  "id": "made-to-order",
+  "name": "Made to Order / Choose the Leather",
+  "placement": {
+    "route": "/ (home page)",
+    "order": 4,
+    "componentFile": "mouquassin/src/components/landing/LandingSections.tsx"
+  },
+  "purpose": "Present ready-made design starting points and drive users into the Craft configurator.",
+  "content": {
+    "kicker": "Made to order",
+    "title": "Choose the leather.",
+    "supportingText": "Five starting designs. Adjust the leather, finish, and details in Craft.",
+    "cards": "5 cards from READY_DESIGNS (craft.ts). Each links to /craft?design=... via craftHref(design).",
+    "cardFields": {
+      "image": "d.image (static /shoe3d/*.webp render)",
+      "name": "Derived from d.id (capitalized/camelCase split)",
+      "note": "Price confirmed on WhatsApp"
+    },
+    "cta": {
+      "label": "Open Craft",
+      "href": "/craft",
+      "placement": "Desktop: header right. Mobile: below cards."
+    }
+  },
+  "layout": {
+    "section": "bg-cream, px-6 pb-16 md:px-8 md:pb-24",
+    "container": "max-w-6xl mx-auto",
+    "header": "Border-top divider, flex row on desktop with text left and CTA right; stacked on mobile.",
+    "cardsDesktop": "md:grid md:grid-cols-5 md:gap-5",
+    "cardsMobile": "Horizontal snap-scroll row: flex, overflow-x-auto, snap-x snap-mandatory, negative side margins with padding for edge bleed, hidden scrollbar. Card width 74vw max 320px (sm 42vw)."
+  },
+  "visualStyle": {
+    "kicker": "12px muted text charcoal/55 (sentence case, no uppercase tracking)",
+    "title": "Playfair h2, 3xl/5xl, tight leading",
+    "supportingText": "15px charcoal/65",
+    "cards": "Aspect 4/5 image container with #e3dbcd background. Name 15px charcoal; note 13px charcoal/55.",
+    "cta": "Bordered quiet button (border charcoal/20, 14px text), hover inverts to charcoal/cream. Min height 44px."
+  },
+  "animations": {
+    "imageHover": {
+      "type": "CSS transform transition",
+      "property": "transform scale",
+      "from": "scale(1)",
+      "to": "scale(1.03) on group hover",
+      "duration": "900ms",
+      "easing": "cubic-bezier(0.25,0.1,0.25,1)"
+    },
+    "linkTransition": "Uses TransitionLink for page transition curtain navigation.",
+    "scroll": "Native horizontal momentum/snap scrolling on mobile; no JS animation."
+  },
+  "interactions": [
+    "Click/tap a card to open Craft with encoded design params.",
+    "Click Open Craft CTA to open /craft.",
+    "Mobile swipe/drag horizontal scroll with snap."
+  ],
+  "dataSources": [
+    "READY_DESIGNS and craftHref from mouquassin/src/lib/craft.ts",
+    "Static product render images in /shoe3d/*.webp"
+  ],
+  "accessibility": {
+    "images": "img alt set to design id (should be improved to human name where possible)",
+    "links": "Cards are links with visible text labels",
+    "tapTargets": "CTA min height 44px"
+  },
+  "notes": [
+    "No fake prices shown; note states 'Price confirmed on WhatsApp'.",
+    "This section was restyled for mobile to avoid cramped 2-column cards."
+  ]
+}

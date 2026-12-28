@@ -15,9 +15,7 @@ export function Skeleton({
   ...props
 }: SkeletonProps) {
   const shapeClass =
-    shape === "media"
-      ? "aspect-[4/5] w-full rounded-none"
-      : "h-3 w-full rounded-sm";
+    shape === "media" ? "aspect-[4/5] w-full rounded-none" : "h-3 w-full rounded-sm";
   return (
     <div
       aria-hidden={label ? undefined : true}

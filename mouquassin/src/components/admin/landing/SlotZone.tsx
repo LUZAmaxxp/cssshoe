@@ -155,7 +155,14 @@ export function SlotZone({
       ) : image ? (
         <>
           {mediaType === "video" ? (
-            <video src={image} className="absolute inset-0 h-full w-full rounded-xl object-cover" muted playsInline loop autoPlay />
+            <video
+              src={image}
+              className="absolute inset-0 h-full w-full rounded-xl object-cover"
+              muted
+              playsInline
+              loop
+              autoPlay
+            />
           ) : (
             <Image
               src={image}

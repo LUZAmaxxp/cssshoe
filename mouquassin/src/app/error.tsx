@@ -17,7 +17,7 @@ export default function GlobalError({
   return (
     <div
       style={{
-        fontFamily: "system-ui, sans-serif",
+        fontFamily: "var(--font-hanken), var(--font-arabic), system-ui, sans-serif",
         background: "#f2ede6",
         color: "#0d0c0a",
         display: "flex",
@@ -28,9 +28,7 @@ export default function GlobalError({
       }}
     >
       <div style={{ textAlign: "center", padding: "2rem" }}>
-        <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>
-          Something went wrong
-        </h1>
+        <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>Something went wrong</h1>
         <p style={{ color: "#666", marginBottom: "1.5rem" }}>
           An unexpected error occurred. Please try again.
         </p>
@@ -43,9 +41,8 @@ export default function GlobalError({
             padding: "0.75rem 1.5rem",
             cursor: "pointer",
             marginRight: "0.5rem",
-            textTransform: "uppercase",
+            textTransform: "",
             fontSize: "0.75rem",
-            letterSpacing: "0.1em",
           }}
         >
           Try again
@@ -57,9 +54,8 @@ export default function GlobalError({
             padding: "0.75rem 1.5rem",
             textDecoration: "none",
             color: "#0d0c0a",
-            textTransform: "uppercase",
+            textTransform: "",
             fontSize: "0.75rem",
-            letterSpacing: "0.1em",
           }}
         >
           Home

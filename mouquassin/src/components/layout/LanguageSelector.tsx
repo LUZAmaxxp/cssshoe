@@ -58,7 +58,9 @@ export function LanguageSelector() {
       } ${fading ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       {/* Brand */}
-      <div className={`mb-12 text-center ${reduceMotion ? "" : "animate-[fadeInUp_0.6s_ease_0.2s_both]"}`}>
+      <div
+        className={`mb-12 text-center ${reduceMotion ? "" : "animate-[fadeInUp_0.6s_ease_0.2s_both]"}`}
+      >
         <Image
           src={assets.logo}
           alt="Lyzane"
@@ -75,9 +77,7 @@ export function LanguageSelector() {
           className="h-8 md:h-10 w-auto mx-auto"
           priority
         />
-        <p className="text-cream/40 text-[10px] tracking-[0.3em] uppercase mt-4">
-          Choose your language
-        </p>
+        <p className="text-cream/40 text-[10px] mt-4">Choose your language</p>
       </div>
 
       {/* Language options */}
@@ -91,10 +91,8 @@ export function LanguageSelector() {
           >
             <span className="text-2xl">{flagEmoji[locale]}</span>
             <div className="text-left">
-              <p className="text-cream text-sm tracking-wider">
-                {localeMetadata[locale].name}
-              </p>
-              <p className="text-cream/30 text-[10px] tracking-[0.15em] uppercase mt-0.5">
+              <p className="text-cream text-sm">{localeMetadata[locale].name}</p>
+              <p className="text-cream/30 text-[10px] mt-0.5">
                 {locale === "en" && "English"}
                 {locale === "ar" && "Arabic"}
                 {locale === "fr" && "Français"}

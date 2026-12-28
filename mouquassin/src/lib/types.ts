@@ -21,6 +21,8 @@ export interface Product {
   slug?: string;
   /** Per-size quantities. Absent = inventory not tracked (always available). */
   stock?: Record<string, number>;
+  /** Optional 3D craft base. Missing/null = photos only. */
+  craftBase?: unknown;
   createdAt?: string;
 }
 

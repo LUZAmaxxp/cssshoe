@@ -1,0 +1,39 @@
+/* Landing page, New arrivals. Every class starts with .lza. Shared classes (.lz-*) are in ../base.css and belong to the lead. */
+.lza{padding:128px 0 0}
+.lza-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:40px}
+.lza-g{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(2,clamp(290px,38svh,372px));gap:12px;margin:0;padding:0;list-style:none}
+.lza-t{position:relative;overflow:hidden;background:#e3dbcd}
+.lza-t:first-child{grid-row:span 2}
+.lza-t img{position:absolute;inset:0 0 40px;width:100%;height:calc(100% - 40px);object-fit:contain;transition:transform .9s cubic-bezier(.25,.1,.25,1)}
+.lza-t:first-child img{inset:0 auto 72px -7%;width:109%;height:calc(100% - 72px)}
+.lza-ta{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:20px;color:#1a1a1a;font-size:16px;line-height:24px;transition:transform .36s cubic-bezier(.22,1,.36,1)}
+.lza-ta:hover{color:#1a1a1a}
+.lza-ta b{font-weight:500}
+.lza-ta>span{white-space:nowrap;color:#5c574f;font-variant-numeric:tabular-nums}
+.lza-t:first-child .lza-ta{padding:32px;font-size:18px}
+.lza-t:first-child b{font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-weight:400;font-size:clamp(34px,3.6vw,52px);line-height:1}
+.lza-ts{position:absolute;inset:auto 12px 12px;display:flex;opacity:0;transform:translateY(8px);transition:opacity .24s,transform .36s cubic-bezier(.22,1,.36,1);background:#faf7f2}
+.lza-t:first-child .lza-ts{inset:auto 32px 32px}
+.lza-ts button{flex:1;min-height:44px;border:0;border-inline-end:1px solid #d8d0c4;background:none;font-size:15px;transition:background-color .24s,color .24s}
+.lza-ts button:last-child{border:0}
+.lza-ts button:hover{background:#0d0c0a;color:#f2ede6}
+@media (hover:hover){.lza-t:hover .lza-ts,.lza-t:focus-within .lza-ts{opacity:1;transform:none}.lza-t:hover .lza-ta,.lza-t:focus-within .lza-ta{transform:translateY(-52px)}.lza-t:hover img{transform:translateY(-10px)}}
+@media (hover:none){.lza-ts{display:none}}
+.lza-t img{max-width:none}
+/* Photos with their own background fill the space above the caption. Cut-outs and renders on #e3dbcd use data-fit="contain". */
+.lza-t[data-fit=cover] img,.lza-t[data-fit=cover]:first-child img{object-fit:cover;inset:0;width:100%;height:calc(100% - 88px)}.lza-t[data-fit=cover]:first-child img{height:calc(100% - 112px)}
+/* Over a photo the caption stays put and the sizes sit on the photo, just above it. */
+.lza-t[data-fit=cover]:hover .lza-ta,.lza-t[data-fit=cover]:focus-within .lza-ta,.lza-t[data-fit=cover]:hover img{transform:none}.lza-t[data-fit=cover] .lza-ts{bottom:100px}.lza-t[data-fit=cover]:first-child .lza-ts{bottom:128px}
+.lza-g[data-count="1"],.lza-g[data-count="2"]{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:560px}.lza-g[data-count="2"] .lza-t:first-child,.lza-g[data-count="1"] .lza-t:first-child{grid-row:auto}.lza-g[data-count="1"] .lza-t{grid-column:1/-1}
+.lza-g[data-count="3"]{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.lza-g[data-count="4"] .lza-t:last-child{grid-column:span 2}
+@media (max-width:860px){
+.lza{padding-top:80px}
+.lza-top{margin-bottom:28px}
+.lza-g{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scroll-padding:20px;scrollbar-width:none}
+.lza-g::-webkit-scrollbar{display:none}
+.lza-t,.lza-t:first-child{flex:0 0 78vw;height:104vw;scroll-snap-align:start}
+.lza-t:first-child{flex-basis:88vw}
+.lza-t:first-child .lza-ta{padding:20px;font-size:16px}
+.lza-t[data-fit=cover]:first-child img{height:calc(100% - 88px)}
+}
+@media (prefers-reduced-motion:reduce){.lza-t img,.lza-ta,.lza-ts{transition:none}}

@@ -1,0 +1,16 @@
+{
+  "title": "Craft your pair", "description": "Choose the leather, stitching and sole of your own pair, in 3D.",
+  "hint": "Drag to turn it. Click any part to change it", "noWebgl": "Live 3D is not available in this browser. Your choices still go on the ticket below",
+  "stage": "Your shoe", "choices": "Choices", "partGroup": "Part of the shoe", "finishGroup": "Finish", "foilGroup": "Foil", "modelGroup": "Model", "shapeGroup": "Shape", "viewGroup": "View",
+  "everywhere": "Use everywhere", "undo": "Undo", "reset": "Start over", "initialsLabel": "Up to three letters, pressed by the heel",
+  "shape": "Shape", "size": "EU size", "sizeNone": "Not chosen yet", "none": "None", "send": "Send this design on WhatsApp", "sendNote": "We answer with the price and delivery date. Nothing is cut until you agree.",
+  "ticketTitle": "The ticket on your pair", "ticketBody": "This is what reaches the workshop. It follows every change you make above", "from": "Starting from {name}. The 3D shoe is close to it, not an exact copy",
+  "models": { "derby": "Derby", "moccasin": "Moccasin" },
+  "shapes": { "derby": { "cap": "toe cap", "plain": "plain toe" }, "moccasin": { "cap": "penny strap", "plain": "plain apron" } },
+  "parts": { "vamp": "Vamp", "body": "Body", "cap": "Toe cap", "quarter": "Quarters", "apron": "Apron", "strap": "Strap and collar", "collar": "Collar", "thread": "Stitching", "lace": "Laces", "edge": "Sole and heel", "lining": "Lining", "initials": "Initials" },
+  "finishes": { "calf": "smooth", "suede": "suede", "patent": "patent" },
+  "foils": { "gold": "gold", "silver": "silver", "blind": "no foil" },
+  "views": { "three": "Front", "side": "Side", "top": "Above", "back": "Behind", "sole": "Sole" },
+  "colours": { "black": "Black", "espresso": "Espresso", "chestnut": "Chestnut", "cognac": "Cognac", "tobacco": "Tobacco", "oxblood": "Oxblood", "midnight": "Midnight", "olive": "Olive", "stone": "Stone", "cream": "Cream", "brown": "Brown", "brass": "Brass", "flax": "Flax", "white": "White", "tan": "Tan", "darkBrown": "Dark brown", "natural": "Natural", "sand": "Sand" },
+  "message": { "hello": "Hello Lyzane, I designed a pair on your site.", "from": "Starting from", "ask": "Could you confirm the price and delivery date?", "open": "Open the design" }
+}

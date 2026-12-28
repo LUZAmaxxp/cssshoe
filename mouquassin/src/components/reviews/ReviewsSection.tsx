@@ -68,9 +68,7 @@ export function ReviewsSection({
         className={`${SECTION_CLASS} mb-16`}
         aria-labelledby="reviews-heading"
       >
-        <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">
-          {t("product.reviewsEarlyEyebrow")}
-        </p>
+        <p className="text-[11px] text-brass-ink">{t("product.reviewsEarlyEyebrow")}</p>
         <h2 id="reviews-heading" className="mt-3 font-heading text-3xl text-charcoal lg:text-4xl">
           {t("product.reviewsEarlyTitle")}
         </h2>
@@ -97,9 +95,7 @@ export function ReviewsSection({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">
-            {t("product.customerReviews")}
-          </p>
+          <p className="text-[11px] text-brass-ink">{t("product.customerReviews")}</p>
           <h2
             id="reviews-heading"
             className="mt-3 max-w-[640px] font-heading text-4xl leading-tight text-charcoal lg:text-5xl"

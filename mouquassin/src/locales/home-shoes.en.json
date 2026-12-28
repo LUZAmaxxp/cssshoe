@@ -1,0 +1,55 @@
+{
+  "hero": {
+    "label": "Introduction",
+    "alt": "A pair of black cap-toe derbies on a walnut bench, lamplight on a wall of glazed zellige tiles",
+    "title": [
+      "Made by",
+      "hand,",
+      "in Fez"
+    ],
+    "sub": "Tuxedo shoes and moccasins. Take one as it is, or choose every piece of leather yourself",
+    "craftCta": "Craft your pair",
+    "seeCta": "See the collection"
+  },
+  "exploded": {
+    "title": "Seven parts, held by thread",
+    "alt": "A cognac derby taken apart: laces, toe cap, upper, insole, welt, sole and heel",
+    "list": "Parts of the shoe",
+    "all": [
+      "A pair, taken apart",
+      "Choose a part to see what it does"
+    ],
+    "parts": {
+      "laces": {
+        "name": "Laces",
+        "text": "Five eyelets a side. They draw the two sides in over your instep"
+      },
+      "cap": {
+        "name": "Toe cap",
+        "text": "A second layer of calf over the toe, closed with two rows of stitching"
+      },
+      "upper": {
+        "name": "Upper",
+        "text": "One front and two sides, sewn together, then pulled over the wooden last"
+      },
+      "insole": {
+        "name": "Insole",
+        "text": "The layer your foot stands on. The rest of the shoe is built around it"
+      },
+      "welt": {
+        "name": "Welt",
+        "text": "The strip that the upper and the sole are both sewn to"
+      },
+      "sole": {
+        "name": "Sole",
+        "text": "The part that meets the ground, trimmed level with the welt"
+      },
+      "heel": {
+        "name": "Heel",
+        "text": "Built up in layers, with a rubber tip where it lands"
+      }
+    },
+    "explode": "Explode",
+    "collapse": "Assemble"
+  }
+}

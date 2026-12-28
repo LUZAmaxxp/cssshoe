@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { type ReactNode } from 'react';
-import { m } from 'motion/react';
-import { revealVariants, EASE, durations } from '../../lib/motion';
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { type ReactNode } from "react";
+import { m } from "motion/react";
+import { revealVariants, EASE, durations } from "../../lib/motion";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 type Props = {
   children: ReactNode;
@@ -16,7 +16,7 @@ type Props = {
   margin?: string;
 };
 
-export function Reveal({ children, index = 0, delay, className, margin = '-80px' }: Props) {
+export function Reveal({ children, index = 0, delay, className, margin = "-80px" }: Props) {
   const reduced = usePrefersReducedMotion();
 
   if (delay !== undefined) {

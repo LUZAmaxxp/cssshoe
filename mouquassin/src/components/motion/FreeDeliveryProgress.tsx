@@ -33,7 +33,10 @@ export function FreeDeliveryProgress({
 
   return (
     <div className={className}>
-      <p className={`text-[11px] tracking-[0.04em] ${unlocked ? "text-charcoal" : "text-muted-foreground"}`} aria-live="polite">
+      <p
+        className={`text-[11px] ${unlocked ? "text-charcoal" : "text-muted-foreground"}`}
+        aria-live="polite"
+      >
         {unlocked ? labels.unlocked : labels.remaining(remaining)}
       </p>
       <div className="mt-2 h-[3px] w-full bg-[#e6dfd3]" aria-hidden="true">

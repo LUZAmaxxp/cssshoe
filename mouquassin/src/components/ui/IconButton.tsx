@@ -3,19 +3,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type IconName =
-  | "heart"
-  | "star"
-  | "chevron"
-  | "close"
-  | "minus"
-  | "plus"
-  | "check"
-  | "shield";
+  "heart" | "star" | "chevron" | "close" | "minus" | "plus" | "check" | "shield";
 
 type IconButtonVariant = "default" | "chip" | "inverse";
 
-export interface IconButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   label: string;
   icon: IconName;
   variant?: IconButtonVariant;
@@ -103,12 +95,9 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   const variantClass = {
-    default:
-      "border-transparent bg-transparent text-charcoal hover:bg-charcoal/5",
-    chip:
-      "border-border bg-white/90 text-charcoal shadow-sm hover:bg-white",
-    inverse:
-      "border-white/25 bg-black/20 text-cream hover:bg-black/35",
+    default: "border-transparent bg-transparent text-charcoal hover:bg-charcoal/5",
+    chip: "border-border bg-white/90 text-charcoal shadow-sm hover:bg-white",
+    inverse: "border-white/25 bg-black/20 text-cream hover:bg-black/35",
   }[variant];
 
   return (

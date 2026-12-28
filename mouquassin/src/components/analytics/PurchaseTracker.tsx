@@ -48,12 +48,7 @@ function markReported(orderId: string): void {
  * double-invoked effects, `sessionStorage` for navigations back to the same
  * confirmation page.
  */
-export function PurchaseTracker({
-  orderId,
-  value,
-  contentIds,
-  numItems,
-}: PurchaseTrackerProps) {
+export function PurchaseTracker({ orderId, value, contentIds, numItems }: PurchaseTrackerProps) {
   const firedFor = useRef<string | null>(null);
 
   useEffect(() => {

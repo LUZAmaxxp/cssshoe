@@ -19,6 +19,8 @@ import {
 import { productFormSchema, type ProductFormValues } from "@/lib/validations/product";
 import type { Product } from "@/lib/types";
 import { ErrorBlock } from "@/components/admin/AdminStates";
+import { DEFAULT_DESIGN, toDesign } from "@/lib/craft";
+import { craftBaseSchema } from "@/lib/product-craft";
 
 const steps = [
   { label: "Details", description: "Name & description" },
@@ -67,6 +69,9 @@ export function ProductForm({ productId }: ProductFormProps) {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [craftEnabled, setCraftEnabled] = useState(false);
+  const [craftModel, setCraftModel] = useState<"derby" | "moccasin">("derby");
+  const [craftToe, setCraftToe] = useState<"cap" | "plain">("cap");
 
   const {
     register,
@@ -98,14 +103,10 @@ export function ProductForm({ productId }: ProductFormProps) {
   const formValues = useWatch({ control });
   const colorsValues = formValues.colors ?? [];
   const stockSizes = [...new Set(colorsValues.flatMap((c) => c.sizes ?? []))];
-  const stockErrors = errors.stock as
-    | Record<string, { message?: string } | undefined>
-    | undefined;
+  const stockErrors = errors.stock as Record<string, { message?: string } | undefined> | undefined;
 
   const colorsRootError =
-    errors.colors && !Array.isArray(errors.colors)
-      ? errors.colors.message
-      : undefined;
+    errors.colors && !Array.isArray(errors.colors) ? errors.colors.message : undefined;
   const colorErrors = Array.isArray(errors.colors) ? errors.colors : undefined;
 
   useEffect(() => {
@@ -134,6 +135,17 @@ export function ProductForm({ productId }: ProductFormProps) {
                   sizeInput: "",
                 },
               ];
+        const cb = (data as Product & { craftBase?: unknown }).craftBase;
+        const parsedCb = craftBaseSchema.safeParse(cb);
+        if (parsedCb.success && parsedCb.data) {
+          setCraftEnabled(true);
+          setCraftModel(parsedCb.data.model);
+          setCraftToe(parsedCb.data.toe);
+        } else {
+          setCraftEnabled(false);
+          setCraftModel("derby");
+          setCraftToe("cap");
+        }
         reset({
           name: data.name,
           description: data.description,
@@ -164,9 +176,7 @@ export function ProductForm({ productId }: ProductFormProps) {
   const removeColor = (idx: number) => {
     remove(idx);
     const nextLen = fields.length - 1;
-    setActiveColorIdx((prev) =>
-      prev >= nextLen ? Math.max(0, nextLen - 1) : prev
-    );
+    setActiveColorIdx((prev) => (prev >= nextLen ? Math.max(0, nextLen - 1) : prev));
   };
 
   const addSizeToColor = (idx: number) => {
@@ -277,6 +287,26 @@ export function ProductForm({ productId }: ProductFormProps) {
         stock[size] = typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : 10;
       }
 
+      const baseDesign =
+        craftModel === "moccasin"
+          ? toDesign({ model: "moccasin", toe: craftToe })
+          : { ...DEFAULT_DESIGN, toe: craftToe };
+      const craftBase = craftEnabled
+        ? {
+            model: baseDesign.model,
+            toe: baseDesign.toe,
+            vamp: baseDesign.vamp,
+            cap: baseDesign.cap,
+            quarter: baseDesign.quarter,
+            apron: baseDesign.apron,
+            strap: baseDesign.strap,
+            thread: baseDesign.thread,
+            lace: baseDesign.lace,
+            lining: baseDesign.lining,
+            edge: baseDesign.edge,
+          }
+        : null;
+
       const payload = {
         name: values.name,
         description: values.description,
@@ -292,22 +322,19 @@ export function ProductForm({ productId }: ProductFormProps) {
           sizes: c.sizes,
         })),
         stock,
+        craftBase,
       };
 
-      const res = await fetch(
-        isEdit ? `/api/products/${productId}` : "/api/products",
-        {
-          method: isEdit ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      );
+      const res = await fetch(isEdit ? `/api/products/${productId}` : "/api/products", {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
       if (!res.ok) {
         const data = await res.json();
         throw new Error(
-          data.error ||
-            (isEdit ? "Failed to update product" : "Failed to create product")
+          data.error || (isEdit ? "Failed to update product" : "Failed to create product")
         );
       }
 
@@ -373,13 +400,9 @@ export function ProductForm({ productId }: ProductFormProps) {
           <Package className="w-5 h-5 text-charcoal" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-charcoal">
-            {isEdit ? "Edit Product" : "New Product"}
-          </h1>
+          <h1 className="text-2xl text-charcoal">{isEdit ? "Edit Product" : "New Product"}</h1>
           <p className="text-sm text-muted-foreground">
-            {isEdit
-              ? "Update product information"
-              : "Add a new product to your catalog"}
+            {isEdit ? "Update product information" : "Add a new product to your catalog"}
           </p>
         </div>
       </div>
@@ -394,8 +417,8 @@ export function ProductForm({ productId }: ProductFormProps) {
                   i < step
                     ? "bg-burgundy text-cream"
                     : i === step
-                    ? "bg-charcoal text-cream"
-                    : "bg-border text-muted-foreground"
+                      ? "bg-charcoal text-cream"
+                      : "bg-border text-muted-foreground"
                 }`}
               >
                 {i < step ? <Check className="w-4 h-4" /> : i + 1}
@@ -412,18 +435,17 @@ export function ProductForm({ productId }: ProductFormProps) {
               </div>
             </div>
             {i < steps.length - 1 && (
-              <div
-                className={`flex-1 h-px mx-3 ${
-                  i < step ? "bg-burgundy" : "bg-border"
-                }`}
-              />
+              <div className={`flex-1 h-px mx-3 ${i < step ? "bg-burgundy" : "bg-border"}`} />
             )}
           </div>
         ))}
       </div>
 
       {error && (
-        <p className="mb-4 rounded-xl bg-burgundy/10 p-3 text-base md:text-sm text-burgundy" role="alert">
+        <p
+          className="mb-4 rounded-xl bg-burgundy/10 p-3 text-base md:text-sm text-burgundy"
+          role="alert"
+        >
           {error}
         </p>
       )}
@@ -435,10 +457,7 @@ export function ProductForm({ productId }: ProductFormProps) {
           {step === 0 && (
             <div className="space-y-5">
               <div>
-                <label
-                  htmlFor="pf-name"
-                  className="block text-sm font-medium text-charcoal mb-1.5"
-                >
+                <label htmlFor="pf-name" className="block text-sm font-medium text-charcoal mb-1.5">
                   Product Name
                 </label>
                 <input
@@ -461,9 +480,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                 <textarea
                   id="pf-description"
                   rows={4}
-                  className={`${
-                    errors.description ? inputClassInvalid : inputClass
-                  } resize-none`}
+                  className={`${errors.description ? inputClassInvalid : inputClass} resize-none`}
                   placeholder="Describe the product materials, craftsmanship, and details..."
                   aria-invalid={Boolean(errors.description)}
                   {...register("description")}
@@ -487,6 +504,67 @@ export function ProductForm({ productId }: ProductFormProps) {
                 />
                 <FieldError message={errors.category?.message} />
               </div>
+
+              <div className="border-t border-border pt-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-charcoal">Can be customised?</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Optional. When on, the product page shows &quot;Change the leather&quot; and
+                      opens Craft with this base.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={craftEnabled}
+                    onClick={() => setCraftEnabled((v) => !v)}
+                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors ${craftEnabled ? "border-charcoal bg-charcoal" : "border-border bg-white"}`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${craftEnabled ? "translate-x-6 bg-cream" : "translate-x-1"}`}
+                    />
+                  </button>
+                </div>
+                {craftEnabled && (
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-1.5">
+                        Model
+                      </label>
+                      <select
+                        className={inputClass}
+                        value={craftModel}
+                        onChange={(e) => setCraftModel(e.target.value as "derby" | "moccasin")}
+                      >
+                        <option value="derby">Derby</option>
+                        <option value="moccasin">Moccasin</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-1.5">
+                        Toe / front
+                      </label>
+                      <select
+                        className={inputClass}
+                        value={craftToe}
+                        onChange={(e) => setCraftToe(e.target.value as "cap" | "plain")}
+                      >
+                        <option value="cap">
+                          {craftModel === "moccasin" ? "Penny strap" : "Cap toe"}
+                        </option>
+                        <option value="plain">
+                          {craftModel === "moccasin" ? "Plain apron" : "Plain toe"}
+                        </option>
+                      </select>
+                    </div>
+                    <p className="sm:col-span-2 text-xs text-muted-foreground">
+                      Saves a default leather base for this model. You can refine the base later in
+                      product data.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -509,9 +587,7 @@ export function ProductForm({ productId }: ProductFormProps) {
                     type="number"
                     min="0"
                     step="0.01"
-                    className={`${
-                      errors.price ? inputClassInvalid : inputClass
-                    } pl-8 pr-4`}
+                    className={`${errors.price ? inputClassInvalid : inputClass} pl-8 pr-4`}
                     placeholder="0.00"
                     aria-invalid={Boolean(errors.price)}
                     {...register("price")}
@@ -529,33 +605,33 @@ export function ProductForm({ productId }: ProductFormProps) {
               <div className="flex items-center gap-2 flex-wrap">
                 {fields.map((field, i) => (
                   <Fragment key={field.id}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveColorIdx(i)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-colors ${
-                      activeColorIdx === i
-                        ? "border-charcoal bg-charcoal text-cream"
-                        : "border-border hover:border-charcoal"
-                    }`}
-                  >
-                    <span
-                      className="w-4 h-4 rounded-full border border-border/50"
-                      style={{
-                        backgroundColor: colorsValues[i]?.hex || "#000000",
-                      }}
-                    />
-                    {colorsValues[i]?.name || `Color ${i + 1}`}
-                  </button>
-                  {fields.length > 1 && (
                     <button
                       type="button"
-                      aria-label={`Remove color ${colorsValues[i]?.name || i + 1}`}
-                      onClick={() => removeColor(i)}
-                      className="min-h-11 min-w-11 rounded-full text-admin-muted hover:bg-muted hover:text-burgundy"
+                      onClick={() => setActiveColorIdx(i)}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-colors ${
+                        activeColorIdx === i
+                          ? "border-charcoal bg-charcoal text-cream"
+                          : "border-border hover:border-charcoal"
+                      }`}
                     >
-                      <X className="mx-auto h-3 w-3" aria-hidden="true" />
+                      <span
+                        className="w-4 h-4 rounded-full border border-border/50"
+                        style={{
+                          backgroundColor: colorsValues[i]?.hex || "#000000",
+                        }}
+                      />
+                      {colorsValues[i]?.name || `Color ${i + 1}`}
                     </button>
-                  )}
+                    {fields.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Remove color ${colorsValues[i]?.name || i + 1}`}
+                        onClick={() => removeColor(i)}
+                        className="min-h-11 min-w-11 rounded-full text-admin-muted hover:bg-muted hover:text-burgundy"
+                      >
+                        <X className="mx-auto h-3 w-3" aria-hidden="true" />
+                      </button>
+                    )}
                   </Fragment>
                 ))}
                 <button
@@ -588,17 +664,13 @@ export function ProductForm({ productId }: ProductFormProps) {
                         id="pf-color-name"
                         type="text"
                         className={
-                          colorErrors?.[activeColorIdx]?.name
-                            ? inputClassInvalid
-                            : inputClass
+                          colorErrors?.[activeColorIdx]?.name ? inputClassInvalid : inputClass
                         }
                         placeholder="e.g. Black, Brown, Burgundy"
                         aria-invalid={Boolean(colorErrors?.[activeColorIdx]?.name)}
                         {...register(`colors.${activeColorIdx}.name`)}
                       />
-                      <FieldError
-                        message={colorErrors?.[activeColorIdx]?.name?.message}
-                      />
+                      <FieldError message={colorErrors?.[activeColorIdx]?.name?.message} />
                     </div>
                     <div>
                       <label
@@ -643,30 +715,25 @@ export function ProductForm({ productId }: ProductFormProps) {
                         colorErrors?.[activeColorIdx]?.images
                           ? "border-burgundy"
                           : uploading
-                          ? "border-brass/40 bg-brass/5"
-                          : "border-border hover:border-brass/50"
+                            ? "border-brass/40 bg-brass/5"
+                            : "border-border hover:border-brass/50"
                       }`}
                     >
                       <CloudUpload
                         className={`w-8 h-8 mx-auto mb-2 ${
-                          uploading
-                            ? "text-admin-muted animate-pulse"
-                            : "text-admin-muted"
+                          uploading ? "text-admin-muted animate-pulse" : "text-admin-muted"
                         }`}
                       />
                       <p className="text-sm text-muted-foreground">
-                        {uploading
-                          ? "Uploading..."
-                          : "Click to upload images for this color"}
+                        {uploading ? "Uploading..." : "Click to upload images for this color"}
                       </p>
                     </button>
-                    <FieldError
-                      message={colorErrors?.[activeColorIdx]?.images?.message}
-                    />
+                    <FieldError message={colorErrors?.[activeColorIdx]?.images?.message} />
                     {(colorsValues[activeColorIdx]?.images?.length || 0) > 0 && (
                       <div className="mt-3 grid grid-cols-4 gap-2 md:grid-cols-5">
                         {(colorsValues[activeColorIdx]?.images ?? []).map((img, i) => {
-                          const selectedCover = formValues.coverImage || colorsValues[0]?.images?.[0] || "";
+                          const selectedCover =
+                            formValues.coverImage || colorsValues[0]?.images?.[0] || "";
                           const isCover = selectedCover === img;
                           return (
                             <div
@@ -762,28 +829,22 @@ export function ProductForm({ productId }: ProductFormProps) {
               {fields.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground">
                   <Palette className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">
-                    Add at least one color variant to continue
-                  </p>
+                  <p className="text-sm">Add at least one color variant to continue</p>
                 </div>
               )}
 
               {/* Stock per size */}
               {stockSizes.length > 0 && (
                 <div className="mt-6 pt-6 border-t border-border">
-                  <p className="text-sm font-medium text-charcoal mb-1">
-                    Stock per size
-                  </p>
+                  <p className="text-sm font-medium text-charcoal mb-1">Stock per size</p>
                   <p className="text-xs text-muted-foreground mb-3">
-                    Units customers can buy per size. 0 marks a size sold out;
-                    when every size is 0 the product is hidden from the shop.
+                    Units customers can buy per size. 0 marks a size sold out; when every size is 0
+                    the product is hidden from the shop.
                   </p>
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                     {stockSizes.map((size) => (
                       <label key={size} className="block">
-                        <span className="block text-xs text-muted-foreground mb-1">
-                          {size}
-                        </span>
+                        <span className="block text-xs text-muted-foreground mb-1">{size}</span>
                         <input
                           type="number"
                           min={0}
@@ -810,21 +871,15 @@ export function ProductForm({ productId }: ProductFormProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-muted/50 rounded-lg">
                   <p className="text-xs text-muted-foreground mb-1">Name</p>
-                  <p className="text-sm font-medium text-charcoal">
-                    {formValues.name || "—"}
-                  </p>
+                  <p className="text-sm font-medium text-charcoal">{formValues.name || "—"}</p>
                 </div>
                 <div className="p-4 bg-muted/50 rounded-lg">
                   <p className="text-xs text-muted-foreground mb-1">Category</p>
-                  <p className="text-sm font-medium text-charcoal">
-                    {formValues.category || "—"}
-                  </p>
+                  <p className="text-sm font-medium text-charcoal">{formValues.category || "—"}</p>
                 </div>
                 <div className="p-4 bg-muted/50 rounded-lg">
                   <p className="text-xs text-muted-foreground mb-1">Price</p>
-                  <p className="text-sm font-medium text-charcoal">
-                    {formValues.price || "0"} DH
-                  </p>
+                  <p className="text-sm font-medium text-charcoal">{formValues.price || "0"} DH</p>
                 </div>
                 <div className="p-4 bg-muted/50 rounded-lg">
                   <p className="text-xs text-muted-foreground mb-1">Colors</p>
@@ -849,7 +904,6 @@ export function ProductForm({ productId }: ProductFormProps) {
                 <p className="text-xs text-muted-foreground mb-1">Description</p>
                 <p className="text-sm text-charcoal">{formValues.description || "—"}</p>
               </div>
-
             </div>
           )}
         </div>

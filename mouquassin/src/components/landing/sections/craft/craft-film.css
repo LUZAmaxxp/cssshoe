@@ -1,0 +1,16 @@
+/* Landing page, Craft. Every class starts with .lzf. Shared classes (.lz-*) are in ../base.css and belong to the lead. */
+.lzf{position:relative;height:min(920px,max(600px,100svh));background:#f2ede6;color:#f2ede6;overflow:hidden}
+.lzf-m{position:absolute;inset:0;overflow:hidden;background:#0d0c0a}
+.lzf-m>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lzf-v{position:absolute;inset:0;background:linear-gradient(90deg,#0a0806cc,#0a080600 58%),linear-gradient(0deg,#0a0806b3,#0a080600 46%)}
+.lzf-t{position:absolute;inset:auto 0 0;padding-bottom:64px!important}
+.lzf-t p{margin:24px 0 28px;max-width:40ch;font-size:19px;line-height:30px;color:#e3dbcd;text-wrap:pretty}
+.lzf-m>*{max-width:none}[dir=rtl] .lzf-v{background:linear-gradient(270deg,#0a0806cc,#0a080600 58%),linear-gradient(0deg,#0a0806b3,#0a080600 46%)}
+@media (max-width:860px){
+.lzf{height:720px}
+.lzf-m>*{object-position:66% 50%}
+.lzf-v{background:linear-gradient(0deg,#0a0806f2 8%,#0a080600 74%)}
+.lzf-t{padding-bottom:40px!important}
+.lzf-t p{font-size:17px;line-height:27px;margin:16px 0 20px}
+[dir=rtl] .lzf-v{background:linear-gradient(0deg,#0a0806f2 8%,#0a080600 74%)}
+}

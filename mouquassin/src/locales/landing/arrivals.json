@@ -1,0 +1,14 @@
+{
+  "en": {
+    "seeAll": "See every pair",
+    "sizes": "{name}, add a size to the bag"
+  },
+  "fr": {
+    "seeAll": "Voir toutes les paires",
+    "sizes": "{name}, ajouter une pointure au panier"
+  },
+  "ar": {
+    "seeAll": "شاهد كل الأحذية",
+    "sizes": "{name}، أضف مقاسًا إلى السلة"
+  }
+}

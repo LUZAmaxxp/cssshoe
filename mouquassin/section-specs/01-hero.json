@@ -1,0 +1,112 @@
+{
+  "id": "hero",
+  "name": "Hero / Lyzane HeroShoe",
+  "placement": {
+    "route": "/ (home page)",
+    "order": 1,
+    "componentFile": "mouquassin/src/components/landing/HeroCarousel.tsx",
+    "renderedComponent": "HeroShoe",
+    "engineFiles": [
+      "mouquassin/src/components/shoe3d/HeroShoe.tsx",
+      "mouquassin/src/components/shoe3d/engine/lamp.js",
+      "mouquassin/src/components/shoe3d/engine/lamp.d.ts",
+      "mouquassin/src/components/shoe3d/home-shoes.css"
+    ],
+    "localeFiles": [
+      "mouquassin/src/locales/home-shoes.en.json",
+      "mouquassin/src/locales/home-shoes.fr.json",
+      "mouquassin/src/locales/home-shoes.ar.json"
+    ]
+  },
+  "purpose": "Brand hero. Introduces Lyzane with a cinematic photoreal shoe scene and the main shop CTA.",
+  "content": {
+    "accessibleLabel": "home-shoes.{locale}.hero.label (e.g. 'Introduction')",
+    "imageAlt": "home-shoes.{locale}.hero.alt",
+    "headline": {
+      "type": "h1",
+      "visibleText": "Lyzane wordmark image (Cloudinary title-nobg.png)",
+      "screenReaderText": "Lyzane",
+      "notes": "User-requested: show Lyzane wordmark (same brand mark) centered in hero. No other hero text."
+    },
+    "primaryCta": {
+      "label": "t('hero.exploreCollection') (localized)",
+      "href": "/shop",
+      "icon": "ArrowRight (lucide), moves on hover"
+    }
+  },
+  "layout": {
+    "structure": "HeroShoe renders <section class='hr'> containing a pinned inner .hr-pin. Inside: .hr-shot (picture + canvas), .hr-dusk overlay, .hr-veil gradient, .film-grain, .hr-copy (children).",
+    "pinning": {
+      "enabledWhen": "canPin() is true (window.innerHeight <= 1900 and prefers-reduced-motion is false)",
+      "sectionHeightPinned": "170vh desktop, 150vh mobile (override in globals.css; base CSS also defines 210vh/165vh)",
+      "stickyInner": ".hr[data-pin] .hr-pin is sticky top:0, height:100vh/100svh",
+      "scrollBehavior": "Scroll progress drives lamp/turn animation via travel(root) over the section's scroll distance."
+    },
+    "copyPlacement": "Copy is inside .hr-copy (absolute). CSS override .hr-copy:has(.hero-title-center) centers it (inset:0, flex center). Contains title + CTA stacked vertically with gap.",
+    "zIndex/stacking": "Shot/canvas at back, dusk and veil overlays above shot, film grain above, copy last in DOM (topmost)."
+  },
+  "visualStyle": {
+    "background": "#0a0806 (dark)",
+    "textColor": "#f2ede6 (cream/light)",
+    "heroImage": "Photoreal shoe scene (Cloudinary/local public /shoe3d/hero.webp; mobile /shoe3d/hero-phone.webp). object-fit: cover, object-position: 62% 50%.",
+    "overlays": {
+      "dusk": "Solid dark overlay #050403 used for lamp intro fade.",
+      "veil": "Bottom gradient linear-gradient(180deg,#0a080600,#0a0806d9 62%,#0a0806), height 56%."
+    },
+    "filmGrain": "film-grain class (animated grain texture) over hero.",
+    "ctaStyle": "Bordered button: border-brass, bg-brass/10, uppercase tracking label, cream text; hover fills brass with charcoal text. Arrow icon translates on hover."
+  },
+  "animations": {
+    "lampIntro": {
+      "type": "Canvas frame animation on load",
+      "description": "Lamp turns on over dark photo. Engine loads dark frame + lamp frames; animates lit/at over ~2800ms using soft/out easing.",
+      "frames": {
+        "wide": "8 lamp frames from /shoe3d/lamp/ plus dark.webp; home frame index 5; 46 turn frames /shoe3d/turn/00-45.webp loaded after intro",
+        "mobile": "4 lamp frames from /shoe3d/lamp-phone/ plus dark.webp; home frame index 2; no turn frames"
+      },
+      "duskBehavior": "Dusk overlay animates/fades; engine also clears dusk when frames ready (or if too late for entrance)."
+    },
+    "scrollTurn": {
+      "type": "Scroll-linked canvas/frame animation",
+      "description": "As user scrolls through pinned hero, progress K (0..1) drives turn frames and shot transform.",
+      "mapping": "goK = travel(root) when pinned; K eases toward goK. When turn frames available, frame selection moves through turn sequence after small threshold.",
+      "shotTransform": "Shot translates/scales slightly with scroll (subtle zoom/push).",
+      "copyRevealCurrent": "Current implementation sets reveal=1 (copy always visible) as a stability fix; engine supports reveal based on K.",
+      "veilBehavior": "Veil opacity adjusted during scroll."
+    },
+    "pointerLamp": {
+      "type": "Pointer-move interaction (desktop/wide)",
+      "description": "On pointer move (non-touch, wide), lamp frame target follows horizontal pointer position; pointer leave returns to home frame."
+    },
+    "cssAnimations": {
+      "duskKeyframe": "dusk: opacity 1 -> 0, 1.6s, delay 1.5s, cubic-bezier(.25,.1,.25,1), both (defined in home-shoes.css).",
+      "riseClass": ".ln > span rise animation available (translateY 112% -> 0), used by Rise component; currently not used in hero title after fixes.",
+      "upClass": ".up fade+rise animation available; CTA previously used it but now simplified."
+    },
+    "reducedMotion": {
+      "engine": "If prefers-reduced-motion is true, lampHero returns early (no JS animation). canPin() also returns false for reduced motion.",
+      "css": "Reduced-motion media query disables dusk/rise/up animations."
+    }
+  },
+  "interactions": [
+    "Primary CTA navigates to /shop via TransitionLink (page transition system).",
+    "On wide desktop, moving pointer across hero changes lamp lighting frame.",
+    "Scrolling through pinned section drives shoe turn animation."
+  ],
+  "dataSources": [
+    "Localized text from home-shoes.{locale}.json",
+    "CTA label from general locale t('hero.exploreCollection')",
+    "Static/public shoe images in /shoe3d/*"
+  ],
+  "accessibility": {
+    "sectionLabel": "aria-label from hero.label locale string",
+    "h1": "Contains sr-only 'Lyzane' and decorative wordmark image alt=''.",
+    "decorativeCanvas": "aria-hidden='true'",
+    "cta": "Visible text + icon; focus-visible outline styles.",
+    "reducedMotion": "Disables motion/animation."
+  },
+  "notes": [
+    "No parent wrapper may use overflow hidden/auto or transform; sticky pin breaks. Layout was fixed to overflow-x-clip on html/body.",
+    "Hero is intentionally dark/cinematic; scroll distance is 170vh/150vh for turn animation."
+  ]
+}

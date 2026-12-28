@@ -38,7 +38,9 @@ export function LandingImagesManager() {
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
-  const [textValues, setTextValues] = useState<Record<string, { en?: string; ar?: string; fr?: string }>>({});
+  const [textValues, setTextValues] = useState<
+    Record<string, { en?: string; ar?: string; fr?: string }>
+  >({});
   const [textLocale, setTextLocale] = useState<"en" | "ar" | "fr">("en");
   const [textSaving, setTextSaving] = useState(false);
   const [textMessage, setTextMessage] = useState("");
@@ -75,7 +77,9 @@ export function LandingImagesManager() {
       try {
         const res = await fetch("/api/landing-media", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { media?: Record<string, { url: string; mediaType: "image" | "video" }> };
+        const data = (await res.json()) as {
+          media?: Record<string, { url: string; mediaType: "image" | "video" }>;
+        };
         if (cancelled || !data.media) return;
         const nextImages: Record<string, string> = {};
         const nextTypes: Record<string, "image" | "video"> = {};
@@ -91,7 +95,9 @@ export function LandingImagesManager() {
         // ignore load errors; upload still works
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -100,7 +106,9 @@ export function LandingImagesManager() {
       try {
         const res = await fetch("/api/landing-content", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { data?: Record<string, string | { en?: string; ar?: string; fr?: string }> };
+        const data = (await res.json()) as {
+          data?: Record<string, string | { en?: string; ar?: string; fr?: string }>;
+        };
         if (!cancelled && data.data) {
           const normalized: Record<string, { en?: string; ar?: string; fr?: string }> = {};
           for (const [k, v] of Object.entries(data.data)) {
@@ -111,7 +119,9 @@ export function LandingImagesManager() {
         }
       } catch {}
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const saveTexts = useCallback(async () => {
@@ -172,7 +182,10 @@ export function LandingImagesManager() {
         body: JSON.stringify({ slotId: slot.id, url, mediaType }),
       }).catch(() => null);
       if (!saveRes || !saveRes.ok) {
-        setErrorSlots((prev) => ({ ...prev, [slot.id]: "Uploaded, but failed to save. Refresh and try again." }));
+        setErrorSlots((prev) => ({
+          ...prev,
+          [slot.id]: "Uploaded, but failed to save. Refresh and try again.",
+        }));
         setLiveMessage(`${slot.label} uploaded but not saved.`);
         return;
       }
@@ -433,7 +446,9 @@ export function LandingImagesManager() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-sans text-base font-medium text-charcoal">Section text</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Change landing section text per language. Leave empty to use the default translation.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Change landing section text per language. Leave empty to use the default translation.
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <div className="inline-flex rounded-full border border-border bg-white p-1">
@@ -442,7 +457,7 @@ export function LandingImagesManager() {
                   key={loc}
                   type="button"
                   onClick={() => setTextLocale(loc)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] transition-colors ${textLocale === loc ? "bg-charcoal text-cream" : "text-charcoal/70 hover:text-charcoal"}`}
+                  className={`rounded-full px-3 py-1.5 text-[11px] transition-colors ${textLocale === loc ? "bg-charcoal text-cream" : "text-charcoal/70 hover:text-charcoal"}`}
                 >
                   {loc}
                 </button>
@@ -452,7 +467,7 @@ export function LandingImagesManager() {
               type="button"
               onClick={saveTexts}
               disabled={textSaving}
-              className="rounded-full bg-charcoal px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-cream transition-opacity disabled:opacity-60"
+              className="rounded-full bg-charcoal px-4 py-2 text-[11px] text-cream transition-opacity disabled:opacity-60"
             >
               {textSaving ? "Saving..." : "Save text"}
             </button>
@@ -461,23 +476,60 @@ export function LandingImagesManager() {
         {textMessage && <p className="mt-3 text-sm text-muted-foreground">{textMessage}</p>}
         <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
           {[
-            { title: "New Arrivals", keys: [["newArrivals.eyebrow","Eyebrow"],["newArrivals.title","Title"],["newArrivals.cta","Button"]] },
-            { title: "Art of the Shoe", keys: [["artOfShoe.subtitle","Subtitle"],["artOfShoe.title","Title"],["artOfShoe.body","Body"],["artOfShoe.cta","Button"]] },
-            { title: "Categories", keys: [["categories.title","Section title"],["categories.tuxedo","Tuxedo label"],["categories.moccasin","Moccasin label"],["categories.accessories","Accessories label"]] },
-            { title: "Craftsmanship", keys: [["craft.title","Title"],["craft.body","Body"],["craft.cta","Button"]] },
+            {
+              title: "New Arrivals",
+              keys: [
+                ["newArrivals.eyebrow", "Eyebrow"],
+                ["newArrivals.title", "Title"],
+                ["newArrivals.cta", "Button"],
+              ],
+            },
+            {
+              title: "Art of the Shoe",
+              keys: [
+                ["artOfShoe.subtitle", "Subtitle"],
+                ["artOfShoe.title", "Title"],
+                ["artOfShoe.body", "Body"],
+                ["artOfShoe.cta", "Button"],
+              ],
+            },
+            {
+              title: "Categories",
+              keys: [
+                ["categories.title", "Section title"],
+                ["categories.tuxedo", "Tuxedo label"],
+                ["categories.moccasin", "Moccasin label"],
+                ["categories.accessories", "Accessories label"],
+              ],
+            },
+            {
+              title: "Craftsmanship",
+              keys: [
+                ["craft.title", "Title"],
+                ["craft.body", "Body"],
+                ["craft.cta", "Button"],
+              ],
+            },
           ].map((group) => (
             <div key={group.title} className="rounded-2xl border border-border bg-cream/40 p-4">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{group.title}</p>
+              <p className="text-[11px] text-muted-foreground">{group.title}</p>
               <div className="mt-3 space-y-3">
                 {group.keys.map(([key, label]) => {
                   const value = textValues[key]?.[textLocale] ?? "";
                   return (
                     <label key={key} className="block">
-                      <span className="mb-1 block text-xs text-charcoal/70">{label} <span className="uppercase text-charcoal/40">({textLocale})</span></span>
+                      <span className="mb-1 block text-xs text-charcoal/70">
+                        {label} <span className="text-charcoal/40">({textLocale})</span>
+                      </span>
                       {key.endsWith(".body") ? (
                         <textarea
                           value={value}
-                          onChange={(e) => setTextValues((prev) => ({ ...prev, [key]: { ...(prev[key] ?? {}), [textLocale]: e.target.value } }))}
+                          onChange={(e) =>
+                            setTextValues((prev) => ({
+                              ...prev,
+                              [key]: { ...(prev[key] ?? {}), [textLocale]: e.target.value },
+                            }))
+                          }
                           rows={3}
                           className="w-full rounded-lg border border-border bg-white px-3 py-2 text-base md:text-sm text-charcoal outline-none focus:border-charcoal/40"
                           dir={textLocale === "ar" ? "rtl" : "ltr"}
@@ -485,7 +537,12 @@ export function LandingImagesManager() {
                       ) : (
                         <input
                           value={value}
-                          onChange={(e) => setTextValues((prev) => ({ ...prev, [key]: { ...(prev[key] ?? {}), [textLocale]: e.target.value } }))}
+                          onChange={(e) =>
+                            setTextValues((prev) => ({
+                              ...prev,
+                              [key]: { ...(prev[key] ?? {}), [textLocale]: e.target.value },
+                            }))
+                          }
                           className="w-full rounded-lg border border-border bg-white px-3 py-2 text-base md:text-sm text-charcoal outline-none focus:border-charcoal/40"
                           dir={textLocale === "ar" ? "rtl" : "ltr"}
                         />

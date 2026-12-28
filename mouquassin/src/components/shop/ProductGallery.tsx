@@ -125,7 +125,10 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
         tiltRaf.current = requestAnimationFrame(step);
       } else {
         // snap to target
-        (["rx", "ry", "scale", "gx", "gy"] as const).forEach((k) => { c[k] = t[k]; v[k] = 0; });
+        (["rx", "ry", "scale", "gx", "gy"] as const).forEach((k) => {
+          c[k] = t[k];
+          v[k] = 0;
+        });
         applyTiltFrame();
         tiltRaf.current = null;
       }
@@ -189,18 +192,36 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
               </button>
               <div className="relative flex h-full w-full items-center justify-center p-4 md:p-16">
                 {images[safeSelected] && (
-                  <Image src={images[safeSelected]} alt={name} fill className="object-contain" sizes="100vw" priority />
+                  <Image
+                    src={images[safeSelected]}
+                    alt={name}
+                    fill
+                    className="object-contain"
+                    sizes="100vw"
+                    priority
+                  />
                 )}
               </div>
               {count > 1 && (
                 <>
-                  <button onClick={prev} className="pointer-events-auto fixed left-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("gallery.previousImage")}>
+                  <button
+                    onClick={prev}
+                    className="pointer-events-auto fixed left-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                    aria-label={t("gallery.previousImage")}
+                  >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
-                  <button onClick={next} className="pointer-events-auto fixed right-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("gallery.nextImage")}>
+                  <button
+                    onClick={next}
+                    className="pointer-events-auto fixed right-4 top-1/2 z-[101] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                    aria-label={t("gallery.nextImage")}
+                  >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
-                  <div className="fixed bottom-6 left-1/2 z-[101] -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-xs tracking-[0.12em] text-white" dir="ltr">
+                  <div
+                    className="fixed bottom-6 left-1/2 z-[101] -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-xs text-white"
+                    dir="ltr"
+                  >
                     {safeSelected + 1} / {count}
                   </div>
                 </>
@@ -214,7 +235,9 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
   if (count === 0) {
     return (
       <div className="relative aspect-[4/5] w-full bg-[#f5f2ed]">
-        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/50 font-heading text-6xl">M</div>
+        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/50 font-heading text-6xl">
+          M
+        </div>
       </div>
     );
   }
@@ -238,7 +261,9 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
               </button>
             ))}
           </div>
-        ) : <div />}
+        ) : (
+          <div />
+        )}
         <div
           data-pdp-main-image="true"
           className="relative aspect-[4/5] overflow-hidden bg-[#f5f2ed]"
@@ -251,11 +276,21 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
           >
             <span className="sr-only">Open image gallery</span>
           </button>
-          <div ref={tiltRef} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave} className="absolute inset-0" style={{ perspective: 1200 }}>
+          <div
+            ref={tiltRef}
+            onPointerMove={onTiltMove}
+            onPointerLeave={onTiltLeave}
+            className="absolute inset-0"
+            style={{ perspective: 1200 }}
+          >
             <div
               ref={tiltCardRef}
               className="absolute inset-0"
-              style={{ transform: "perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1)", transformStyle: "preserve-3d", willChange: "transform" }}
+              style={{
+                transform: "perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1)",
+                transformStyle: "preserve-3d",
+                willChange: "transform",
+              }}
             >
               {images[safeSelected] && (
                 <Image
@@ -272,12 +307,19 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                   ref={tiltGlowRef}
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-[2]"
-                  style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.16), transparent 45%)", opacity: 0.9 }}
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.16), transparent 45%)",
+                    opacity: 0.9,
+                  }}
                 />
               )}
             </div>
           </div>
-          <div className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-full bg-cream/92 px-3 py-1.5 text-[10px] tracking-[0.14em] text-charcoal" dir="ltr">
+          <div
+            className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-full bg-cream/92 px-3 py-1.5 text-[10px] text-charcoal"
+            dir="ltr"
+          >
             {safeSelected + 1} / {count}
           </div>
           <button
@@ -304,7 +346,10 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                 <button
                   type="button"
                   className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-4px]"
-                  onClick={() => { setSelected(i); setFullscreen(true); }}
+                  onClick={() => {
+                    setSelected(i);
+                    setFullscreen(true);
+                  }}
                   aria-label={t("gallery.openImage").replace("{n}", String(i + 1))}
                 />
                 <Image
@@ -329,7 +374,9 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                   aria-current={i === safeSelected ? "true" : undefined}
                   className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
-                  <span className={`h-1.5 rounded-full transition-all duration-300 ${i === safeSelected ? "w-[18px] bg-charcoal" : "w-1.5 bg-charcoal/35"}`} />
+                  <span
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i === safeSelected ? "w-[18px] bg-charcoal" : "w-1.5 bg-charcoal/35"}`}
+                  />
                 </button>
               ))}
             </div>

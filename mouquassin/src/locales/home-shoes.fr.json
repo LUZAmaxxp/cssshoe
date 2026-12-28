@@ -1,0 +1,55 @@
+{
+  "hero": {
+    "label": "Introduction",
+    "alt": "Une paire de derbies noirs à bout droit sur un établi en noyer, une lampe éclaire un mur de zellige",
+    "title": [
+      "Fait",
+      "main,",
+      "à Fès"
+    ],
+    "sub": "Des derbies et des mocassins. Prenez-les tels quels, ou choisissez chaque pièce de cuir vous-même",
+    "craftCta": "Créer votre paire",
+    "seeCta": "Voir la collection"
+  },
+  "exploded": {
+    "title": "Sept pièces, tenues par un fil",
+    "alt": "Un derby cognac démonté : lacets, bout, tige, première, trépointe, semelle et talon",
+    "list": "Les pièces de la chaussure",
+    "all": [
+      "Une paire, démontée",
+      "Choisissez une pièce pour voir son rôle"
+    ],
+    "parts": {
+      "laces": {
+        "name": "Lacets",
+        "text": "Cinq œillets de chaque côté. Ils resserrent les deux quartiers sur le cou-de-pied"
+      },
+      "cap": {
+        "name": "Bout",
+        "text": "Une deuxième épaisseur de veau sur les orteils, fermée par deux rangs de couture"
+      },
+      "upper": {
+        "name": "Tige",
+        "text": "Un avant et deux côtés, cousus ensemble puis tirés sur la forme en bois"
+      },
+      "insole": {
+        "name": "Première",
+        "text": "La couche sur laquelle le pied repose. Le reste se construit autour"
+      },
+      "welt": {
+        "name": "Trépointe",
+        "text": "La bande à laquelle la tige et la semelle sont toutes deux cousues"
+      },
+      "sole": {
+        "name": "Semelle",
+        "text": "La partie qui touche le sol, arasée au niveau de la trépointe"
+      },
+      "heel": {
+        "name": "Talon",
+        "text": "Monté en couches, avec un bonbout en caoutchouc"
+      }
+    },
+    "explode": "Décomposer",
+    "collapse": "Assembler"
+  }
+}

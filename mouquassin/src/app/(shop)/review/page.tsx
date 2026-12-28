@@ -45,7 +45,7 @@ function firstLine(text: string): string {
 }
 
 function Wordmark() {
-  return <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">LYZANE</p>;
+  return <p className="text-[11px] text-muted-foreground">LYZANE</p>;
 }
 
 function ReviewPageInner() {
@@ -322,13 +322,13 @@ function ReviewPageInner() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("review.shareWhatsapp")}
               </a>
               <Link
                 href="/shop"
-                className="inline-flex h-[52px] items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="inline-flex h-[52px] items-center justify-center bg-charcoal px-6 text-[11px] text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("review.browseCollection")}
               </Link>
@@ -405,9 +405,7 @@ function ReviewPageInner() {
         <form onSubmit={submit} className="mt-8 space-y-8">
           {/* Rating */}
           <fieldset>
-            <legend className="text-[11px] uppercase tracking-[0.16em] text-charcoal">
-              {t("review.rating")}
-            </legend>
+            <legend className="text-[11px] text-charcoal">{t("review.rating")}</legend>
             <div
               role="radiogroup"
               aria-label={t("review.ratingGroupAria")}
@@ -462,7 +460,7 @@ function ReviewPageInner() {
 
           {/* Fit */}
           <fieldset>
-            <legend className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-charcoal">
+            <legend className="flex items-center gap-2 text-[11px] text-charcoal">
               {t("review.fitTitle")}
               <span className="normal-case tracking-normal text-muted-foreground">
                 · {t("review.fitOptional")}
@@ -506,7 +504,7 @@ function ReviewPageInner() {
 
           {/* Tags */}
           <fieldset>
-            <legend className="text-[11px] uppercase tracking-[0.16em] text-charcoal">
+            <legend className="text-[11px] text-charcoal">
               {t("review.tagsTitle")}{" "}
               <span className="normal-case tracking-normal text-muted-foreground">
                 ·{" "}
@@ -644,7 +642,7 @@ function ReviewPageInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="h-[52px] w-full bg-burgundy px-6 text-[11px] text-cream transition-colors hover:bg-charcoal disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {submitting ? t("review.submitting") : t("review.submit")}
             </button>
@@ -661,7 +659,7 @@ export default function ReviewPage() {
       fallback={
         <main className="min-h-screen bg-cream px-4 pb-16 pt-10 sm:px-6">
           <div className="mx-auto max-w-2xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">LYZANE</p>
+            <p className="text-[11px] text-muted-foreground">LYZANE</p>
           </div>
         </main>
       }

@@ -130,11 +130,11 @@ export function ProductCard({
       </div>
 
       <div className="mt-2 md:mt-3">
-        <p className="text-[10px] md:text-xs text-muted-foreground uppercase tracking-wider">
-          {category}
-        </p>
+        <p className="text-[10px] md:text-xs text-muted-foreground">{category}</p>
         <TransitionLink href={href}>
-          <h3 className="text-sm font-medium mt-1 hover:text-brass-ink transition-colors line-clamp-1">{name}</h3>
+          <h3 className="text-sm font-medium mt-1 hover:text-brass-ink transition-colors line-clamp-1">
+            {name}
+          </h3>
         </TransitionLink>
 
         {/* Price + Likes row */}
@@ -150,12 +150,15 @@ export function ProductCard({
         <div className="mt-2 md:mt-3 space-y-2">
           {sizes.length > 0 && !selectedSize && showActions ? (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{t("shop.selectSize")}</p>
+              <p className="text-[10px] text-muted-foreground mb-1">{t("shop.selectSize")}</p>
               <div className="flex flex-wrap gap-1">
                 {sizes.map((size) => (
                   <button
                     key={size}
-                    onClick={(e) => { e.preventDefault(); setSelectedSize(size); }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setSelectedSize(size);
+                    }}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center border border-border bg-white px-2 text-[10px] text-charcoal transition-colors hover:border-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                   >
                     {size}
@@ -166,7 +169,7 @@ export function ProductCard({
           ) : (
             <button
               onClick={handleAddToCart}
-              className={`flex min-h-11 w-full items-center justify-center gap-1.5 px-3 py-2.5 text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
+              className={`flex min-h-11 w-full items-center justify-center gap-1.5 px-3 py-2.5 text-[10px] transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 added
                   ? "bg-green-700 text-white"
                   : "border border-charcoal text-charcoal hover:bg-charcoal hover:text-white"

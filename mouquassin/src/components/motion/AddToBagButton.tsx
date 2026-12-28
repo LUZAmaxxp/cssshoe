@@ -29,9 +29,11 @@ export function AddToBagButton({
       onClick={onClick}
       disabled={disabled}
       aria-live="polite"
-      className={`relative overflow-hidden bg-charcoal text-cream text-[11px] tracking-[0.2em] uppercase h-[52px] px-6 transition-colors duration-300 hover:bg-brass-dark disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-charcoal ${className}`}
+      className={`relative overflow-hidden bg-charcoal text-cream text-[11px] h-[52px] px-6 transition-colors duration-300 hover:bg-brass-dark disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-charcoal ${className}`}
     >
-      <span className="sr-only" aria-live="polite">{isAdded ? addedLabel : ""}</span>
+      <span className="sr-only" aria-live="polite">
+        {isAdded ? addedLabel : ""}
+      </span>
       <m.span
         key={label}
         initial={reduce ? false : { y: 10, opacity: 0 }}

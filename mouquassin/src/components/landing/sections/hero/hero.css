@@ -1,0 +1,35 @@
+/* Landing page, Hero. Every class starts with .lzh. Shared classes (.lz-*) are in ../base.css and belong to the lead. */
+.lzh{position:relative;background:#0a0806;color:#f2ede6}
+.lzh[data-pin]{height:180vh}
+.lzh-pin{position:relative;height:min(100svh,900px);min-height:560px;overflow:hidden;container-type:size;--u:max(calc(100cqw/1600),calc(100cqh/1112))}
+.lzh[data-pin] .lzh-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:560px}
+.lzh-shot,.lzh-front{position:absolute;inset:0;width:100%;height:100%;transform-origin:72% 62%;will-change:transform}
+.lzh-shot canvas,.lzh-shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lzh-word{position:absolute;inset:0 0 auto;height:calc(var(--u)*392);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.lzh-word span{display:block;font-weight:400;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-size:22.6cqw;line-height:.735;height:.735em;letter-spacing:-.012em;white-space:nowrap;color:#efe4d2;animation:lzh-word 1.9s calc(1s + var(--lzh-delay,0s)) cubic-bezier(.16,1,.3,1) both}
+@keyframes lzh-word{from{transform:translateY(104%);opacity:.2}to{transform:none;opacity:1}}
+.lzh-dusk{position:absolute;inset:0;background:#050403;pointer-events:none;animation:lzh-dusk 1.6s calc(1.5s + var(--lzh-delay,0s)) cubic-bezier(.25,.1,.25,1) both}
+@keyframes lzh-dusk{from{opacity:1}to{opacity:0}}
+.lzh-veil{position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,#0a080600,#0a0806e6);pointer-events:none}
+@media (max-height:740px) and (min-width:861px){.lzh-cta{bottom:24px!important}}
+@media (min-aspect-ratio:19/10) and (min-width:861px){.lzh-cta{justify-content:flex-start!important;padding-left:4.4cqw}}
+.lzh-cta{position:absolute;inset:auto 0 48px;display:flex;justify-content:center;pointer-events:none}
+.lzh-cta a{pointer-events:auto;min-height:56px;padding:14px 16px;font-size:17px;line-height:1.2;background:transparent;color:#d4b07a;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1px;letter-spacing:.01em}
+.lzh-cta a:hover{background:transparent;color:#ecd9ad}
+.lzh-cta a:active{opacity:.82}
+.lzh-up{animation:lzh-up .9s calc(2s + var(--lzh-delay,0s)) cubic-bezier(.22,1,.36,1) both}
+@keyframes lzh-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.lzh h1{margin:0;text-align:initial}.lzh-word img{width:91cqw;max-width:none;height:auto;animation:lzh-word 1.9s calc(1s + var(--lzh-delay,0s)) cubic-bezier(.16,1,.3,1) both}
+.lzh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:860px){
+.lzh[data-pin]{height:150vh}
+.lzh-pin{--u:max(calc(100cqw/660),calc(100cqh/1151));height:844px}
+.lzh-shot,.lzh-front{transform-origin:72% 85%}
+.lzh-word{height:calc(var(--u)*298)}
+.lzh-word span{font-size:23.5cqw}
+.lzh-cta{inset:auto 20px 160px}
+.lzh-cta a{width:auto}
+}
+@media (prefers-reduced-motion:reduce){.lzh-dusk{display:none}.lzh-word span,.lzh-up{animation:none}.lzh-word img{animation:none}}
+
+[dir=rtl] .lzh-word span{font-family:var(--font-heading-ar), var(--font-tenor), Georgia, serif;letter-spacing:0}

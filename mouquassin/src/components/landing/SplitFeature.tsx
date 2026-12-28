@@ -57,7 +57,7 @@ export function SplitFeature({
         className="relative flex min-h-[560px] flex-col items-center justify-center overflow-hidden bg-charcoal px-6 py-20 text-center md:py-24"
       >
         {/* Full-bleed photo + charcoal scrim. Decorative: aria-hidden, static
-            (images stay static architecture). */}
+ (images stay static architecture). */}
         <div aria-hidden="true" className="absolute inset-0">
           <Image
             src="/images/builtformoment.jpeg"
@@ -88,15 +88,11 @@ export function SplitFeature({
             {title}
           </h2>
 
-          {occasions && (
-            <p className="mt-8 text-xs uppercase tracking-[0.3em] text-cream/60">
-              {occasions}
-            </p>
-          )}
+          {occasions && <p className="mt-8 text-xs text-cream/60">{occasions}</p>}
 
           <a
             href={ctaHref}
-            className="group mt-10 inline-flex items-center gap-2 border border-brass px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-brass hover:bg-brass hover:text-charcoal transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+            className="group mt-10 inline-flex items-center gap-2 border border-brass px-6 py-3 text-[11px] text-brass hover:bg-brass hover:text-charcoal transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
           >
             {ctaLabel}
             <ArrowRight
@@ -150,9 +146,11 @@ export function SplitFeature({
       )}
 
       {/* Text column */}
-      <div className={`flex items-center p-6 md:p-12 lg:p-16 ${
-        hasImage ? (imageOnLeft ? "order-2" : "order-1") : ""
-      } ${hasImage ? (flushEdge && !imageOnLeft ? "md:w-[65%] lg:w-[60%]" : "md:w-1/2") : "w-full"}`}>
+      <div
+        className={`flex items-center p-6 md:p-12 lg:p-16 ${
+          hasImage ? (imageOnLeft ? "order-2" : "order-1") : ""
+        } ${hasImage ? (flushEdge && !imageOnLeft ? "md:w-[65%] lg:w-[60%]" : "md:w-1/2") : "w-full"}`}
+      >
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -160,11 +158,7 @@ export function SplitFeature({
           className="max-w-md"
         >
           {subtitle && (
-            <p className={`text-[11px] tracking-[0.3em] uppercase mb-4 ${
-              isDark ? "text-brass" : "text-brass"
-            }`}>
-              {subtitle}
-            </p>
+            <p className={`text-[11px] mb-4 ${isDark ? "text-brass" : "text-brass"}`}>{subtitle}</p>
           )}
 
           <h2
@@ -188,10 +182,8 @@ export function SplitFeature({
 
           <a
             href={ctaHref}
-            className={`inline-flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 group ${
-              isDark
-                ? "text-cream/70 hover:text-brass"
-                : "text-charcoal/70 hover:text-brass"
+            className={`inline-flex items-center gap-2 text-[11px] transition-colors duration-300 group ${
+              isDark ? "text-cream/70 hover:text-brass" : "text-charcoal/70 hover:text-brass"
             }`}
           >
             {ctaLabel}

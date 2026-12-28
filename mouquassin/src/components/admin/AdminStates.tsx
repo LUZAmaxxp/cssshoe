@@ -11,20 +11,20 @@ export function LoadingBlock({ label = "Loading..." }: { label?: string }) {
           <div key={item} className="h-32 rounded-admin-card bg-charcoal/[0.04] animate-pulse" />
         ))}
       </div>
-      <div className="h-72 rounded-admin-card bg-charcoal/[0.04] animate-pulse" aria-hidden="true" />
+      <div
+        className="h-72 rounded-admin-card bg-charcoal/[0.04] animate-pulse"
+        aria-hidden="true"
+      />
     </div>
   );
 }
 
-export function ErrorBlock({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry?: () => void;
-}) {
+export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-64 gap-3 text-center rounded-admin-card bg-admin-card p-6" role="alert">
+    <div
+      className="flex flex-col items-center justify-center min-h-64 gap-3 text-center rounded-admin-card bg-admin-card p-6"
+      role="alert"
+    >
       <AlertCircle className="w-8 h-8 text-burgundy" aria-hidden="true" />
       <p className="text-sm text-muted-foreground">{message}</p>
       {onRetry && (

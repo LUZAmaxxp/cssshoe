@@ -1,0 +1,44 @@
+/* Landing page, Seven parts. Every class starts with .lzp. Shared classes (.lz-*) are in ../base.css and belong to the lead. */
+.lzp{position:relative;background:#f2ede6}
+.lzp[data-pin]{height:640vh}
+.lzp-pin{position:relative;height:960px;overflow:hidden;container-type:size;background:radial-gradient(56% 60% at 56% 52%,#faf7f2,#f2ede6 72%)}
+.lzp[data-pin] .lzp-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:600px}
+.lzp-word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:24cqh;pointer-events:none}
+.lzp-word h3{margin:0;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-weight:400;font-size:min(22cqw,39cqh);line-height:1;letter-spacing:-.03em;white-space:nowrap;color:#d9ccb8}
+.lzp-frame{position:absolute;top:49%;left:50%;width:min(70cqw,114cqh);aspect-ratio:6/5;transform:translate(-50%,-50%)}
+.lzp-frame img{position:absolute;display:block;will-change:transform;transition:opacity .36s cubic-bezier(.22,1,.36,1)}
+.lzp-frame .lzp-full{inset:0;width:100%;height:100%;transition:none}
+.lzp-frame [data-shade1]{transition:opacity .36s}
+.lzp-text{position:absolute;inset:0;max-width:1400px;margin:0 auto;padding:88px clamp(20px,3.4vw,48px) 48px;box-sizing:border-box;display:grid;grid-template:auto 1fr/minmax(0,200px) 1fr minmax(0,272px);align-items:end;pointer-events:none}
+.lzp-text>*{pointer-events:auto}
+.lzp-text h2{grid-column:1/-1;align-self:start;font-size:clamp(34px,3vw,44px);pointer-events:none}
+.lzp-list{display:flex;flex-direction:column}
+.lzp-list button{position:relative;display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-align:start;font-size:17px;color:#6a655d;transition:color .24s,transform .36s cubic-bezier(.22,1,.36,1)}
+.lzp-list button:hover,.lzp-list button[aria-pressed=true]{color:#1a1a1a}
+.lzp-list button[aria-pressed=true]{transform:translateX(12px)}
+[dir=rtl] .lzp-list button[aria-pressed=true]{transform:translateX(-12px)}
+.lzp-list button::after{content:'';position:absolute;inset:auto 0 3px;height:2px;background:linear-gradient(90deg,#7d6238 0 9px,transparent 9px 14px) 0 0/14px 2px repeat-x;clip-path:inset(0 calc(100% - var(--p,0)*100%) 0 0)}
+.lzp-say{grid-column:3}
+.lzp-say p{margin:0 0 4px;min-height:90px;display:flex;align-items:flex-end;font-size:19px;line-height:30px;color:#1a1a1a;text-wrap:pretty}
+@media (min-width:861px) and (max-width:1580px){.lzp-text{padding-right:104px}.lzl-in{padding-right:104px!important}}
+.lzp-word h3{font-size:min(calc(154cqw/var(--n,7)),39cqh)}.lzp-frame img{max-width:none}.lzp h2,.lzp h3{text-align:start}
+[dir=rtl] .lzp-word h3{letter-spacing:0;font-size:min(15cqw,40cqh)}[dir=rtl] .lzp-list button::after{clip-path:inset(0 0 0 calc(100% - var(--p,0)*100%))}
+@media (max-width:860px){
+.lzp[data-pin]{height:560vh}
+.lzp-pin{height:780px}
+.lzp-word{padding-bottom:16cqh}
+.lzp-word h3{font-size:calc(172cqw/var(--n,7))}
+.lzp-frame,[dir=rtl] .lzp-frame{left:46%;top:47%;width:min(116cqw,72cqh)}
+.lzp-text h2{max-width:14ch}
+.lzp-text{padding:72px 20px 20px;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.lzp-say{order:2;margin-top:auto}
+.lzp-say p{font-size:17px;line-height:26px;min-height:52px;margin:0;max-width:34ch}
+.lzp-list{order:3;flex-direction:row;gap:6px}
+.lzp-list button,.lzp-list button[aria-pressed=true]{flex:1;font-size:0;transform:none!important}
+.lzp-list button::before{content:'';position:absolute;inset:auto 0 20px;height:1px;background:#b9ae9d}
+.lzp-list button::after{inset:auto 0 19px;height:3px;background-size:10px 3px;background-image:linear-gradient(90deg,#7d6238 0 7px,transparent 7px 10px)}
+.lzp-say .lz-tl{display:none}
+.lzp-say{padding-right:80px}
+.lzp-list{margin-right:80px}
+}
+@media (prefers-reduced-motion:reduce){.lzp-frame img{transition:none}}

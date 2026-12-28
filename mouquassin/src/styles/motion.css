@@ -103,11 +103,11 @@
 
 /* ------------------------------------------------------------------
    3. Section transition — the dark block slides over the one above.
-   Wrap the outgoing section in .lz-pin, put the dark one next as .lz-over.
+   Pinned and Over must be siblings in the same parent, and Over needs a solid background.
 ------------------------------------------------------------------- */
-.lz-pin { position: relative; z-index: 1; }
-.lz-pin > * { position: sticky; top: var(--lz-nav-h, 80px); }
+.lz-pin { position: sticky; top: var(--lz-nav-h, 80px); z-index: 1; }
 .lz-over { position: relative; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .lz-pin { position: static; } }
 
 /* ------------------------------------------------------------------
    4. Micro-interactions
@@ -206,8 +206,7 @@
   align-items: center;
   justify-content: center;
   font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--ink-inverse, #f2ede6);
   background: transparent;
   pointer-events: none;

@@ -1,0 +1,93 @@
+{
+  "id": "seven-parts",
+  "name": "Seven Parts, Held by Thread (Exploded Shoe)",
+  "placement": {
+    "route": "/ (home page)",
+    "order": 3,
+    "componentFile": "mouquassin/src/components/shoe3d/ExplodedShoe.tsx",
+    "engineFiles": [
+      "mouquassin/src/components/shoe3d/engine/apart.js",
+      "mouquassin/src/components/shoe3d/engine/apart.d.ts",
+      "mouquassin/src/components/shoe3d/engine/lamp.js (canPin/travel helpers)"
+    ],
+    "styleFile": "mouquassin/src/components/shoe3d/home-shoes.css",
+    "localeFiles": [
+      "mouquassin/src/locales/home-shoes.en.json",
+      "mouquassin/src/locales/home-shoes.fr.json",
+      "mouquassin/src/locales/home-shoes.ar.json"
+    ],
+    "parentWrapper": "LandingSections"
+  },
+  "purpose": "Explain shoe construction by exploding a derby into seven parts with scroll-driven animation and part descriptions.",
+  "content": {
+    "kicker": "s.list (e.g. 'Parts of the shoe')",
+    "title": "s.title (h2, e.g. 'Seven parts, held by thread')",
+    "parts": [
+      "laces",
+      "cap",
+      "upper",
+      "insole",
+      "welt",
+      "sole",
+      "heel"
+    ],
+    "partLabels": "From home-shoes locale: parts.{part}.name",
+    "partDescriptions": "From home-shoes locale: parts.{part}.text",
+    "defaultDetailState": "s.all[0] and s.all[1] (e.g. 'A pair, taken apart' / 'Choose a part to see what it does')",
+    "imageAlt": "s.alt"
+  },
+  "layout": {
+    "structure": "section.mk > div.mk-pin[data-pinned] containing .mk-frame (image stack), .mk-lead (SVG leader line), .mk-text (kicker/title/list/detail).",
+    "desktop": "Text column absolutely positioned on left (width min(34vw,440px), top-aligned with padding). Shoe frame absolutely positioned on right/center-right. Min-height 820px.",
+    "mobile": "Pinned mode keeps absolute frame/text arrangement adapted for small screens (frame centered, text overlay with top padding). Non-pinned mode falls back to stacked flow (text then frame).",
+    "frame": "Aspect-ratio 6/5, positioned near center-right. Contains shadow/part/closed images absolutely positioned by percentage BOX coordinates.",
+    "leaderLine": "SVG overlay with dashed path and circle connecting selected row to part tip; hidden on mobile (CSS)."
+  },
+  "visualStyle": {
+    "background": "Cream #f2ede6 with subtle radial gradient on mk-pin",
+    "title": "Large Playfair heading, clamp(40px,4.8vw,68px), tight leading/negative tracking",
+    "kicker": "Small muted text #6a655d",
+    "partList": "Vertical list of buttons on desktop, compact horizontal bars on mobile. Sans-serif 15px rows with bottom border, active/hover color change to #1a1a1a. Small mark indicator appears on hover/active on desktop. Progress underline uses --p CSS variable (set by engine).",
+    "detailPanel": "Border-top divider, h3 name + paragraph description. Muted text #5c574f, max width ~34ch.",
+    "shoeImages": "Photoreal transparent part images /shoe3d/apart/*.webp plus shadow0/shadow1/closed."
+  },
+  "animations": {
+    "scrollPinnedExplode": {
+      "type": "Scroll-driven (engine apart.js) with sticky section",
+      "enabledWhen": "canPin() true (viewport height <= 1900 and no reduced-motion preference)",
+      "pinSetup": "Engine sets data-pin on root. CSS: .mk[data-pin]{height:420vh} (desktop), 360vh mobile; .mk-pin becomes sticky full viewport height.",
+      "progressMapping": "travel(root) returns 0..1 scroll progress. OPEN=0.24, SHUT=0.9. 0->OPEN: shoe opens (goal k 0->1). OPEN->SHUT: steps through parts (stop index progresses). SHUT->1: closes again.",
+      "partMotion": "Each part has SHIFT offsets and SPAN timing. k drives soft interpolation; part translates from shifted (apart) to natural (assembled/exploded layout) depending on k. Closed image opacity fades as k increases.",
+      "leaderLine": "Draws dashed path from selected row to part TIP point when part is active; animates clipPath on fresh selection.",
+      "detailText": "Name/description update on active part; text animates with small fade/translateY when changed (unless reduced motion)."
+    },
+    "hoverAndSelection": {
+      "type": "Pointer/click interaction (engine)",
+      "desktop": "Hovering shoe frame detects part hit by alpha map; highlights part and dims others. Clicking part/row jumps scroll to that part's stop.",
+      "rows": "Clicking row calls pick() which scrolls to the part stop position (smooth)."
+    },
+    "reducedMotion": "Engine snaps (no eased animation) when prefers-reduced-motion is true. CSS transitions disabled in reduced-motion media query."
+  },
+  "interactions": [
+    "Scroll through section to animate explode/part stops/close (pinned mode).",
+    "Hover a part on desktop to highlight it and show detail.",
+    "Click a part row to navigate to that part (scroll position).",
+    "Click part on shoe frame to select it."
+  ],
+  "dataSources": [
+    "Localized strings from home-shoes.{locale}.json",
+    "Static images from /shoe3d/apart/*.webp"
+  ],
+  "accessibility": {
+    "section": "aria-labelledby='made-h' with h2 title",
+    "frame": "role='img' aria-label from locale alt; decorative images have empty alt",
+    "list": "role='group' aria-label from locale list label; buttons are native buttons with aria-pressed updated by engine",
+    "detail": "aria-live='polite' on detail container",
+    "focus": "focus-visible outlines on rows/button"
+  },
+  "notes": [
+    "Pinned scroll requires no overflow hidden/transform ancestor; layout fixed globally with overflow-x-clip.",
+    "Engine uses canPin() (window height <= 1900 and no reduced motion).",
+    "Desktop/mobile layouts differ; mobile pinned mode keeps original overlay structure for engine compatibility."
+  ]
+}

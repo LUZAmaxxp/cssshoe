@@ -24,7 +24,13 @@ interface Order {
 
 interface EventStats {
   dailyViews: { date: string; count: number }[];
-  totals: { product_view: number; wishlist_add: number; order_placed: number; page_view?: number; page_duration?: number };
+  totals: {
+    product_view: number;
+    wishlist_add: number;
+    order_placed: number;
+    page_view?: number;
+    page_duration?: number;
+  };
   days: number;
   topReferrers?: { host: string; count: number }[];
   topPages?: { path: string; count: number }[];
@@ -39,9 +45,7 @@ type Range = "14" | "28";
 function buildDailySeries(daily: EventStats["dailyViews"], days: number) {
   const byDate = new Map(daily.map((item) => [item.date, item.count]));
   return Array.from({ length: days }, (_, index) => {
-    const date = new Date(Date.now() - (days - index - 1) * 86_400_000)
-      .toISOString()
-      .slice(0, 10);
+    const date = new Date(Date.now() - (days - index - 1) * 86_400_000).toISOString().slice(0, 10);
     return { date, count: byDate.get(date) ?? 0 };
   });
 }
@@ -164,11 +168,7 @@ export default function AnalyticsPage() {
     .filter((order) => order.status !== "cancelled")
     .reduce((sum, order) => sum + (order.totalPrice || 0), 0);
   const currentMax = Math.max(...dailyViews.map((item) => item.count), 1);
-  const comparisonMax = Math.max(
-    currentMax,
-    ...previousViews.map((item) => item.count),
-    1
-  );
+  const comparisonMax = Math.max(currentMax, ...previousViews.map((item) => item.count), 1);
   const barMax = Math.max(
     ...topProducts.map((product) =>
       metric === "views" ? product.viewCount || 0 : product.likeCount || 0
@@ -176,8 +176,14 @@ export default function AnalyticsPage() {
     1
   );
 
-  const currentPath = linePath(dailyViews.map((item) => item.count), comparisonMax);
-  const previousPath = linePath(previousViews.map((item) => item.count), comparisonMax);
+  const currentPath = linePath(
+    dailyViews.map((item) => item.count),
+    comparisonMax
+  );
+  const previousPath = linePath(
+    previousViews.map((item) => item.count),
+    comparisonMax
+  );
   const areaPath = `${currentPath} L 1000 220 L 0 220 Z`;
 
   const topReferrers = events.topReferrers || [];
@@ -225,11 +231,16 @@ export default function AnalyticsPage() {
             className={`admin-arc lift p-5 ${index === 0 ? "bg-charcoal text-cream" : ""}`}
             style={staggerDelay(index)}
           >
-            <stat.icon className={`mb-4 h-4 w-4 ${index === 0 ? "text-brass" : "text-brass-ink"}`} aria-hidden="true" />
-            <p className={`text-[11px] tracking-[0.15em] uppercase ${index === 0 ? "text-brass" : "text-brass-ink"}`}>
+            <stat.icon
+              className={`mb-4 h-4 w-4 ${index === 0 ? "text-brass" : "text-brass-ink"}`}
+              aria-hidden="true"
+            />
+            <p className={`text-[11px] ${index === 0 ? "text-brass" : "text-brass-ink"}`}>
               {stat.label}
             </p>
-            <p className={`mt-2 text-3xl font-medium ${index === 0 ? "text-brass" : "text-charcoal"}`}>
+            <p
+              className={`mt-2 text-3xl font-medium ${index === 0 ? "text-brass" : "text-charcoal"}`}
+            >
               {stat.value}
             </p>
           </Card>
@@ -250,7 +261,11 @@ export default function AnalyticsPage() {
             aria-label={`Daily product views over the last ${days} days, peaking at ${currentMax} views per day`}
             className="w-full"
           >
-            <svg viewBox="0 0 1000 220" preserveAspectRatio="none" className="h-52 w-full overflow-visible">
+            <svg
+              viewBox="0 0 1000 220"
+              preserveAspectRatio="none"
+              className="h-52 w-full overflow-visible"
+            >
               <path d={areaPath} fill="rgba(114,47,55,0.10)" className="admin-late" />
               {previousPath && (
                 <path
@@ -278,7 +293,9 @@ export default function AnalyticsPage() {
             <span>{dailyViews[0]?.date}</span>
             <span>{dailyViews[dailyViews.length - 1]?.date}</span>
           </div>
-          {previousPath && <p className="mt-3 text-xs text-admin-muted">Dashed line: previous 2 weeks</p>}
+          {previousPath && (
+            <p className="mt-3 text-xs text-admin-muted">Dashed line: previous 2 weeks</p>
+          )}
         </Card>
 
         <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(5, 45)}>
@@ -298,7 +315,9 @@ export default function AnalyticsPage() {
                   <div key={product._id}>
                     <div className="mb-1.5 flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate text-sm text-charcoal">{product.name}</span>
-                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{value}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">
+                        {value}
+                      </span>
                     </div>
                     <div
                       role="img"
@@ -326,7 +345,9 @@ export default function AnalyticsPage() {
             <ShoppingBag className="h-4 w-4 text-brass-ink" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-medium text-charcoal">Most purchased products</h2>
-              <p className="mt-1 text-xs text-admin-muted">By quantity sold (excluding cancelled orders)</p>
+              <p className="mt-1 text-xs text-admin-muted">
+                By quantity sold (excluding cancelled orders)
+              </p>
             </div>
           </div>
           {mostPurchased.length === 0 ? (
@@ -339,10 +360,15 @@ export default function AnalyticsPage() {
                   <div key={p.productId + index}>
                     <div className="mb-1.5 flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate text-sm text-charcoal">{p.name}</span>
-                      <span className="shrink-0 text-xs tabular-nums text-admin-muted">{p.qty} sold � {p.revenue} DH</span>
+                      <span className="shrink-0 text-xs tabular-nums text-admin-muted">
+                        {p.qty} sold � {p.revenue} DH
+                      </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"}`} style={{ width: `${(p.qty / max) * 100}%` }} />
+                      <div
+                        className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"}`}
+                        style={{ width: `${(p.qty / max) * 100}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -353,7 +379,9 @@ export default function AnalyticsPage() {
 
         <Card className="admin-rise lift p-5 sm:p-6" style={staggerDelay(7, 45)}>
           <div className="mb-5">
-            <h2 className="text-sm font-medium text-charcoal">Most viewed products (last 30 days)</h2>
+            <h2 className="text-sm font-medium text-charcoal">
+              Most viewed products (last 30 days)
+            </h2>
             <p className="mt-1 text-xs text-admin-muted">From tracked product view events</p>
           </div>
           {mostViewedEvents.length === 0 ? (
@@ -366,10 +394,15 @@ export default function AnalyticsPage() {
                   <div key={p.productId + index}>
                     <div className="mb-1.5 flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate text-sm text-charcoal">{p.name}</span>
-                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{p.count}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">
+                        {p.count}
+                      </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"}`} style={{ width: `${(p.count / max) * 100}%` }} />
+                      <div
+                        className={`h-full origin-left rounded-full ${index === 0 ? "bg-burgundy" : "bg-brass/85"}`}
+                        style={{ width: `${(p.count / max) * 100}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -385,7 +418,9 @@ export default function AnalyticsPage() {
             <Users className="h-4 w-4 text-brass-ink" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-medium text-charcoal">Traffic sources</h2>
-              <p className="mt-1 text-xs text-admin-muted">Where visitors came from (last 30 days)</p>
+              <p className="mt-1 text-xs text-admin-muted">
+                Where visitors came from (last 30 days)
+              </p>
             </div>
           </div>
           {topReferrers.length === 0 ? (
@@ -398,10 +433,15 @@ export default function AnalyticsPage() {
                   <div key={r.host}>
                     <div className="mb-1.5 flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate text-sm text-charcoal">{r.host}</span>
-                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{r.count}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">
+                        {r.count}
+                      </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full origin-left rounded-full bg-brass/85" style={{ width: `${(r.count / max) * 100}%` }} />
+                      <div
+                        className="h-full origin-left rounded-full bg-brass/85"
+                        style={{ width: `${(r.count / max) * 100}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -424,11 +464,18 @@ export default function AnalyticsPage() {
                 return (
                   <div key={p.path}>
                     <div className="mb-1.5 flex items-center justify-between gap-3">
-                      <span className="min-w-0 truncate text-sm text-charcoal" title={p.path}>{prettyPath(p.path)}</span>
-                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{p.count}</span>
+                      <span className="min-w-0 truncate text-sm text-charcoal" title={p.path}>
+                        {prettyPath(p.path)}
+                      </span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">
+                        {p.count}
+                      </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full origin-left rounded-full bg-burgundy/80" style={{ width: `${(p.count / max) * 100}%` }} />
+                      <div
+                        className="h-full origin-left rounded-full bg-burgundy/80"
+                        style={{ width: `${(p.count / max) * 100}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -450,12 +497,19 @@ export default function AnalyticsPage() {
           ) : (
             <div className="space-y-3">
               {longestPages.map((p) => (
-                <div key={p.path} className="flex items-center justify-between gap-3 border-b border-border/50 pb-2 last:border-0 last:pb-0">
+                <div
+                  key={p.path}
+                  className="flex items-center justify-between gap-3 border-b border-border/50 pb-2 last:border-0 last:pb-0"
+                >
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-charcoal" title={p.path}>{prettyPath(p.path)}</p>
+                    <p className="truncate text-sm text-charcoal" title={p.path}>
+                      {prettyPath(p.path)}
+                    </p>
                     <p className="text-[11px] text-admin-muted">{p.samples} samples</p>
                   </div>
-                  <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">{formatDuration(p.avgDurationMs)}</span>
+                  <span className="shrink-0 text-sm font-medium tabular-nums text-charcoal">
+                    {formatDuration(p.avgDurationMs)}
+                  </span>
                 </div>
               ))}
             </div>
@@ -471,7 +525,9 @@ export default function AnalyticsPage() {
           <span>{events.totals.wishlist_add} wishlist adds</span>
           <span>{events.totals.order_placed} orders tracked</span>
         </div>
-        <p className="mt-3 text-xs text-admin-muted">Source/time-on-page data starts collecting after this update is deployed.</p>
+        <p className="mt-3 text-xs text-admin-muted">
+          Source/time-on-page data starts collecting after this update is deployed.
+        </p>
       </Card>
     </div>
   );

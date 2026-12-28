@@ -60,9 +60,7 @@ export function ShopContent({
     if (!search) return;
     trackMetaEvent("Search", { search_string: search });
   }, [search]);
-  const hasActiveFilters = Boolean(
-    category || search || sort || minPrice || maxPrice || size
-  );
+  const hasActiveFilters = Boolean(category || search || sort || minPrice || maxPrice || size);
 
   const updateParams = (patch: Partial<ShopFilters>) => {
     const next: ShopFilters = { ...filters, ...patch };
@@ -120,7 +118,7 @@ export function ShopContent({
   };
 
   const selectClass =
-    "min-h-11 text-base md:text-xs tracking-[0.1em] uppercase bg-transparent border border-border rounded-full px-3 py-2 text-muted-foreground hover:text-charcoal transition-colors focus:outline-none focus:border-charcoal cursor-pointer";
+    "min-h-11 text-base md:text-xs bg-transparent border border-border rounded-full px-3 py-2 text-muted-foreground hover:text-charcoal transition-colors focus:outline-none focus:border-charcoal cursor-pointer";
 
   return (
     <>
@@ -130,7 +128,7 @@ export function ShopContent({
           <div className="flex flex-wrap gap-4 md:gap-6 pb-3 border-b border-border">
             <button
               onClick={() => updateParams({ category: "" })}
-              className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
+              className={`inline-flex min-h-11 items-center text-xs pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 !category
                   ? "text-charcoal border-b-2 border-brass -mb-[1px]"
                   : "text-muted-foreground hover:text-charcoal"
@@ -142,7 +140,7 @@ export function ShopContent({
               <button
                 key={cat}
                 onClick={() => updateParams({ category: cat })}
-                className={`inline-flex min-h-11 items-center text-xs tracking-[0.1em] uppercase pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
+                className={`inline-flex min-h-11 items-center text-xs pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                   category === cat
                     ? "text-charcoal border-b-2 border-brass -mb-[1px]"
                     : "text-muted-foreground hover:text-charcoal"
@@ -158,7 +156,7 @@ export function ShopContent({
       {/* Sort / size / price / search chip */}
       <div className="flex flex-wrap items-center gap-3 mb-8">
         {search && (
-          <span className="inline-flex items-center gap-2 text-xs tracking-[0.1em] uppercase bg-charcoal text-white rounded-full pl-4 pr-2 py-1.5">
+          <span className="inline-flex items-center gap-2 text-xs bg-charcoal text-white rounded-full pl-4 pr-2 py-1.5">
             “{search}”
             <button
               onClick={() => updateParams({ search: "" })}
@@ -180,7 +178,9 @@ export function ShopContent({
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt} value={opt}>
-              {t(`shop.sort${opt === "newest" ? "Newest" : opt === "price-asc" ? "PriceAsc" : "PriceDesc"}`)}
+              {t(
+                `shop.sort${opt === "newest" ? "Newest" : opt === "price-asc" ? "PriceAsc" : "PriceDesc"}`
+              )}
             </option>
           ))}
         </select>
@@ -225,7 +225,7 @@ export function ShopContent({
           />
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+            className="inline-flex min-h-11 items-center text-xs text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
           >
             {t("shop.apply")}
           </button>
@@ -245,7 +245,7 @@ export function ShopContent({
                 size: "",
               });
             }}
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.1em] text-charcoal underline underline-offset-4 transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+            className="inline-flex min-h-11 items-center text-xs text-charcoal underline underline-offset-4 transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
           >
             {t("shop.clearFilters")}
           </button>
@@ -253,12 +253,10 @@ export function ShopContent({
       </div>
 
       {products.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          {t("shop.noProducts")}
-        </div>
+        <div className="text-center py-16 text-muted-foreground">{t("shop.noProducts")}</div>
       ) : (
         <>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
             {products.map((product) => (
               <ProductCard key={product._id} {...product} />
             ))}

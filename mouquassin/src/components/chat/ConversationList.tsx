@@ -127,7 +127,9 @@ export function ConversationList({ activeConversationId, onSelect }: Conversatio
         key={conv.conversationId}
         onClick={() => {
           setConversations((prev) =>
-            prev.map((c) => (c.conversationId === conv.conversationId ? { ...c, unreadCount: 0 } : c))
+            prev.map((c) =>
+              c.conversationId === conv.conversationId ? { ...c, unreadCount: 0 } : c
+            )
           );
           onSelect(conv.conversationId);
         }}

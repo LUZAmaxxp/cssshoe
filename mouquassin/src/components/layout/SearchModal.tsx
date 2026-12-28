@@ -157,19 +157,23 @@ export function SearchModal() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-cream/20 text-[10px] font-heading">M</div>
+                            <div className="w-full h-full flex items-center justify-center text-cream/20 text-[10px] font-heading">
+                              M
+                            </div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-cream text-sm truncate">{product.name}</p>
                           <p className="text-cream/30 text-[11px]">{product.category}</p>
                         </div>
-                        <span className="text-cream/50 text-sm flex-shrink-0">{product.price} DH</span>
+                        <span className="text-cream/50 text-sm flex-shrink-0">
+                          {product.price} DH
+                        </span>
                       </Link>
                     ))}
                     <button
                       onClick={goToResults}
-                      className="mt-2 flex min-h-11 w-full items-center justify-center border-t border-cream/10 py-3 text-xs tracking-[0.15em] uppercase text-cream/60 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                      className="mt-2 flex min-h-11 w-full items-center justify-center border-t border-cream/10 py-3 text-xs text-cream/60 transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                     >
                       {t("search.viewAll")}
                     </button>
@@ -177,7 +181,9 @@ export function SearchModal() {
                 )}
 
                 {!query.trim() && (
-                  <p className="text-cream/20 text-sm text-center py-12">{t("search.typeToSearch")}</p>
+                  <p className="text-cream/20 text-sm text-center py-12">
+                    {t("search.typeToSearch")}
+                  </p>
                 )}
               </div>
             </div>

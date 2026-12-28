@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { craftBaseSchema } from "@/lib/product-craft";
 
 /** Sizes become Mongo paths (`stock.<size>`) — no dots or dollar signs. */
 const safeSize = z
@@ -26,6 +27,7 @@ export const productSchema = z.object({
   category: z.string().min(1, "Category is required"),
   isArchived: z.boolean().default(false),
   stock: z.record(safeSize, z.number().int().min(0)).optional(),
+  craftBase: craftBaseSchema,
 });
 
 export type ProductInput = z.infer<typeof productSchema>;

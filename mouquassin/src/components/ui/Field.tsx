@@ -43,8 +43,7 @@ export const Field = forwardRef<
   FieldProps
 >(function Field(props, ref) {
   const generatedId = useId();
-  const { label, name, hint, error, required, className, labelClassName, controlClassName } =
-    props;
+  const { label, name, hint, error, required, className, labelClassName, controlClassName } = props;
   const id = props.id || `${name}-${generatedId.replace(/:/g, "")}`;
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
@@ -53,7 +52,9 @@ export const Field = forwardRef<
   const controlState = error
     ? "border-red-600 bg-red-50/30"
     : "border-border hover:border-charcoal/40";
-  const controlClass = [controlBase, controlState, controlClassName || ""].filter(Boolean).join(" ");
+  const controlClass = [controlBase, controlState, controlClassName || ""]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className={["flex flex-col gap-1.5", className || ""].filter(Boolean).join(" ")}>
@@ -69,49 +70,98 @@ export const Field = forwardRef<
         )}
       </label>
 
-      {props.type === "textarea" ? (() => {
-        const { type, label: _label, hint: _hint, error: _error, className: _className, labelClassName: _labelClassName, controlClassName: _controlClassName, ...textareaProps } = props as TextareaFieldProps & { id?: string };
-        void type; void _label; void _hint; void _error; void _className; void _labelClassName; void _controlClassName;
-        return (
-          <textarea
-            {...textareaProps}
-            id={id}
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby={describedBy}
-            className={[controlClass, "min-h-[140px] py-3 leading-7"].join(" ")}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-          />
-        );
-      })() : props.type === "select" ? (() => {
-        const { type, label: _label, hint: _hint, error: _error, className: _className, labelClassName: _labelClassName, controlClassName: _controlClassName, children, ...selectProps } = props as SelectFieldProps & { id?: string };
-        void type; void _label; void _hint; void _error; void _className; void _labelClassName; void _controlClassName;
-        return (
-          <select
-            {...selectProps}
-            id={id}
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby={describedBy}
-            className={[controlClass, "min-h-12"].join(" ")}
-            ref={ref as React.Ref<HTMLSelectElement>}
-          >
-            {children}
-          </select>
-        );
-      })() : (() => {
-        const { type, label: _label, hint: _hint, error: _error, className: _className, labelClassName: _labelClassName, controlClassName: _controlClassName, ...inputProps } = props as InputFieldProps & { id?: string };
-        void _label; void _hint; void _error; void _className; void _labelClassName; void _controlClassName;
-        return (
-          <input
-            {...inputProps}
-            id={id}
-            type={type ?? "text"}
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby={describedBy}
-            className={[controlClass, "h-12"].join(" ")}
-            ref={ref as React.Ref<HTMLInputElement>}
-          />
-        );
-      })()}
+      {props.type === "textarea"
+        ? (() => {
+            const {
+              type,
+              label: _label,
+              hint: _hint,
+              error: _error,
+              className: _className,
+              labelClassName: _labelClassName,
+              controlClassName: _controlClassName,
+              ...textareaProps
+            } = props as TextareaFieldProps & { id?: string };
+            void type;
+            void _label;
+            void _hint;
+            void _error;
+            void _className;
+            void _labelClassName;
+            void _controlClassName;
+            return (
+              <textarea
+                {...textareaProps}
+                id={id}
+                aria-invalid={Boolean(error) || undefined}
+                aria-describedby={describedBy}
+                className={[controlClass, "min-h-[140px] py-3 leading-7"].join(" ")}
+                ref={ref as React.Ref<HTMLTextAreaElement>}
+              />
+            );
+          })()
+        : props.type === "select"
+          ? (() => {
+              const {
+                type,
+                label: _label,
+                hint: _hint,
+                error: _error,
+                className: _className,
+                labelClassName: _labelClassName,
+                controlClassName: _controlClassName,
+                children,
+                ...selectProps
+              } = props as SelectFieldProps & { id?: string };
+              void type;
+              void _label;
+              void _hint;
+              void _error;
+              void _className;
+              void _labelClassName;
+              void _controlClassName;
+              return (
+                <select
+                  {...selectProps}
+                  id={id}
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={describedBy}
+                  className={[controlClass, "min-h-12"].join(" ")}
+                  ref={ref as React.Ref<HTMLSelectElement>}
+                >
+                  {children}
+                </select>
+              );
+            })()
+          : (() => {
+              const {
+                type,
+                label: _label,
+                hint: _hint,
+                error: _error,
+                className: _className,
+                labelClassName: _labelClassName,
+                controlClassName: _controlClassName,
+                ...inputProps
+              } = props as InputFieldProps & { id?: string };
+              void _label;
+              void _hint;
+              void _error;
+              void _className;
+              void _labelClassName;
+              void _controlClassName;
+              return (
+                <input
+                  {...inputProps}
+                  id={id}
+                  type={type ?? "text"}
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={describedBy}
+                  className={[controlClass, "h-12"].join(" ")}
+                  ref={ref as React.Ref<HTMLInputElement>}
+                />
+              );
+            })()}
 
       {error ? (
         <p id={`${id}-error`} className="text-xs text-red-600" role="alert">

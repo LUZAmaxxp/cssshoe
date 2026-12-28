@@ -46,7 +46,12 @@ export function ConfirmDialog({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+        >
           <motion.button
             type="button"
             aria-label="Close dialog"
@@ -55,7 +60,9 @@ export function ConfirmDialog({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.18, ease: EASE_IN } }}
             transition={{ duration: 0.2, ease: EASE }}
-            onClick={() => { if (!busy) onClose(); }}
+            onClick={() => {
+              if (!busy) onClose();
+            }}
           />
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
@@ -63,11 +70,12 @@ export function ConfirmDialog({
             exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.18, ease: EASE_IN } }}
             transition={{ duration: 0.24, ease: EASE }}
             className="relative w-full max-w-[440px] rounded-[20px] border border-border bg-cream p-6 shadow-admin"
-            
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-sans text-lg font-medium tracking-[-0.01em] text-charcoal">{title}</h2>
+                <h2 className="font-sans text-lg font-medium tracking-[-0.01em] text-charcoal">
+                  {title}
+                </h2>
                 {description && (
                   <p className="mt-2 text-sm leading-6 text-admin-muted">{description}</p>
                 )}

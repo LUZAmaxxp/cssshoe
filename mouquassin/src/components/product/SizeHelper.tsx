@@ -21,12 +21,21 @@ function closestRangeDistance(cm: number, row: (typeof FOOT_LENGTH_TO_EU_SIZE)[n
   return 0;
 }
 
-export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availableSizes: string[]; onSelect?: (size: string) => void; selectedSize?: string }) {
+export function SizeHelper({
+  availableSizes,
+  onSelect,
+  selectedSize,
+}: {
+  availableSizes: string[];
+  onSelect?: (size: string) => void;
+  selectedSize?: string;
+}) {
   const { t } = useLocale();
   // Slider adjustment is scoped to the size it was made for; picking a size resets it.
   const [cmOverride, setCmOverride] = useState<{ size?: string; cm: number } | null>(null);
   const sizeCm = footLengthForSize(selectedSize);
-  const cm = cmOverride && cmOverride.size === selectedSize ? cmOverride.cm : (sizeCm ?? DEFAULT_CM);
+  const cm =
+    cmOverride && cmOverride.size === selectedSize ? cmOverride.cm : (sizeCm ?? DEFAULT_CM);
   const setCm = (next: number) => setCmOverride({ size: selectedSize, cm: next });
 
   const suggestion = useMemo(() => {
@@ -51,7 +60,9 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
     if (!exact && availableSizes.length > 0) {
       const nums = availableSizes.map((s) => Number(s)).filter((n) => !Number.isNaN(n));
       if (nums.length > 0) {
-        recommended = String(nums.reduce((a,b)=> Math.abs(b-best.eu) < Math.abs(a-best.eu) ? b : a, nums[0]));
+        recommended = String(
+          nums.reduce((a, b) => (Math.abs(b - best.eu) < Math.abs(a - best.eu) ? b : a), nums[0])
+        );
       }
     }
     return { eu: best.eu, recommended, available: availableSizes.includes(recommended) };
@@ -59,7 +70,7 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
 
   return (
     <div className="mt-4 border border-border bg-[#faf7f2] p-4">
-      <p className="text-[11px] uppercase tracking-[0.14em] text-charcoal">{t("product.findMySize")}</p>
+      <p className="text-[11px] text-charcoal">{t("product.findMySize")}</p>
       <p className="mt-2 text-xs text-muted-foreground">{t("product.findMySizeNote")}</p>
       <label className="mt-4 block text-xs text-muted-foreground">
         {t("product.footLength")}: <span className="text-charcoal">{cm.toFixed(1)} cm</span>
@@ -80,11 +91,17 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
           <p className="mt-1 font-heading text-2xl text-charcoal">EU {suggestion.recommended}</p>
         </div>
         <div className="text-end">
-          <p className={`text-xs ${suggestion.available ? "text-muted-foreground" : "text-burgundy"}`}>
+          <p
+            className={`text-xs ${suggestion.available ? "text-muted-foreground" : "text-burgundy"}`}
+          >
             {suggestion.available ? t("product.sizeAvailable") : t("product.sizeUnavailable")}
           </p>
           {suggestion.available && onSelect && (
-            <button type="button" onClick={() => onSelect(suggestion.recommended)} className="mt-2 inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-charcoal underline decoration-border underline-offset-4 hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+            <button
+              type="button"
+              onClick={() => onSelect(suggestion.recommended)}
+              className="mt-2 inline-flex min-h-11 items-center text-[11px] text-charcoal underline decoration-border underline-offset-4 hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+            >
               {t("product.selectSize")} EU {suggestion.recommended}
             </button>
           )}

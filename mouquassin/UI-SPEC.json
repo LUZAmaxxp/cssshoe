@@ -1,0 +1,323 @@
+{
+  "meta": {
+    "name": "Lyzane Storefront UI Spec",
+    "version": "2026-12-28",
+    "scope": "Customer-facing storefront (not admin dashboard)",
+    "sourceOfTruth": "mouquassin/src (Next.js App Router, React 19, Tailwind v4, motion/react, Zustand)",
+    "brand": {
+      "name": "Lyzane",
+      "tagline": "Timeless by nature",
+      "positioning": "Handcrafted luxury tuxedo and moccasin shoes made in Fez, Morocco",
+      "voice": "Quiet, editorial, confident, honest. No loud sales pressure, no fake urgency, no fabricated social proof."
+    }
+  },
+  "designDirection": {
+    "aesthetic": "Editorial luxury catalogue / atelier lookbook",
+    "keywords": ["warm", "restrained", "tactile", "cinematic", "honest", "crafted"],
+    "principles": [
+      "Photography/video carries emotion; UI chrome stays quiet.",
+      "Warm cream paper surfaces with charcoal ink and brass accents.",
+      "Burgundy is reserved for primary conversion/commit actions.",
+      "Square, hairline, card-based layout; rounded shapes only for pills/chips/icon buttons/sheets.",
+      "Generous whitespace, small uppercase tracked labels, serif headlines.",
+      "Motion is calm and purposeful; reduced motion removes movement.",
+      "Trust is earned with real data only (real reviews, real view counts, real stock)."
+    ],
+    "doNot": [
+      "No fake reviews, ratings, countdowns, or fabricated social proof.",
+      "No purple/neon gradients or glossy AI-looking blobs.",
+      "No multiple accent colors for primary actions.",
+      "No rounded-everything SaaS styling for content cards.",
+      "No hover-only critical actions on mobile."
+    ]
+  },
+  "colorPalette": {
+    "brand": {
+      "cream": {"hex": "#f2ede6", "role": "Main page background, light text on dark surfaces", "tailwind": ["bg-cream", "text-cream"]},
+      "charcoal": {"hex": "#0d0c0a", "role": "Primary ink, dark sections, nav/hero/footer/overlay backgrounds, default dark CTA", "tailwind": ["bg-charcoal", "text-charcoal", "border-charcoal"]},
+      "burgundy": {"hex": "#722f37", "role": "Primary conversion CTA (add to bag, checkout, place order, WhatsApp confirm), active commit/wishlist states", "tailwind": ["bg-burgundy", "text-burgundy", "fill-burgundy"]},
+      "brass": {"hex": "#c9a876", "role": "Accent lines, labels, stars, decorative rules, hover highlights", "tailwind": ["text-brass", "border-brass", "bg-brass"]},
+      "brassInk": {"hex": "#7d6238", "token": "--brass-ink / --color-brass-ink", "role": "Readable brass-toned text on cream backgrounds and hover accent text"},
+      "focus": {"hex": "#7d6238", "token": "--focus / --ring", "role": "Keyboard focus ring/outline"},
+      "danger": {"hex": "#a32218", "token": "--danger", "role": "Errors, destructive actions, validation messages"},
+      "dangerTint": {"hex": "#a322181a", "token": "--danger-tint", "role": "Soft danger background tint"}
+    },
+    "semantic": {
+      "background": "#f2ede6",
+      "foreground": "#1a1a1a",
+      "card": "#ffffff",
+      "cardForeground": "#1a1a1a",
+      "muted": "#e9e3da",
+      "mutedForeground": "#5c574f",
+      "border": "#d8d0c4",
+      "input": "#d8d0c4",
+      "ring": "#7d6238",
+      "primary": "#0d0c0a",
+      "primaryForeground": "#f2ede6",
+      "accent": "#722f37",
+      "accentForeground": "#f2ede6"
+    },
+    "surfaces": {
+      "page": "#f2ede6",
+      "dark": "#0d0c0a",
+      "raisedIvory": "#faf7f2",
+      "muted": "#e9e3da",
+      "imagePlaceholder": "#f5f2ed",
+      "lineItemPlaceholder": "#ece7df",
+      "landingNeutral": "#e8e2d8",
+      "track": "#e6dfd3",
+      "white": "#ffffff"
+    },
+    "overlays": {
+      "heroScrim": "linear-gradient(90deg, rgba(13,12,10,0.75) 0%, rgba(13,12,10,0.2) 50%, transparent 80%)",
+      "craftOverlay": "bg-charcoal/60",
+      "drawerBackdrop": "charcoal/40 with blur",
+      "searchOverlay": "charcoal/95 with backdrop blur",
+      "lightbox": "black/95",
+      "introScrim": "linear-gradient(to bottom, rgba(13,12,10,0.18), rgba(13,12,10,0.35))"
+    },
+    "usageRules": [
+      "Burgundy = primary commit/conversion only.",
+      "Charcoal = structure/default dark action.",
+      "Brass = accent, not body text blocks.",
+      "Brass-ink for readable accent text on light backgrounds.",
+      "Danger only for real errors/destructive states.",
+      "Borders are hairline #d8d0c4 unless active state requires contrast."
+    ]
+  },
+  "typography": {
+    "families": {
+      "heading": {"name": "Playfair Display", "var": "--font-playfair", "usage": "H1-H6, editorial titles, product names"},
+      "body": {"name": "Inter", "var": "--font-inter", "usage": "Body, UI, buttons, forms, metadata"},
+      "brand": {"name": "Tenor Sans", "var": "--font-tenor", "usage": "Wordmark/brand treatment"},
+      "arabic": {"name": "Noto Sans Arabic", "var": "--font-arabic", "usage": "Arabic RTL text/headings"}
+    },
+    "styles": {
+      "eyebrow": "text-[11px] uppercase tracking-[0.2em]-[0.3em]",
+      "heroWordmark": "Image wordmark (visual); H1 is sr-only for SEO/accessibility",
+      "sectionTitle": "font-heading text-2xl md:text-4xl/5xl leading-tight",
+      "pageTitle": "font-heading text-3xl md:text-4xl text-charcoal",
+      "body": "text-sm md:text-base leading-relaxed text-muted-foreground",
+      "button": "text-[11px] uppercase tracking-[0.2em]",
+      "microLabel": "text-[10px]-[11px] uppercase tracking-[0.12em]-[0.18em]",
+      "price": "text-sm/base font-medium"
+    }
+  },
+  "layoutSystem": {
+    "breakpoints": {"sm": "640px", "md": "768px", "lg": "1024px", "xl": "1280px"},
+    "containers": {"main": "max-w-[1400px] mx-auto", "checkout": "max-w-[1200px] mx-auto", "narrow": "max-w-2xl/3xl", "shop": "container mx-auto"},
+    "spacing": {"sectionPaddingY": "py-16 to py-28", "sectionPaddingX": "px-4 mobile to px-12 desktop", "cardPadding": "p-5 to p-8", "gaps": "gap-3 to gap-16"},
+    "shape": {"default": "square/sharp corners", "roundedExceptions": ["rounded-full pills/icon buttons", "rounded-t-3xl mobile sheets", "rounded-xl chat widget"]},
+    "borders": {"default": "1px border #d8d0c4", "active": "charcoal/brass/burgundy by state"},
+    "gridPatterns": {
+      "shop": "2 cols mobile, 3 md, 4 lg",
+      "pdp": "1 col mobile, 2 cols lg (gallery + sticky details)",
+      "footer": "2 cols mobile (brand+newsletter span 2), 4 cols md",
+      "checkout": "1 col mobile, form + sticky summary lg",
+      "reviews": "stack/split by breakpoint"
+    }
+  },
+  "globalShell": {
+    "rootLayout": {
+      "file": "src/app/layout.tsx",
+      "html": "Server-side lang/dir from locale cookie (en/ar/fr, ltr/rtl)",
+      "body": "min-h-full flex flex-col overflow-x-hidden; font vars loaded via next/font",
+      "metadata": "Title template '%s | Lyzane', theme-color #0d0c0a, canonical/OG/Twitter, robots",
+      "structuredData": ["ShoeStore JSON-LD", "WebSite SearchAction JSON-LD"]
+    },
+    "providers": {
+      "file": "src/components/layout/client-providers.tsx",
+      "stack": ["SessionProvider", "I18nProvider", "LazyMotion(domAnimation)", "MotionConfig(reducedMotion=user)", "LanguageSelector", "VideoAutoplay", "MetaPixel", "GoogleAnalytics", "PageTransition", "Cursor (non-admin)", "CustomerChat"]
+    },
+    "introCurtain": {
+      "file": "src/components/motion/IntroCurtain.tsx",
+      "route": "Homepage /",
+      "behavior": "Once per session (sessionStorage lyzane_seen_intro), skipped for reduced motion",
+      "visual": "Full-screen charcoal overlay with centered logo + wordmark",
+      "timing": "About 700ms then slide-up exit (curtain easing)"
+    },
+    "pageTransition": {
+      "file": "src/components/motion/PageTransition.tsx",
+      "trigger": "TransitionLink / programmatic navigate()",
+      "visual": "Full-screen charcoal curtain with same logo+wordmark as intro",
+      "timing": "900ms cover, 120ms hold, 900ms reveal; no movement for reduced motion",
+      "usedBy": ["Hero CTA to shop", "Navbar shop links", "Product card links"]
+    }
+  },
+  "navigation": {
+    "navbar": {
+      "file": "src/components/layout/Navbar.tsx",
+      "position": "Fixed top, z-50",
+      "desktop": {
+        "layout": "Logo left, nav center, actions right",
+        "links": ["Shop /shop", "Our Story /#philosophy", "Craft /#craft", "Journal /shop"],
+        "actions": ["Search modal trigger", "Account placeholder", "Language switcher (en/fr/ar)", "Cart drawer trigger + count badge"],
+        "style": "Transparent over hero, solid charcoal after scroll or alwaysSolid"
+      },
+      "mobile": {
+        "layout": "Floating pill: logo left, cart + menu right",
+        "menu": "Panel with search, links, language pills",
+        "style": "Glass/solid charcoal"
+      },
+      "cartBadge": "Burgundy circle, shows count when >0, pop animation on change"
+    },
+    "footer": {
+      "file": "src/components/layout/Footer.tsx",
+      "layout": "Mobile 2-col grid (brand and newsletter span full width); desktop 4-col",
+      "background": "Charcoal mobile, cream desktop",
+      "columns": {
+        "brand": ["Logo", "Tagline: Timeless by nature", "Description: handcrafted Fez shoes"],
+        "shop": ["All Products /shop", "Loafers /shop?category=loafers", "Oxfords /shop?category=oxfords"],
+        "help": ["Our Story /#philosophy", "Place an Order /checkout", "Shipping & Returns (text)"],
+        "stayConnected": ["Subscribe copy", "Email input", "Subscribe button", "Instagram", "Facebook"]
+      },
+      "bottomBar": ["© year Lyzane. All rights reserved.", "Privacy Policy", "Terms"],
+      "interactionRules": ["Links stacked vertically (no inline-glued text)", "Min 44px tap targets", "Focus-visible outlines"]
+    }
+  },
+  "sections": {
+    "home": {
+      "route": "/",
+      "order": ["IntroCurtain", "Navbar", "HeroCarousel", "NewArrivals", "ArtOfShoe", "CategoryTriptych (pinned)", "CraftSection (over)", "Footer"],
+      "heroCarousel": {
+        "file": "src/components/landing/HeroCarousel.tsx",
+        "purpose": "Cinematic first impression and primary CTA to shop",
+        "layout": "Full viewport (100dvh), centered content",
+        "background": "Looping muted autoplay Cloudinary video with poster; parallax media layer",
+        "overlay": "Dark left-to-right gradient scrim",
+        "content": ["sr-only H1: Lyzane - Handcrafted Luxury Shoes", "Wordmark image", "Magnetic CTA: Explore Collection -> /shop", "Scroll cue line (desktop)"],
+        "motion": "Fade-up wordmark, delayed CTA fade, parallax, scroll cue"
+      },
+      "newArrivals": {
+        "file": "src/components/landing/NewArrivals.tsx",
+        "purpose": "Show latest products/editorial selection",
+        "layout": "Two-column: copy/controls left, media carousel right",
+        "content": ["Eyebrow", "Heading", "Body copy", "Active product name/category/price", "Arrow controls/progress", "Shop CTA"],
+        "data": "Fetched from products API (limited set), fallback safe",
+        "behavior": "Carousel/advance with reduced-motion handling"
+      },
+      "artOfShoe": {
+        "file": "src/components/landing/ArtOfShoe.tsx",
+        "id": "philosophy",
+        "purpose": "Brand philosophy/craft storytelling",
+        "layout": "Editorial split (text + image/media)",
+        "content": ["Eyebrow", "Heading", "Body", "Visual"]
+      },
+      "categoryTriptych": {
+        "file": "src/components/landing/CategoryTriptych.tsx",
+        "id": "categories",
+        "purpose": "Fast category entry points",
+        "layout": "3-tile visual grid/carousel",
+        "tiles": ["Tuxedo", "Moccasin", "Accessories/Babouches (as configured)"],
+        "tileContent": ["Image", "Name", "Short text", "Link to filtered shop"],
+        "behavior": "Mobile swipe/snap + dots; desktop grid"
+      },
+      "craftSection": {
+        "file": "src/components/landing/CraftSection.tsx",
+        "id": "craft",
+        "purpose": "Fez craftsmanship proof and atmosphere",
+        "layout": "Full-width media background with text overlay",
+        "background": "Muted looping craft video (managed play/pause by intersection) or image fallback",
+        "content": ["Ghost numeral 03", "Title from landing text", "Body from landing text", "CTA to shop"],
+        "mobileBehavior": "Loads/plays when in view, pauses offscreen; no autoplay when reduced motion preferred; defensive muted/load/play for mobile autoplay"
+      }
+    },
+    "shop": {
+      "route": "/shop",
+      "files": ["src/app/(shop)/shop/page.tsx", "src/app/(shop)/shop/ShopContent.tsx"],
+      "purpose": "Collection browsing and filtering",
+      "layout": "Header + controls + responsive product grid",
+      "controls": ["Category tabs", "Sort select", "Size select", "Min/Max price inputs", "Apply/Clear filters", "URL-driven search query"],
+      "grid": {"columns": "2 mobile / 3 md / 4 lg", "card": "ProductCard"},
+      "states": ["Loading skeleton", "Empty state", "Load more pagination"]
+    },
+    "productDetail": {
+      "route": "/shop/[slug]",
+      "files": ["src/app/(shop)/shop/[slug]/page.tsx", "src/components/shop/ProductDetail.tsx", "src/components/shop/ProductGallery.tsx"],
+      "purpose": "Product understanding and purchase",
+      "layout": "Gallery left, sticky details right (desktop); stacked mobile",
+      "gallery": ["Main image", "Thumbnails", "Lightbox with keyboard/focus trap/close/next-prev"],
+      "details": ["Breadcrumbs", "Category", "Name", "Price", "Description", "Color swatches", "Size selector", "Size guide modal", "Add to bag", "Buy/checkout actions", "WhatsApp/help link", "Trust/delivery/returns info", "Accordion details"],
+      "socialProof": ["Real rolling view count when available", "Real reviews/ratings only when real data exists"]
+    },
+    "cartDrawer": {
+      "file": "src/components/shop/CartDrawer.tsx",
+      "purpose": "Quick cart review and checkout handoff",
+      "layout": "Desktop side drawer, mobile bottom sheet",
+      "content": ["Title and count", "Line items (image, name, size, qty controls, remove)", "Subtotal/total", "Checkout button", "Continue shopping"],
+      "behavior": ["Persisted cart state", "Focus trap/scroll lock/Escape close", "Qty increment/decrement"]
+    },
+    "checkout": {
+      "route": "/checkout",
+      "file": "src/app/(shop)/checkout/page.tsx",
+      "purpose": "Collect delivery details and place order",
+      "layout": "Form + sticky summary (desktop), stacked mobile",
+      "fields": ["Name", "Phone", "City/address/location details", "Notes as needed"],
+      "content": ["Order summary", "Totals", "Delivery/payment notes", "Place order CTA"],
+      "behavior": ["Validation errors inline", "Submit creates order then redirects to confirmation"]
+    },
+    "orderConfirmation": {
+      "route": "/order/[id]",
+      "files": ["src/app/(shop)/order/[id]/page.tsx", "src/components/shop/OrderConfirmation.tsx"],
+      "purpose": "Confirm order received and drive WhatsApp confirmation",
+      "content": ["Success check animation", "Thank you + order short ID", "Status", "Items", "Totals", "Delivery details", "What happens next", "Primary: Confirm order on WhatsApp", "Secondary: Continue shopping"],
+      "whatsapp": {
+        "env": "NEXT_PUBLIC_WHATSAPP_NUMBER",
+        "message": "Prefilled order summary (id, name, phone, address, items, total)",
+        "autoOpen": "Once per order via sessionStorage key lyzane_whatsapp_confirm_<orderId>",
+        "cta": "Same wa.me link as fallback",
+        "note": "Customer taps Send in WhatsApp (wa.me prefill, not server-side WhatsApp API)"
+      }
+    },
+    "searchModal": {
+      "file": "src/components/layout/SearchModal.tsx",
+      "purpose": "Fast product lookup",
+      "content": ["Input", "Result list with image/name/price", "View all results"],
+      "behavior": "Debounced fetch, portal overlay, focus trap, Escape close, scroll lock"
+    }
+  },
+  "components": {
+    "buttons": {"primary": "52px, uppercase tracked, burgundy/charcoal fill", "secondary": "outline/transparent", "quiet": "text/underline low emphasis", "icon": "44x44 min target"},
+    "inputs": {"style": "Hairline border, cream/white bg, min 44-48px height, visible focus, danger errors"},
+    "cards": {"product": "Square image, minimal meta, actions", "surface": "Ivory/cream, border, low/no shadow"},
+    "overlays": {"hook": "useOverlay", "features": ["focus trap", "scroll lock", "escape close", "restore focus", "aria-modal"]},
+    "feedback": {"skeletons": "Muted animated placeholders", "empty": "Icon/message/action", "status": "Inline success/error states"}
+  },
+  "motion": {
+    "philosophy": "Calm, premium, purposeful. No bouncy gimmicks. Motion supports orientation and delight.",
+    "tools": ["motion/react", "CSS motion classes (motion.css)", "IntersectionObserver for video playback"],
+    "patterns": [
+      "Intro curtain once/session",
+      "Page transition curtain (logo/wordmark, 900ms cover / 120ms hold / 900ms reveal)",
+      "Hero parallax and scroll cue",
+      "Section curtain handoff on landing",
+      "Product card image zoom/cursor affordance",
+      "Scroll reveal/in-view fades",
+      "Drawer/modal transitions"
+    ],
+    "reducedMotion": "prefers-reduced-motion disables movement; state changes remain visible. Videos do not autoplay when reduced motion is preferred."
+  },
+  "accessibility": {
+    "touchTargets": "44px minimum",
+    "focus": "Visible focus-visible outlines using focus token",
+    "keyboard": ["Tab/Shift+Tab trap in overlays", "Escape closes menus/modals/drawers"],
+    "semantics": ["Landmarks", "Headings", "Labels/aria-labels", "Dialog roles/aria-modal"],
+    "reducedMotion": "Respects prefers-reduced-motion (no movement)",
+    "rtl": "Arabic dir=rtl, logical CSS properties"
+  },
+  "contentAndTrust": {
+    "truthRules": ["No fake reviews/ratings/countdowns", "Only real review data", "Only real view counts", "Stock/availability must be real"],
+    "commerceNotes": ["Cash-on-delivery / WhatsApp confirmation flow as configured", "Prices shown in DH", "Order confirmation drives WhatsApp confirmation message"],
+    "i18n": ["en/fr/ar locale JSON files", "Server-side locale for html lang/dir"]
+  },
+  "implementationMap": {
+    "tokens": "src/app/globals.css",
+    "layout": "src/app/layout.tsx, src/components/layout/client-providers.tsx, Navbar.tsx, Footer.tsx",
+    "motion": "src/lib/motion.ts, src/styles/motion.css, src/components/motion/*",
+    "landing": "src/app/page.tsx, src/components/landing/*",
+    "shop": "src/app/(shop)/shop/*, src/components/shop/ProductCard.tsx, ShopContent.tsx",
+    "pdp": "src/app/(shop)/shop/[slug]/*, src/components/shop/ProductDetail.tsx, ProductGallery.tsx",
+    "cartCheckoutOrder": "src/stores/cart.ts, CartDrawer.tsx, checkout/page.tsx, order/[id]/page.tsx, OrderConfirmation.tsx",
+    "whatsapp": "src/lib/whatsapp.ts"
+  }
+}

@@ -9,9 +9,9 @@ export function Footer() {
   const { t } = useLocale();
 
   return (
-    <footer className="border-t border-border bg-charcoal md:bg-cream">
-      <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 md:gap-12">
+    <footer className="border-t border-cream/10 bg-[#0d0c0a]">
+      <div className="mx-auto max-w-[1400px] px-6 py-10 md:px-12 md:py-14">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 md:gap-10" data-lid>
           {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
             <Image
@@ -21,35 +21,35 @@ export function Footer() {
               height={35}
               className="h-8 w-auto mb-3"
             />
-            <p className="text-[10px] tracking-[0.3em] uppercase text-cream/50 md:text-muted-foreground mb-3">
+            <p className="text-[10px] text-cream/50 mb-3">
               {t("footer.tagline")}
             </p>
-            <p className="text-sm text-cream/60 md:text-muted-foreground leading-relaxed">
+            <p className="text-sm text-cream/60 leading-relaxed">
               {t("footer.description")}
             </p>
           </div>
 
           {/* Shop column */}
           <div>
-            <h2 className="text-[10px] tracking-[0.15em] uppercase font-sans font-normal text-cream md:text-charcoal mb-3">
+            <h2 className="text-[10px] font-sans font-normal text-cream mb-3">
               {t("footer.shop.title")}
             </h2>
             <div className="flex flex-col items-start gap-1">
               <Link
                 href="/shop"
-                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream no-underline"
               >
                 {t("footer.shop.allProducts")}
               </Link>
               <Link
                 href="/shop?category=loafers"
-                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream no-underline"
               >
                 {t("footer.shop.loafers")}
               </Link>
               <Link
                 href="/shop?category=oxfords"
-                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream no-underline"
               >
                 {t("footer.shop.oxfords")}
               </Link>
@@ -58,23 +58,23 @@ export function Footer() {
 
           {/* Help column */}
           <div>
-            <h2 className="text-[10px] tracking-[0.15em] uppercase font-sans font-normal text-cream md:text-charcoal mb-3">
+            <h2 className="text-[10px] font-sans font-normal text-cream mb-3">
               {t("footer.help.title")}
             </h2>
             <div className="flex flex-col items-start gap-1">
               <Link
-                href="/#philosophy"
-                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                href="/#made"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream no-underline"
               >
                 {t("footer.help.ourStory")}
               </Link>
               <Link
                 href="/checkout"
-                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal no-underline"
+                className="flex min-h-11 items-center text-xs text-cream/60 transition-colors hover:text-cream no-underline"
               >
                 {t("footer.help.placeOrder")}
               </Link>
-              <p className="flex min-h-11 items-center text-xs text-cream/60 md:text-muted-foreground">
+              <p className="flex min-h-11 items-center text-xs text-cream/60">
                 {t("footer.help.shipping")}
               </p>
             </div>
@@ -82,20 +82,20 @@ export function Footer() {
 
           {/* Stay Connected column */}
           <div className="col-span-2 md:col-span-1">
-            <h2 className="text-[10px] tracking-[0.15em] uppercase font-sans font-normal text-cream md:text-charcoal mb-3">
+            <h2 className="text-[10px] font-sans font-normal text-cream mb-3">
               {t("footer.connected.title")}
             </h2>
-            <p className="text-xs text-cream/60 md:text-muted-foreground mb-4">
+            <p className="text-xs text-cream/60 mb-4">
               {t("footer.connected.subscribe")}
             </p>
             <div className="flex gap-2 mb-6">
               <input
                 type="email"
                 placeholder={t("footer.connected.emailPlaceholder")}
-                className="min-h-11 flex-1 border border-cream/20 bg-transparent px-3 py-2 text-base text-cream placeholder:text-cream/40 transition-colors focus:border-focus focus:outline-none md:border-border md:text-xs md:text-charcoal md:placeholder:text-muted-foreground"
+                className="min-h-11 flex-1 border border-cream/20 bg-transparent px-3 py-2 text-base text-cream placeholder:text-cream/40 transition-colors focus:border-focus focus:outline-none md:text-xs"
               />
               <button
-                className="min-h-11 bg-cream px-4 py-2 text-[10px] uppercase tracking-[0.15em] text-charcoal transition-colors hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:bg-charcoal md:text-cream"
+                className="min-h-11 bg-cream px-4 py-2 text-[10px] text-charcoal transition-colors hover:bg-brass hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 aria-label={t("footer.connected.subscribeButton")}
               >
                 {t("footer.connected.subscribeButton")}
@@ -106,7 +106,7 @@ export function Footer() {
                 href="https://www.instagram.com/lyzane.ma?igsh=Y3l1dHFweXY0MGJz&utm_source=qr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 no-underline transition-colors hover:text-cream"
               >
                 Instagram
               </a>
@@ -114,7 +114,7 @@ export function Footer() {
                 href="https://www.facebook.com/share/1BvUC9CRxt/?mibextid=wwXIfr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-xs text-cream/60 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
+                className="inline-flex min-h-11 items-center text-xs text-cream/60 no-underline transition-colors hover:text-cream"
               >
                 Facebook
               </a>
@@ -123,20 +123,20 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 pt-6 border-t border-cream/10 md:border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-[10px] tracking-[0.15em] uppercase text-cream/40 md:text-muted-foreground">
+        <div data-lid className="mt-8 pt-5 border-t border-cream/10 flex flex-col md:flex-row justify-between items-center gap-3">
+          <p className="text-[10px] text-cream/40">
             &copy; {new Date().getFullYear()} Lyzane. {t("footer.copyright")}
           </p>
           <div className="flex gap-6">
             <a
               href="#"
-              className="inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.15em] text-cream/40 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
+              className="inline-flex min-h-11 items-center text-[10px] text-cream/40 no-underline transition-colors hover:text-cream"
             >
               {t("footer.privacy")}
             </a>
             <a
               href="#"
-              className="inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.15em] text-cream/40 no-underline transition-colors hover:text-cream md:text-muted-foreground md:hover:text-charcoal"
+              className="inline-flex min-h-11 items-center text-[10px] text-cream/40 no-underline transition-colors hover:text-cream"
             >
               {t("footer.terms")}
             </a>

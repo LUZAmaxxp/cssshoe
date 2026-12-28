@@ -1,0 +1,11 @@
+/* Shared by the six landing sections. Only the lead agent edits this file. */
+.lz-w{max-width:1400px;margin:0 auto;padding:0 clamp(20px,3.4vw,48px);box-sizing:border-box}
+.lz-big{margin:0;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-weight:400;font-size:clamp(42px,6.4vw,96px);line-height:.98;letter-spacing:-.018em;text-wrap:balance}
+.lz-h2{margin:0;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-weight:400;line-height:1.04;letter-spacing:-.012em;text-wrap:balance}
+[dir=rtl] .lz-big,[dir=rtl] .lz-h2{letter-spacing:0;line-height:1.25;font-family:var(--font-heading-ar), var(--font-tenor), Georgia, serif}
+.lz-b{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 28px;box-sizing:border-box;font-size:15px;font-weight:500;text-align:center;text-decoration:none;background:#f2ede6;color:#0d0c0a;transition:background-color .24s,transform .12s}.lz-b:hover{background:#d9cebb;color:#0d0c0a}.lz-b:active{transform:scale(.98)}
+.lz-tl{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;text-decoration:none;color:#7d6238;background:linear-gradient(90deg,currentColor 0 8px,transparent 8px 12px) 0 calc(50% + 13px)/12px 1px repeat-x;transition:color .24s,background-position .36s cubic-bezier(.22,1,.36,1)}.lz-tl:hover{color:#1a1a1a;background-position:12px calc(50% + 13px)}.lz-tl--light,.lz-tl--light:hover{color:#f2ede6}
+.lz-grain{position:absolute;inset:-160px;background:url(/shoe3d/landing/grain.png);opacity:.2;pointer-events:none;animation:lz-grain .9s steps(1) infinite}
+@keyframes lz-grain{0%{transform:translate(0,0)}12%{transform:translate(-60px,40px)}25%{transform:translate(50px,-80px)}37%{transform:translate(-90px,-30px)}50%{transform:translate(80px,60px)}62%{transform:translate(-30px,90px)}75%{transform:translate(30px,-50px)}87%{transform:translate(-70px,70px)}}
+.lz-b:focus-visible,.lz-tl:focus-visible,.lza a:focus-visible,.lza button:focus-visible,.lzp button:focus-visible,.lzl button:focus-visible,.lzc a:focus-visible{outline:2px solid #c9a876;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.lz-grain{animation:none}.lz-b:active{transform:none}}

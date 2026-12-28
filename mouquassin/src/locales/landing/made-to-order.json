@@ -1,0 +1,38 @@
+{
+  "en": {
+    "title": "Choose the leather",
+    "action": "Open this pair in Craft",
+    "note": "Price confirmed on WhatsApp",
+    "names": {
+      "cognac": "Cognac calf derby, dark toe cap",
+      "oxblood": "Oxblood calf moccasin",
+      "tobacco": "Tobacco suede moccasin, calf strap",
+      "twoTone": "Two-tone derby, cream calf and black patent",
+      "midnight": "Midnight patent derby, plain toe"
+    }
+  },
+  "fr": {
+    "title": "Choisissez le cuir",
+    "action": "Ouvrir cette paire dans Craft",
+    "note": "Prix confirmé sur WhatsApp",
+    "names": {
+      "cognac": "Derby en veau cognac, bout foncé",
+      "oxblood": "Mocassin en veau bordeaux",
+      "tobacco": "Mocassin en daim tabac, patte en veau",
+      "twoTone": "Derby bicolore, veau crème et cuir verni noir",
+      "midnight": "Derby en cuir verni bleu nuit, bout uni"
+    }
+  },
+  "ar": {
+    "title": "اختر الجلد",
+    "action": "صمّم هذا الحذاء",
+    "note": "يُؤكَّد السعر عبر واتساب",
+    "names": {
+      "cognac": "ديربي من جلد العجل بلون الكونياك بمقدمة داكنة",
+      "oxblood": "موكاسان من جلد العجل بلون خمري",
+      "tobacco": "موكاسان من الشمواه بلون التبغ مع شريط من جلد العجل",
+      "twoTone": "ديربي بلونين، جلد كريمي وجلد لامع أسود",
+      "midnight": "ديربي من الجلد اللامع بلون أزرق ليلي"
+    }
+  }
+}

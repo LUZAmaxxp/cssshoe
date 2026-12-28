@@ -1,35 +1,37 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter, Tenor_Sans, Noto_Sans_Arabic } from "next/font/google";
+import { Tenor_Sans, El_Messiri, Hanken_Grotesk, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { ClientProviders } from "@/components/layout/client-providers";
 import { getServerLocale } from "@/i18n/server";
 import { localeMetadata } from "@/i18n/config";
 import "./globals.css";
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-  style: "normal",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const tenorSans = Tenor_Sans({
   variable: "--font-tenor",
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  adjustFontFallback: false,
 });
 
-const notoArabic = Noto_Sans_Arabic({
+const elMessiri = El_Messiri({
+  variable: "--font-heading-ar",
+  subsets: ["arabic", "latin"],
+  weight: "400",
+  display: "swap",
+});
+
+const hankenGrotesk = Hanken_Grotesk({
+  variable: "--font-hanken",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
   subsets: ["arabic"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -63,7 +65,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-              url: "https://lyzane.ma",
+    url: "https://lyzane.ma",
     siteName: "Lyzane",
     title: "Lyzane — Handcrafted Tuxedo & Mocassin Shoes",
     description:
@@ -98,9 +100,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://lyzane.ma",
     languages: {
-      "en": "https://lyzane.ma",
-      "ar": "https://lyzane.ma",
-      "fr": "https://lyzane.ma",
+      en: "https://lyzane.ma",
+      ar: "https://lyzane.ma",
+      fr: "https://lyzane.ma",
     },
   },
 };
@@ -117,11 +119,14 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${playfair.variable} ${inter.variable} ${tenorSans.variable} ${notoArabic.variable} h-full antialiased overflow-x-hidden`}
+      className={`${tenorSans.variable} ${elMessiri.variable} ${hankenGrotesk.variable} ${ibmPlexSansArabic.variable} h-full antialiased overflow-x-clip`}
     >
       <head>
         <meta name="theme-color" content="#0d0c0a" />
-        <meta name="google-site-verification" content="yPkYViTQP1IcX5oemeMg5XdsXgMdQP5V0eTwiLPLeTM" />
+        <meta
+          name="google-site-verification"
+          content="yPkYViTQP1IcX5oemeMg5XdsXgMdQP5V0eTwiLPLeTM"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -129,10 +134,12 @@ export default async function RootLayout({
               "@context": "https://schema.org",
               "@type": "ShoeStore",
               name: "Lyzane",
-              description: "Handcrafted tuxedo and mocassin shoes. Premium Italian leather, timeless elegance.",
+              description:
+                "Handcrafted tuxedo and mocassin shoes. Premium Italian leather, timeless elegance.",
               url: "https://lyzane.ma",
               logo: "https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804013/lyzane/logo1v1.png",
-              image: "https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804012/lyzane/logo.jpg",
+              image:
+                "https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804012/lyzane/logo.jpg",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Fez",
@@ -163,7 +170,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col overflow-x-hidden">
+      <body className="min-h-full flex flex-col overflow-x-clip">
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

@@ -12,9 +12,7 @@ export function TagChips({ tags }: { tags: Record<string, number> }) {
 
   return (
     <div className="mt-6 min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-brass-ink">
-        {t("product.reviewsCustomersMention")}
-      </p>
+      <p className="text-[11px] text-brass-ink">{t("product.reviewsCustomersMention")}</p>
       <div
         role="group"
         aria-label={t("product.reviewsCustomersMention")}
