@@ -30,16 +30,9 @@ export function HeroWordmark({ label, alt, cta, wordmark, delay = 0 }: HeroWordm
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!root.current) return;
-    const inScroll = !!root.current.closest('[data-scroll-stage]');
-    const opts: any = { ...(window.innerWidth > 860 ? WIDE : PHONE), delay };
-    if (inScroll) { opts.external = true; opts.getP = () => 0; }
-    const running: any = lampHero(root.current, opts);
-    if (inScroll) {
-      (root.current as any).__hsLamp = running;
-      const wrap = root.current.closest('[data-hs-section]') as any;
-      if (wrap) wrap.__hsLamp = running;
-    }
-    return () => { try { running.dispose(); } catch {} const r = root.current as any; if (inScroll && r) { delete r.__hsLamp; const wrap = r.closest?.('[data-hs-section]') as any; if (wrap) delete wrap.__hsLamp; } };
+    // scroll reading removed (lyzane-transitions removeFirst) - lamp mouse-only
+    const running: any = lampHero(root.current, { ...(window.innerWidth > 860 ? WIDE : PHONE), delay });
+    return () => { try { running.dispose(); } catch {} };
   }, [delay]);
   return (
     <section ref={root} className="lzh" aria-label={label} style={{ '--lzh-delay': `${delay}s` } as CSSProperties}>

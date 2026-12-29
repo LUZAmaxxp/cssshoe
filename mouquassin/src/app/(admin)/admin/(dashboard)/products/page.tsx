@@ -18,6 +18,7 @@ interface Product {
   price: number;
   category: string;
   isArchived: boolean;
+  featuredOnHome?: boolean;
   viewCount: number;
   likeCount: number;
   coverImage?: string;
@@ -92,6 +93,30 @@ export default function ProductsListPage() {
     }
   };
 
+  const toggleFeatured = async (id: string, featuredOnHome: boolean) => {
+    if (busyId) return;
+    setBusyId(id);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ featuredOnHome: !featuredOnHome }),
+      });
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+      setProducts((current) =>
+        current.map((product) =>
+          product._id === id ? { ...product, featuredOnHome: !featuredOnHome } : { ...product, featuredOnHome: featuredOnHome ? product.featuredOnHome : false }
+        )
+      );
+      show(!featuredOnHome ? "Featured on home page" : "Removed from home page");
+    } catch {
+      setActionError("Failed to update product. Please try again.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const toggleArchive = async (id: string, isArchived: boolean, showUndo = true) => {
     if (busyId) return;
     setBusyId(id);
@@ -126,6 +151,19 @@ export default function ProductsListPage() {
 
   if (loading) return <LoadingBlock label="Loading products..." />;
   if (error) return <ErrorBlock message={error} onRetry={reloadProducts} />;
+
+  const featureButton = (product: Product) => (
+    <button
+      type="button"
+      aria-label={`${product.featuredOnHome ? "Unfeature" : "Feature on home page"} ${product.name}`}
+      onClick={() => void toggleFeatured(product._id, !!product.featuredOnHome)}
+      disabled={busyId === product._id}
+      className={`press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full disabled:opacity-50 ${product.featuredOnHome ? 'text-[#7a5a1a] bg-[#f6f0e0]' : 'text-admin-muted hover:bg-muted hover:text-charcoal'}`}
+      title="Featured on the home page"
+    >
+      <span aria-hidden="true" style={{fontSize:16,lineHeight:1}}>{product.featuredOnHome ? '★' : '☆'}</span>
+    </button>
+  );
 
   const archiveButton = (product: Product) => (
     <button

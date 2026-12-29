@@ -10,7 +10,7 @@ export const travel = el => { const r = el.getBoundingClientRect(); return clamp
  * @param {{lamp: string[], dark: string, home: number, turn?: string[], pos?: [number, number], cut?: string, delay?: number}} o  `cut` is a cut-out of the shoes, drawn above [data-word] so the wordmark stands behind them. `delay` waits (seconds) for an intro overlay. `home` is the lamp frame that matches the still
  */
 export function lampHero(root, o) {
-  const external = !!(o && o.external);
+
   const $ = q => root.querySelector(q), canvas = $('[data-shot] canvas'), front = $('[data-front]'), fctx = front && front.getContext('2d'), word = $('[data-word]'), hold = o.cut ? .1 : 0, ctx = canvas.getContext('2d'), shot = $('[data-shot]'), dusk = $('[data-dusk]'), copy = $('[data-copy]'), veil = $('[data-veil]'), pos = o.pos || [.5, .5], pinned = canPin(), wide = !!(o.turn && o.turn.length);
   const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches; 
   let cut = null, dark = null, lamps = [], turns = [], lit = 0, at = 0, want = o.home, K = 0, goK = 0, t0 = 0, raf = 0, dead = false, ready = false, last = 0;
@@ -38,7 +38,7 @@ export function lampHero(root, o) {
   }
   const wake = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
   function size() { const d = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(shot.offsetWidth * d), h = Math.round(shot.offsetHeight * d); if (w && (w !== canvas.width || h !== canvas.height)) { canvas.width = w; canvas.height = h; draw(); } }
-  function scroll() { goK = external ? clamp((o.getP ? o.getP() : 0),0,1) : (pinned ? travel(root) : 0); if (!wide && ready) want = o.home - goK * o.home; wake(); }
+  function scroll() { /* scroll reading removed (lyzane-transitions removeFirst) */ }
   const move = e => { if (e.pointerType === 'touch' || !wide || quiet) return; const r = root.getBoundingClientRect(); want = clamp((e.clientX - r.left) / r.width * 1.1 - .05) * (o.lamp.length - 1); wake(); }, leave = () => { want = o.home; wake(); };
   const ro = new ResizeObserver(size); ro.observe(shot); size();
   Promise.all([pic(o.dark), ...o.lamp.map(pic), o.cut ? pic(o.cut) : null]).then(p => {
@@ -48,9 +48,7 @@ export function lampHero(root, o) {
     draw(); if (dusk) { dusk.style.animation = 'none'; dusk.style.opacity = '0'; } scroll();
     if (wide && pinned) Promise.all(o.turn.map(pic)).then(q => { if (!dead && q.every(Boolean)) { turns = q; wake(); } });
   });
-  if (pinned && !external) root.setAttribute('data-pin', '');
-  if (external) { goK = 0; K = 0; }
-  if (!external) { window.addEventListener('scroll', scroll, { passive: true, capture: true }); window.addEventListener('resize', scroll); }
-  root.addEventListener('pointermove', move); root.addEventListener('pointerleave', leave); scroll();
-  return { dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); if (!external) { window.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', scroll); } root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave); }, setP(p){ if(o){ o.getP = () => p; } scroll(); draw(); } };
+  if (pinned) root.setAttribute('data-pin', '');
+  root.addEventListener('pointermove', move); root.addEventListener('pointerleave', leave);
+  return { dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave); } };
 }

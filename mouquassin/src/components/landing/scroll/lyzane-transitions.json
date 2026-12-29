@@ -1,0 +1,3908 @@
+{
+  "name": "Lyzane home page: section transitions",
+  "version": 3,
+  "replaces": [
+    "lyzane-transitions.json version 1",
+    "lyzane-scroll.json version 2",
+    "lyzane-hero-to-arrivals.json"
+  ],
+  "howToUse": "engine/home-scroll.js reads this file and plays it. Do not re-implement the transitions and do not hard-code numbers from this file. To change a timing, change it here.",
+  "goal": "One seamless walk through the shoe, where the visitor always knows which pair it is about, what it costs and how to buy it.",
+  "rules": [
+    "One clock. Only the engine reads the scroll position",
+    "Old content clears first, then the opening moves, then nothing else moves",
+    "The new section is complete behind the opening. Only Seven parts and Made to order bring in their picture during it",
+    "Same family: leather, thread and shoe shapes. Never add fades, delays, bounce or a second animation",
+    "The buy bar never moves during transitions 2 to 6"
+  ],
+  "units": {
+    "start, end, length": "screens. 1 screen = the height of the stage",
+    "at, t": "0 to 1 inside the transition",
+    "y": "percent of the stage height"
+  },
+  "eases": {
+    "linear": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "move": [
+      0.45,
+      0,
+      0.55,
+      1
+    ],
+    "out": [
+      0.22,
+      1,
+      0.36,
+      1
+    ]
+  },
+  "look": {
+    "page": "#f2ede6",
+    "leather": "#7c4422",
+    "thread": "#f0d9ae",
+    "sole": {
+      "center": [
+        0,
+        -0.2
+      ],
+      "inner": 0.5,
+      "rotateDegrees": 24,
+      "onStage": [
+        0.5,
+        0.5
+      ],
+      "path": "M0 -1.25C.45 -1.25 .62 -.7 .6 -.15C.58 .35 .38 .6 .36 1C.34 1.4 .42 1.6 .38 1.95C.34 2.3 -.3 2.3 -.36 1.95C-.42 1.55 -.36 1.35 -.42 .95C-.48 .5 -.68 .25 -.66 -.25C-.62 -.85 -.4 -1.25 0 -1.25Z",
+      "sizePx": "value * (half of the stage diagonal) / inner. 1 covers the stage"
+    }
+  },
+  "clock": {
+    "spring": 7.5,
+    "maxScreensPerSecond": {
+      "transition": 1.0,
+      "section": 2.0
+    },
+    "jumpScreens": 3,
+    "releaseScreensPerSecond": 5,
+    "settle": {
+      "afterMs": 180,
+      "seconds": 0.9
+    },
+    "meaning": {
+      "spring": "A critically damped spring follows the scroll, so mouse wheel steps become one smooth movement",
+      "maxScreensPerSecond": "However hard someone flicks, transitions 2 to 6 take at least 1.8 seconds and the first at least 2.85",
+      "jumpScreens": "A bigger jump (End key, a link) shows the target at once",
+      "releaseScreensPerSecond": "If the visitor has already scrolled past the end, the last transition finishes quickly, so nobody sees it half done",
+      "settle": "If the visitor stops inside a transition, the page glides to the nearest section"
+    }
+  },
+  "totalScreens": 18.0,
+  "timeline": [
+    {
+      "type": "section",
+      "id": "hero",
+      "start": 0,
+      "end": 0.15
+    },
+    {
+      "type": "transition",
+      "id": "hero-arrivals",
+      "start": 0.15,
+      "end": 3.0
+    },
+    {
+      "type": "section",
+      "id": "arrivals",
+      "start": 3.0,
+      "end": 3.9
+    },
+    {
+      "type": "transition",
+      "id": "arrivals-parts",
+      "start": 3.9,
+      "end": 5.7
+    },
+    {
+      "type": "section",
+      "id": "parts",
+      "start": 5.7,
+      "end": 9.9
+    },
+    {
+      "type": "transition",
+      "id": "parts-made",
+      "start": 9.9,
+      "end": 11.7
+    },
+    {
+      "type": "section",
+      "id": "made",
+      "start": 11.7,
+      "end": 12.6
+    },
+    {
+      "type": "transition",
+      "id": "made-categories",
+      "start": 12.6,
+      "end": 14.4
+    },
+    {
+      "type": "section",
+      "id": "categories",
+      "start": 14.4,
+      "end": 15.3
+    },
+    {
+      "type": "transition",
+      "id": "categories-craft",
+      "start": 15.3,
+      "end": 17.1
+    },
+    {
+      "type": "section",
+      "id": "craft",
+      "start": 17.1,
+      "end": 18.0
+    }
+  ],
+  "sections": [
+    {
+      "id": "hero",
+      "name": "Hero",
+      "selector": ".lzh",
+      "length": 0.15,
+      "job": "Desire. One action: Explore the collection."
+    },
+    {
+      "id": "arrivals",
+      "name": "New arrivals",
+      "selector": ".lza",
+      "length": 0.9,
+      "job": "Choice. Every pair has its photo, name and price, and can be tapped."
+    },
+    {
+      "id": "parts",
+      "name": "Seven parts",
+      "selector": ".lzp",
+      "length": 4.2,
+      "job": "Reason to pay: how the pair is built.",
+      "inside": {
+        "id": "apart",
+        "at": [
+          0.04,
+          0.96
+        ],
+        "open": [
+          0,
+          0.15
+        ],
+        "close": [
+          0.85,
+          1
+        ],
+        "ease": "move",
+        "pictureSizePx": [
+          1680,
+          1400
+        ],
+        "stops": [
+          {
+            "part": "laces",
+            "at": [
+              0.15,
+              0.25
+            ],
+            "boxPercent": [
+              41.964,
+              9.286,
+              15.536,
+              17.714
+            ],
+            "openShiftPx": [
+              6.5,
+              -587.1
+            ],
+            "name": {
+              "en": "Laces",
+              "fr": "Lacets",
+              "ar": "الأربطة"
+            },
+            "text": {
+              "en": "Five eyelets a side. They draw the two sides in over your instep",
+              "fr": "Cinq œillets de chaque côté. Ils resserrent les deux quartiers sur le cou-de-pied",
+              "ar": "خمس فتحات في كل جانب، تشد الجانبين فوق مشط القدم"
+            }
+          },
+          {
+            "part": "cap",
+            "at": [
+              0.25,
+              0.35
+            ],
+            "boxPercent": [
+              72.619,
+              47.429,
+              21.131,
+              17.286
+            ],
+            "openShiftPx": [
+              234.7,
+              -348.1
+            ],
+            "name": {
+              "en": "Toe cap",
+              "fr": "Bout",
+              "ar": "مقدمة الحذاء"
+            },
+            "text": {
+              "en": "A second layer of calf over the toe, closed with two rows of stitching",
+              "fr": "Une deuxième épaisseur de veau sur les orteils, fermée par deux rangs de couture",
+              "ar": "طبقة ثانية من جلد العجل فوق الأصابع، مغلقة بصفين من الخياطة"
+            }
+          },
+          {
+            "part": "upper",
+            "at": [
+              0.35,
+              0.45
+            ],
+            "boxPercent": [
+              16.488,
+              21.429,
+              62.917,
+              39.643
+            ],
+            "openShiftPx": [
+              0.0,
+              -397.4
+            ],
+            "name": {
+              "en": "Upper",
+              "fr": "Tige",
+              "ar": "الوجه"
+            },
+            "text": {
+              "en": "One front and two sides, sewn together, then pulled over the wooden last",
+              "fr": "Un avant et deux côtés, cousus ensemble puis tirés sur la forme en bois",
+              "ar": "قطعة أمامية وجانبان، تُخاط معًا ثم تُشد على القالب الخشبي"
+            }
+          },
+          {
+            "part": "insole",
+            "at": [
+              0.45,
+              0.55
+            ],
+            "boxPercent": [
+              17.5,
+              45.857,
+              61.726,
+              22.357
+            ],
+            "openShiftPx": [
+              0.0,
+              -275.1
+            ],
+            "name": {
+              "en": "Insole",
+              "fr": "Première",
+              "ar": "النعل الداخلي"
+            },
+            "text": {
+              "en": "The layer your foot stands on. The rest of the shoe is built around it",
+              "fr": "La couche sur laquelle le pied repose. Le reste se construit autour",
+              "ar": "الطبقة التي تقف عليها القدم، وحولها يُبنى باقي الحذاء"
+            }
+          },
+          {
+            "part": "welt",
+            "at": [
+              0.55,
+              0.65
+            ],
+            "boxPercent": [
+              15.655,
+              51.857,
+              65.417,
+              24.643
+            ],
+            "openShiftPx": [
+              0.0,
+              -198.7
+            ],
+            "name": {
+              "en": "Welt",
+              "fr": "Trépointe",
+              "ar": "الحاشية"
+            },
+            "text": {
+              "en": "The strip that the upper and the sole are both sewn to",
+              "fr": "La bande à laquelle la tige et la semelle sont toutes deux cousues",
+              "ar": "الشريط الذي يُخاط إليه الوجه والنعل معًا"
+            }
+          },
+          {
+            "part": "sole",
+            "at": [
+              0.65,
+              0.75
+            ],
+            "boxPercent": [
+              15.655,
+              58.643,
+              65.357,
+              25.5
+            ],
+            "openShiftPx": [
+              0.0,
+              -114.6
+            ],
+            "name": {
+              "en": "Sole",
+              "fr": "Semelle",
+              "ar": "النعل"
+            },
+            "text": {
+              "en": "The part that meets the ground, trimmed level with the welt",
+              "fr": "La partie qui touche le sol, arasée au niveau de la trépointe",
+              "ar": "الجزء الذي يلامس الأرض، مقصوص بمحاذاة الحاشية"
+            }
+          },
+          {
+            "part": "heel",
+            "at": [
+              0.75,
+              0.85
+            ],
+            "boxPercent": [
+              15.774,
+              66.286,
+              21.31,
+              14.643
+            ],
+            "openShiftPx": [
+              0.0,
+              -30.6
+            ],
+            "name": {
+              "en": "Heel",
+              "fr": "Talon",
+              "ar": "الكعب"
+            },
+            "text": {
+              "en": "Built up in layers, with a rubber tip where it lands",
+              "fr": "Monté en couches, avec un bonbout en caoutchouc",
+              "ar": "مبني من طبقات، وفي أسفله قطعة من المطاط"
+            }
+          }
+        ],
+        "rule": "Parts sit in their open place in the pictures. Offset of a part = -openShiftPx * (1 - open), in picture pixels scaled to the frame. During a stop, the active part has opacity 1 and the others 0.18. The name and sentence of a stop fade in over its first 20%, hold, and fade out over its last 20%, so two names are never on screen together. A click on a row scrolls to the middle of that stop."
+      }
+    },
+    {
+      "id": "made",
+      "name": "Made to order",
+      "selector": ".lzl",
+      "length": 0.9,
+      "job": "Make it theirs. One action: Open this pair in Craft."
+    },
+    {
+      "id": "categories",
+      "name": "Categories",
+      "selector": ".lzc",
+      "length": 0.9,
+      "job": "A second way in for someone who wants another pair."
+    },
+    {
+      "id": "craft",
+      "name": "Craft",
+      "selector": ".lzf",
+      "length": 0.9,
+      "job": "Trust. The last reason before choosing."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "hero-arrivals",
+      "name": "Into the shoe",
+      "from": "hero",
+      "to": "arrivals",
+      "opening": "into",
+      "fallback": "toecap",
+      "length": 2.85,
+      "tracks": [],
+      "visitorSees": [
+        "The LYZANE name fades while the camera starts to rise",
+        "The camera looks down into the front shoe: golden lining, stitching",
+        "New arrivals is lying on the insole, in true perspective",
+        "The camera goes down into the shoe and the page grows until it is the screen"
+      ],
+      "how": "Pictures in pictures/into-the-shoe, transparent where the insole is. The real New arrivals section sits behind them, placed with matrix3d from pictures.*.plane.",
+      "ifPicturesAreNotReady": "The toe cap opening is played instead: a stitched leather edge rises and brings the page up. No spinner, no waiting, no blank screen."
+    },
+    {
+      "id": "arrivals-parts",
+      "name": "The shoe",
+      "from": "arrivals",
+      "to": "parts",
+      "opening": "shoe",
+      "length": 1.8,
+      "anchor": ".lza-t:first-child img",
+      "tracks": [
+        {
+          "target": "from",
+          "select": ".lza-top",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lza-t:not(:first-child)",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lza-t:first-child .lza-ta",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lza-t:first-child img",
+          "prop": "opacity",
+          "at": [
+            0.06,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "to",
+          "select": ".lzp-frame",
+          "prop": "opacity",
+          "at": [
+            0.6,
+            0.85
+          ],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        }
+      ],
+      "visitorSees": [
+        "The other pairs fade. A stitched leather shoe outline is drawn where the first pair was",
+        "It becomes a shoe-shaped window",
+        "The window grows until you stand in the next section, and the derby appears"
+      ],
+      "how": "clip-path: path() on the new section. The outline starts on the first product picture and works with any photo, because the photo fades under it."
+    },
+    {
+      "id": "parts-made",
+      "name": "The sole",
+      "from": "parts",
+      "to": "made",
+      "opening": "sole",
+      "length": 1.8,
+      "tracks": [
+        {
+          "target": "from",
+          "select": ".lzp-text",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lzp-frame",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "to",
+          "select": ".lzl-box",
+          "prop": "opacity",
+          "at": [
+            0.55,
+            0.8
+          ],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "target": "to",
+          "select": ".lzl-in",
+          "prop": "opacity",
+          "at": [
+            0.8,
+            1
+          ],
+          "from": 0,
+          "to": 1,
+          "ease": "linear"
+        },
+        {
+          "target": "to",
+          "select": ".lzl-in",
+          "prop": "y",
+          "at": [
+            0.8,
+            1
+          ],
+          "from": 2,
+          "to": 0,
+          "ease": "out"
+        }
+      ],
+      "visitorSees": [
+        "The pale page clears",
+        "A stitched sole is cut out of it and opens onto the dark leather",
+        "The cognac pair appears, then the title and the leathers"
+      ],
+      "how": "clip-path: path() of a sole, growing evenly from the middle."
+    },
+    {
+      "id": "made-categories",
+      "name": "Laces",
+      "from": "made",
+      "to": "categories",
+      "opening": "laces",
+      "length": 1.8,
+      "tracks": [
+        {
+          "target": "from",
+          "select": ".lzl-in",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lzl-box",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        }
+      ],
+      "visitorSees": [
+        "The dark page is laced shut like a shoe",
+        "The laces pull out one by one, from the top",
+        "The leather opens from the top down onto the categories"
+      ],
+      "how": "clip-path plus leather edges on a canvas and laces in an SVG layer."
+    },
+    {
+      "id": "categories-craft",
+      "name": "Needle and thread",
+      "from": "categories",
+      "to": "craft",
+      "opening": "needle",
+      "length": 1.8,
+      "tracks": [
+        {
+          "target": "from",
+          "select": ".lzc-list h2",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lzc-list a > span",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        },
+        {
+          "target": "from",
+          "select": ".lzc-list a svg",
+          "prop": "opacity",
+          "at": [
+            0,
+            0.2
+          ],
+          "from": 1,
+          "to": 0,
+          "ease": "linear"
+        }
+      ],
+      "visitorSees": [
+        "A needle sews a leather seam across the screen",
+        "The seam opens behind it, from left to right",
+        "The close-up of the stitched shoe fills the screen"
+      ],
+      "how": "clip-path plus leather edges on a canvas and the needle in an SVG layer.",
+      "note": "Turn off the old opening effect of the craft film, or the picture opens twice."
+    }
+  ],
+  "phone": {
+    "maxWidth": 860,
+    "note": "Same transitions. The first one has its own upright pictures. Leather edges, laces and holes are smaller. The engine does this"
+  },
+  "pictures": {
+    "playback": {
+      "over": 0.25,
+      "from": 0.12
+    },
+    "loading": [
+      "Nothing is loaded before the page has finished loading and the browser is idle",
+      "Then coarse to fine: every 8th picture, every 4th, every 2nd, the rest. A slow connection still gets the whole move, only with fewer pictures",
+      "With data saving on, or a 2G connection, nothing is loaded and the toe cap opening is used",
+      "Send them with Cache-Control: public, max-age=31536000, immutable"
+    ],
+    "desktop": {
+      "count": 161,
+      "size": [
+        1280,
+        890
+      ],
+      "unit": 0.420201,
+      "plane": [
+        [
+          0.133125,
+          0.162169,
+          0.446979,
+          -0.01825,
+          0.036835,
+          0.542518,
+          -0.063796,
+          0.128765,
+          1.0
+        ],
+        [
+          0.133125,
+          0.162169,
+          0.446979,
+          -0.01825,
+          0.036834,
+          0.542517,
+          -0.063796,
+          0.128765,
+          1.0
+        ],
+        [
+          0.133125,
+          0.162169,
+          0.446979,
+          -0.018249,
+          0.036833,
+          0.542517,
+          -0.063796,
+          0.128764,
+          1.0
+        ],
+        [
+          0.133125,
+          0.162169,
+          0.446979,
+          -0.018246,
+          0.036827,
+          0.542515,
+          -0.063796,
+          0.128764,
+          1.0
+        ],
+        [
+          0.133126,
+          0.162169,
+          0.446979,
+          -0.018241,
+          0.036816,
+          0.54251,
+          -0.063796,
+          0.128763,
+          1.0
+        ],
+        [
+          0.133126,
+          0.162168,
+          0.446979,
+          -0.018232,
+          0.036798,
+          0.542502,
+          -0.063795,
+          0.128762,
+          1.0
+        ],
+        [
+          0.133126,
+          0.162166,
+          0.446979,
+          -0.018218,
+          0.03677,
+          0.542491,
+          -0.063794,
+          0.12876,
+          1.0
+        ],
+        [
+          0.133126,
+          0.162164,
+          0.44698,
+          -0.018199,
+          0.036731,
+          0.542475,
+          -0.063793,
+          0.128758,
+          1.0
+        ],
+        [
+          0.133127,
+          0.162162,
+          0.446981,
+          -0.018172,
+          0.036679,
+          0.542452,
+          -0.063791,
+          0.128754,
+          1.0
+        ],
+        [
+          0.133128,
+          0.162159,
+          0.446983,
+          -0.018139,
+          0.03661,
+          0.542421,
+          -0.063789,
+          0.128749,
+          1.0
+        ],
+        [
+          0.133129,
+          0.162154,
+          0.446986,
+          -0.018096,
+          0.036524,
+          0.542382,
+          -0.063786,
+          0.128744,
+          1.0
+        ],
+        [
+          0.133132,
+          0.162148,
+          0.44699,
+          -0.018043,
+          0.036417,
+          0.542332,
+          -0.063783,
+          0.128737,
+          1.0
+        ],
+        [
+          0.133135,
+          0.162141,
+          0.446997,
+          -0.017978,
+          0.036286,
+          0.54227,
+          -0.063779,
+          0.128729,
+          1.0
+        ],
+        [
+          0.13314,
+          0.162133,
+          0.447007,
+          -0.017901,
+          0.036131,
+          0.542196,
+          -0.063774,
+          0.12872,
+          1.0
+        ],
+        [
+          0.133147,
+          0.162121,
+          0.447019,
+          -0.01781,
+          0.035948,
+          0.542106,
+          -0.063768,
+          0.12871,
+          1.0
+        ],
+        [
+          0.133157,
+          0.162107,
+          0.447034,
+          -0.017703,
+          0.035734,
+          0.542,
+          -0.06376,
+          0.128699,
+          1.0
+        ],
+        [
+          0.133172,
+          0.162089,
+          0.447051,
+          -0.01758,
+          0.035487,
+          0.541875,
+          -0.06375,
+          0.128688,
+          1.0
+        ],
+        [
+          0.133192,
+          0.162066,
+          0.447072,
+          -0.017438,
+          0.035205,
+          0.541731,
+          -0.063736,
+          0.128676,
+          1.0
+        ],
+        [
+          0.133219,
+          0.162038,
+          0.447095,
+          -0.017276,
+          0.034884,
+          0.541567,
+          -0.063718,
+          0.128664,
+          1.0
+        ],
+        [
+          0.133254,
+          0.162005,
+          0.44712,
+          -0.017092,
+          0.034523,
+          0.541379,
+          -0.063696,
+          0.128653,
+          1.0
+        ],
+        [
+          0.1333,
+          0.161966,
+          0.447147,
+          -0.016886,
+          0.034118,
+          0.54117,
+          -0.06367,
+          0.128644,
+          1.0
+        ],
+        [
+          0.13336,
+          0.161923,
+          0.447173,
+          -0.016656,
+          0.033667,
+          0.540935,
+          -0.063639,
+          0.128638,
+          1.0
+        ],
+        [
+          0.133435,
+          0.161876,
+          0.447198,
+          -0.0164,
+          0.033169,
+          0.540676,
+          -0.063603,
+          0.128638,
+          1.0
+        ],
+        [
+          0.133528,
+          0.161826,
+          0.447219,
+          -0.016117,
+          0.032619,
+          0.540389,
+          -0.063561,
+          0.128643,
+          1.0
+        ],
+        [
+          0.133641,
+          0.161772,
+          0.447237,
+          -0.015805,
+          0.032015,
+          0.540075,
+          -0.063515,
+          0.128655,
+          1.0
+        ],
+        [
+          0.133778,
+          0.161717,
+          0.44725,
+          -0.015464,
+          0.031354,
+          0.539732,
+          -0.063462,
+          0.128676,
+          1.0
+        ],
+        [
+          0.13394,
+          0.161659,
+          0.447256,
+          -0.015091,
+          0.030635,
+          0.539359,
+          -0.063404,
+          0.128708,
+          1.0
+        ],
+        [
+          0.13413,
+          0.1616,
+          0.447254,
+          -0.014686,
+          0.029852,
+          0.538957,
+          -0.06334,
+          0.12875,
+          1.0
+        ],
+        [
+          0.134352,
+          0.161541,
+          0.447243,
+          -0.014247,
+          0.029005,
+          0.538523,
+          -0.063269,
+          0.128805,
+          1.0
+        ],
+        [
+          0.134608,
+          0.161481,
+          0.447222,
+          -0.013773,
+          0.028088,
+          0.538058,
+          -0.063191,
+          0.128875,
+          1.0
+        ],
+        [
+          0.1349,
+          0.161422,
+          0.447189,
+          -0.013262,
+          0.0271,
+          0.53756,
+          -0.063106,
+          0.128959,
+          1.0
+        ],
+        [
+          0.135233,
+          0.161363,
+          0.447143,
+          -0.012713,
+          0.026037,
+          0.53703,
+          -0.063014,
+          0.12906,
+          1.0
+        ],
+        [
+          0.135608,
+          0.161306,
+          0.447083,
+          -0.012125,
+          0.024894,
+          0.536467,
+          -0.062915,
+          0.129178,
+          1.0
+        ],
+        [
+          0.136029,
+          0.161251,
+          0.447008,
+          -0.011496,
+          0.023669,
+          0.53587,
+          -0.062807,
+          0.129315,
+          1.0
+        ],
+        [
+          0.136499,
+          0.161198,
+          0.446917,
+          -0.010826,
+          0.022358,
+          0.53524,
+          -0.06269,
+          0.129472,
+          1.0
+        ],
+        [
+          0.137021,
+          0.161147,
+          0.446808,
+          -0.010113,
+          0.020957,
+          0.534577,
+          -0.062565,
+          0.12965,
+          1.0
+        ],
+        [
+          0.137598,
+          0.1611,
+          0.446682,
+          -0.009356,
+          0.019461,
+          0.533881,
+          -0.06243,
+          0.12985,
+          1.0
+        ],
+        [
+          0.138234,
+          0.161056,
+          0.446537,
+          -0.008555,
+          0.017866,
+          0.533152,
+          -0.062285,
+          0.130073,
+          1.0
+        ],
+        [
+          0.138933,
+          0.161015,
+          0.446372,
+          -0.007708,
+          0.016167,
+          0.532391,
+          -0.06213,
+          0.13032,
+          1.0
+        ],
+        [
+          0.139696,
+          0.160979,
+          0.446188,
+          -0.006814,
+          0.014361,
+          0.531598,
+          -0.061963,
+          0.130591,
+          1.0
+        ],
+        [
+          0.140529,
+          0.160946,
+          0.445983,
+          -0.005873,
+          0.012441,
+          0.530775,
+          -0.061785,
+          0.130887,
+          1.0
+        ],
+        [
+          0.141435,
+          0.160917,
+          0.445757,
+          -0.004883,
+          0.010402,
+          0.529921,
+          -0.061594,
+          0.13121,
+          1.0
+        ],
+        [
+          0.142417,
+          0.160893,
+          0.44551,
+          -0.003845,
+          0.008239,
+          0.52904,
+          -0.061391,
+          0.131558,
+          1.0
+        ],
+        [
+          0.14348,
+          0.160872,
+          0.445242,
+          -0.002757,
+          0.005946,
+          0.528131,
+          -0.061173,
+          0.131933,
+          1.0
+        ],
+        [
+          0.144627,
+          0.160854,
+          0.444953,
+          -0.001619,
+          0.003517,
+          0.527197,
+          -0.06094,
+          0.132335,
+          1.0
+        ],
+        [
+          0.145862,
+          0.16084,
+          0.444645,
+          -0.000432,
+          0.000945,
+          0.526239,
+          -0.060692,
+          0.132764,
+          1.0
+        ],
+        [
+          0.147189,
+          0.160829,
+          0.444316,
+          0.000806,
+          -0.001777,
+          0.52526,
+          -0.060427,
+          0.13322,
+          1.0
+        ],
+        [
+          0.148613,
+          0.160821,
+          0.443968,
+          0.002094,
+          -0.004656,
+          0.52426,
+          -0.060145,
+          0.133702,
+          1.0
+        ],
+        [
+          0.150138,
+          0.160813,
+          0.443603,
+          0.003433,
+          -0.007698,
+          0.523242,
+          -0.059844,
+          0.134211,
+          1.0
+        ],
+        [
+          0.151769,
+          0.160807,
+          0.44322,
+          0.004821,
+          -0.010913,
+          0.52221,
+          -0.059524,
+          0.134746,
+          1.0
+        ],
+        [
+          0.153509,
+          0.1608,
+          0.442822,
+          0.006258,
+          -0.014308,
+          0.521166,
+          -0.059182,
+          0.135305,
+          1.0
+        ],
+        [
+          0.155364,
+          0.160792,
+          0.44241,
+          0.007744,
+          -0.017892,
+          0.520113,
+          -0.058819,
+          0.135889,
+          1.0
+        ],
+        [
+          0.157339,
+          0.160782,
+          0.441987,
+          0.009278,
+          -0.021674,
+          0.519052,
+          -0.058433,
+          0.136496,
+          1.0
+        ],
+        [
+          0.159438,
+          0.160767,
+          0.441554,
+          0.010859,
+          -0.025663,
+          0.51799,
+          -0.058022,
+          0.137124,
+          1.0
+        ],
+        [
+          0.161666,
+          0.160747,
+          0.441113,
+          0.012485,
+          -0.029869,
+          0.516926,
+          -0.057586,
+          0.137772,
+          1.0
+        ],
+        [
+          0.164029,
+          0.160719,
+          0.440668,
+          0.014154,
+          -0.034303,
+          0.515866,
+          -0.057123,
+          0.138438,
+          1.0
+        ],
+        [
+          0.166532,
+          0.160681,
+          0.440222,
+          0.015866,
+          -0.038975,
+          0.514812,
+          -0.056632,
+          0.13912,
+          1.0
+        ],
+        [
+          0.169181,
+          0.160632,
+          0.439777,
+          0.017616,
+          -0.043896,
+          0.51377,
+          -0.056111,
+          0.139815,
+          1.0
+        ],
+        [
+          0.17198,
+          0.160568,
+          0.439338,
+          0.019404,
+          -0.049078,
+          0.512741,
+          -0.055559,
+          0.140522,
+          1.0
+        ],
+        [
+          0.174937,
+          0.160487,
+          0.438907,
+          0.021226,
+          -0.054531,
+          0.51173,
+          -0.054976,
+          0.141236,
+          1.0
+        ],
+        [
+          0.178055,
+          0.160386,
+          0.438489,
+          0.023079,
+          -0.06027,
+          0.51074,
+          -0.054358,
+          0.141954,
+          1.0
+        ],
+        [
+          0.181343,
+          0.160262,
+          0.438088,
+          0.024959,
+          -0.066305,
+          0.509774,
+          -0.053706,
+          0.142673,
+          1.0
+        ],
+        [
+          0.184805,
+          0.160112,
+          0.437709,
+          0.026863,
+          -0.072651,
+          0.508838,
+          -0.053018,
+          0.143389,
+          1.0
+        ],
+        [
+          0.188448,
+          0.159931,
+          0.437357,
+          0.028785,
+          -0.07932,
+          0.507933,
+          -0.052293,
+          0.144097,
+          1.0
+        ],
+        [
+          0.192279,
+          0.159717,
+          0.437036,
+          0.030722,
+          -0.086325,
+          0.507063,
+          -0.05153,
+          0.144793,
+          1.0
+        ],
+        [
+          0.196304,
+          0.159465,
+          0.436751,
+          0.032668,
+          -0.093682,
+          0.506232,
+          -0.050728,
+          0.145472,
+          1.0
+        ],
+        [
+          0.200529,
+          0.159171,
+          0.436509,
+          0.034618,
+          -0.101403,
+          0.505441,
+          -0.049886,
+          0.146128,
+          1.0
+        ],
+        [
+          0.204962,
+          0.158831,
+          0.436313,
+          0.036564,
+          -0.109503,
+          0.504695,
+          -0.049004,
+          0.146756,
+          1.0
+        ],
+        [
+          0.209609,
+          0.158439,
+          0.436171,
+          0.038502,
+          -0.117996,
+          0.503996,
+          -0.04808,
+          0.147349,
+          1.0
+        ],
+        [
+          0.214478,
+          0.157991,
+          0.436088,
+          0.040424,
+          -0.126898,
+          0.503344,
+          -0.047114,
+          0.147902,
+          1.0
+        ],
+        [
+          0.219575,
+          0.157481,
+          0.436069,
+          0.042322,
+          -0.136222,
+          0.502743,
+          -0.046108,
+          0.148406,
+          1.0
+        ],
+        [
+          0.224908,
+          0.156905,
+          0.43612,
+          0.04419,
+          -0.145984,
+          0.502194,
+          -0.045059,
+          0.148856,
+          1.0
+        ],
+        [
+          0.230484,
+          0.156257,
+          0.436247,
+          0.046018,
+          -0.156198,
+          0.501696,
+          -0.043969,
+          0.149244,
+          1.0
+        ],
+        [
+          0.236312,
+          0.155531,
+          0.436457,
+          0.047798,
+          -0.166878,
+          0.501252,
+          -0.042838,
+          0.149561,
+          1.0
+        ],
+        [
+          0.242398,
+          0.154722,
+          0.436754,
+          0.049522,
+          -0.178039,
+          0.500862,
+          -0.041668,
+          0.149801,
+          1.0
+        ],
+        [
+          0.24875,
+          0.153824,
+          0.437143,
+          0.051181,
+          -0.189697,
+          0.500523,
+          -0.040458,
+          0.149955,
+          1.0
+        ],
+        [
+          0.255377,
+          0.152831,
+          0.437631,
+          0.052765,
+          -0.201864,
+          0.500236,
+          -0.039212,
+          0.150014,
+          1.0
+        ],
+        [
+          0.262287,
+          0.151738,
+          0.438222,
+          0.054264,
+          -0.214554,
+          0.5,
+          -0.037929,
+          0.14997,
+          1.0
+        ],
+        [
+          0.269488,
+          0.150537,
+          0.43892,
+          0.055669,
+          -0.227782,
+          0.499812,
+          -0.036614,
+          0.149815,
+          1.0
+        ],
+        [
+          0.276988,
+          0.149224,
+          0.43973,
+          0.05697,
+          -0.24156,
+          0.499669,
+          -0.035267,
+          0.149539,
+          1.0
+        ],
+        [
+          0.284795,
+          0.147793,
+          0.440655,
+          0.058157,
+          -0.255902,
+          0.49957,
+          -0.033893,
+          0.149134,
+          1.0
+        ],
+        [
+          0.29292,
+          0.146239,
+          0.441699,
+          0.059221,
+          -0.27082,
+          0.499511,
+          -0.032493,
+          0.148591,
+          1.0
+        ],
+        [
+          0.30137,
+          0.144555,
+          0.442863,
+          0.060152,
+          -0.286325,
+          0.499487,
+          -0.031072,
+          0.147903,
+          1.0
+        ],
+        [
+          0.310156,
+          0.142737,
+          0.444148,
+          0.060941,
+          -0.30243,
+          0.499496,
+          -0.029633,
+          0.14706,
+          1.0
+        ],
+        [
+          0.319285,
+          0.140779,
+          0.445557,
+          0.06158,
+          -0.319146,
+          0.499533,
+          -0.028181,
+          0.146054,
+          1.0
+        ],
+        [
+          0.328769,
+          0.138679,
+          0.447088,
+          0.062059,
+          -0.336483,
+          0.499593,
+          -0.02672,
+          0.144878,
+          1.0
+        ],
+        [
+          0.338616,
+          0.13643,
+          0.448739,
+          0.062371,
+          -0.354451,
+          0.499672,
+          -0.025256,
+          0.143525,
+          1.0
+        ],
+        [
+          0.348837,
+          0.134031,
+          0.45051,
+          0.06251,
+          -0.37306,
+          0.499765,
+          -0.023791,
+          0.141987,
+          1.0
+        ],
+        [
+          0.359442,
+          0.131477,
+          0.452395,
+          0.062468,
+          -0.392319,
+          0.499868,
+          -0.022333,
+          0.140259,
+          1.0
+        ],
+        [
+          0.370443,
+          0.128766,
+          0.454391,
+          0.062241,
+          -0.412236,
+          0.499976,
+          -0.020887,
+          0.138335,
+          1.0
+        ],
+        [
+          0.381848,
+          0.125897,
+          0.45649,
+          0.061825,
+          -0.432821,
+          0.500084,
+          -0.019457,
+          0.136211,
+          1.0
+        ],
+        [
+          0.39367,
+          0.122869,
+          0.458685,
+          0.061216,
+          -0.45408,
+          0.50019,
+          -0.018049,
+          0.133883,
+          1.0
+        ],
+        [
+          0.40592,
+          0.119682,
+          0.460967,
+          0.060412,
+          -0.47602,
+          0.500289,
+          -0.01667,
+          0.131348,
+          1.0
+        ],
+        [
+          0.418608,
+          0.116336,
+          0.463325,
+          0.059414,
+          -0.498649,
+          0.500379,
+          -0.015323,
+          0.128605,
+          1.0
+        ],
+        [
+          0.431747,
+          0.112834,
+          0.465748,
+          0.058223,
+          -0.521972,
+          0.500455,
+          -0.014016,
+          0.125652,
+          1.0
+        ],
+        [
+          0.445347,
+          0.109179,
+          0.468219,
+          0.05684,
+          -0.545996,
+          0.500518,
+          -0.012752,
+          0.122491,
+          1.0
+        ],
+        [
+          0.459421,
+          0.105374,
+          0.470726,
+          0.055271,
+          -0.570725,
+          0.500565,
+          -0.011537,
+          0.119124,
+          1.0
+        ],
+        [
+          0.47398,
+          0.101426,
+          0.47325,
+          0.053522,
+          -0.596165,
+          0.500595,
+          -0.010374,
+          0.115555,
+          1.0
+        ],
+        [
+          0.489034,
+          0.097342,
+          0.475773,
+          0.051601,
+          -0.62232,
+          0.500608,
+          -0.009269,
+          0.111789,
+          1.0
+        ],
+        [
+          0.504594,
+          0.093129,
+          0.478276,
+          0.049516,
+          -0.649192,
+          0.500605,
+          -0.008225,
+          0.107832,
+          1.0
+        ],
+        [
+          0.520672,
+          0.088799,
+          0.480738,
+          0.047281,
+          -0.676785,
+          0.500586,
+          -0.007244,
+          0.103693,
+          1.0
+        ],
+        [
+          0.537277,
+          0.084363,
+          0.483136,
+          0.044908,
+          -0.705101,
+          0.500554,
+          -0.00633,
+          0.099383,
+          1.0
+        ],
+        [
+          0.554418,
+          0.079833,
+          0.485449,
+          0.042413,
+          -0.73414,
+          0.50051,
+          -0.005483,
+          0.094914,
+          1.0
+        ],
+        [
+          0.572104,
+          0.075227,
+          0.487654,
+          0.039813,
+          -0.763902,
+          0.500457,
+          -0.004706,
+          0.090301,
+          1.0
+        ],
+        [
+          0.590342,
+          0.07056,
+          0.489729,
+          0.037127,
+          -0.794386,
+          0.500398,
+          -0.003999,
+          0.08556,
+          1.0
+        ],
+        [
+          0.609139,
+          0.065852,
+          0.491652,
+          0.034376,
+          -0.825588,
+          0.500336,
+          -0.003361,
+          0.080709,
+          1.0
+        ],
+        [
+          0.6285,
+          0.061124,
+          0.493402,
+          0.031582,
+          -0.857505,
+          0.500273,
+          -0.002791,
+          0.075769,
+          1.0
+        ],
+        [
+          0.648428,
+          0.056398,
+          0.494962,
+          0.028768,
+          -0.89013,
+          0.500213,
+          -0.002287,
+          0.070762,
+          1.0
+        ],
+        [
+          0.668925,
+          0.0517,
+          0.496317,
+          0.025959,
+          -0.923456,
+          0.500158,
+          -0.001847,
+          0.065714,
+          1.0
+        ],
+        [
+          0.689993,
+          0.047054,
+          0.497455,
+          0.023182,
+          -0.957471,
+          0.50011,
+          -0.001468,
+          0.06065,
+          1.0
+        ],
+        [
+          0.711629,
+          0.04249,
+          0.498371,
+          0.020462,
+          -0.992165,
+          0.50007,
+          -0.001147,
+          0.055599,
+          1.0
+        ],
+        [
+          0.733831,
+          0.038034,
+          0.499066,
+          0.017825,
+          -1.027524,
+          0.50004,
+          -0.000878,
+          0.050592,
+          1.0
+        ],
+        [
+          0.756594,
+          0.033717,
+          0.499548,
+          0.015298,
+          -1.06353,
+          0.500019,
+          -0.000657,
+          0.045659,
+          1.0
+        ],
+        [
+          0.779912,
+          0.029569,
+          0.499837,
+          0.012907,
+          -1.100168,
+          0.500007,
+          -0.000479,
+          0.040833,
+          1.0
+        ],
+        [
+          0.803776,
+          0.02562,
+          0.499969,
+          0.010676,
+          -1.137416,
+          0.500001,
+          -0.000339,
+          0.036147,
+          1.0
+        ],
+        [
+          0.828179,
+          0.021898,
+          0.5,
+          0.008627,
+          -1.175256,
+          0.5,
+          -0.000232,
+          0.031636,
+          1.0
+        ],
+        [
+          0.853109,
+          0.018432,
+          0.5,
+          0.006779,
+          -1.213665,
+          0.5,
+          -0.000153,
+          0.027332,
+          1.0
+        ],
+        [
+          0.878547,
+          0.015246,
+          0.5,
+          0.00515,
+          -1.25261,
+          0.5,
+          -9.6e-05,
+          0.023267,
+          1.0
+        ],
+        [
+          0.904467,
+          0.012361,
+          0.5,
+          0.00375,
+          -1.292046,
+          0.5,
+          -5.7e-05,
+          0.019472,
+          1.0
+        ],
+        [
+          0.930835,
+          0.009796,
+          0.5,
+          0.002587,
+          -1.331924,
+          0.5,
+          -3.1e-05,
+          0.015976,
+          1.0
+        ],
+        [
+          0.957616,
+          0.007561,
+          0.5,
+          0.00166,
+          -1.372188,
+          0.5,
+          -1.5e-05,
+          0.012804,
+          1.0
+        ],
+        [
+          0.984768,
+          0.005661,
+          0.5,
+          0.000964,
+          -1.412777,
+          0.5,
+          -7e-06,
+          0.009978,
+          1.0
+        ],
+        [
+          1.012243,
+          0.004092,
+          0.5,
+          0.000481,
+          -1.453623,
+          0.5,
+          -2e-06,
+          0.007513,
+          1.0
+        ],
+        [
+          1.039991,
+          0.00284,
+          0.5,
+          0.000186,
+          -1.494655,
+          0.5,
+          -1e-06,
+          0.00542,
+          1.0
+        ],
+        [
+          1.067954,
+          0.00188,
+          0.5,
+          4.3e-05,
+          -1.535796,
+          0.5,
+          -0.0,
+          0.0037,
+          1.0
+        ],
+        [
+          1.096071,
+          0.001174,
+          0.5,
+          2e-06,
+          -1.576965,
+          0.5,
+          -0.0,
+          0.002346,
+          1.0
+        ],
+        [
+          1.124275,
+          0.000671,
+          0.5,
+          -0.0,
+          -1.618081,
+          0.5,
+          0.0,
+          0.001342,
+          1.0
+        ],
+        [
+          1.152497,
+          0.000328,
+          0.5,
+          -0.0,
+          -1.659059,
+          0.5,
+          0.0,
+          0.000656,
+          1.0
+        ],
+        [
+          1.180661,
+          0.000123,
+          0.5,
+          0.0,
+          -1.699816,
+          0.5,
+          0.0,
+          0.000246,
+          1.0
+        ],
+        [
+          1.20869,
+          2.7e-05,
+          0.5,
+          -0.0,
+          -1.74027,
+          0.5,
+          0.0,
+          5.3e-05,
+          1.0
+        ],
+        [
+          1.236503,
+          1e-06,
+          0.5,
+          -0.0,
+          -1.780341,
+          0.5,
+          0.0,
+          2e-06,
+          1.0
+        ],
+        [
+          1.264017,
+          -0.0,
+          0.5,
+          -0.0,
+          -1.819956,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.291145,
+          -0.0,
+          0.5,
+          -0.0,
+          -1.859016,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.317801,
+          -0.0,
+          0.5,
+          -0.0,
+          -1.897396,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.343898,
+          -0.0,
+          0.5,
+          -0.0,
+          -1.934971,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.369347,
+          -0.0,
+          0.5,
+          -0.0,
+          -1.971614,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.394064,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.007201,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.417963,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.041611,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.440962,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.074725,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.462983,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.106433,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.483955,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.136628,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.503809,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.165214,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.522486,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.192105,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.539932,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.217226,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.556106,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.240513,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.570972,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.261918,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.584509,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.281408,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.596705,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.298968,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.607561,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.314599,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.617092,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.328321,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.625324,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.340174,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.6323,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.350219,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.638077,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.358535,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.642724,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.365227,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.646329,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.370418,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.648994,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.374254,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.650834,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.376905,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.651984,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.37856,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.652592,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.379435,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.652822,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.379767,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.652856,
+          -0.0,
+          0.5,
+          -0.0,
+          -2.379815,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "phone": {
+      "count": 121,
+      "size": [
+        688,
+        1200
+      ],
+      "unit": 0.416611,
+      "plane": [
+        [
+          0.249988,
+          0.168488,
+          0.311077,
+          -0.007672,
+          0.015485,
+          0.396389,
+          -0.032281,
+          0.065154,
+          1.0
+        ],
+        [
+          0.249988,
+          0.168488,
+          0.311077,
+          -0.007672,
+          0.015485,
+          0.396389,
+          -0.032281,
+          0.065154,
+          1.0
+        ],
+        [
+          0.249988,
+          0.168488,
+          0.311077,
+          -0.007671,
+          0.015482,
+          0.396388,
+          -0.032281,
+          0.065154,
+          1.0
+        ],
+        [
+          0.249988,
+          0.168488,
+          0.311077,
+          -0.007666,
+          0.015474,
+          0.396384,
+          -0.03228,
+          0.065154,
+          1.0
+        ],
+        [
+          0.249988,
+          0.168487,
+          0.311078,
+          -0.007658,
+          0.015457,
+          0.396377,
+          -0.03228,
+          0.065154,
+          1.0
+        ],
+        [
+          0.249987,
+          0.168487,
+          0.311078,
+          -0.007644,
+          0.015429,
+          0.396366,
+          -0.03228,
+          0.065153,
+          1.0
+        ],
+        [
+          0.249987,
+          0.168486,
+          0.311081,
+          -0.007623,
+          0.015386,
+          0.39635,
+          -0.032279,
+          0.065152,
+          1.0
+        ],
+        [
+          0.249987,
+          0.168484,
+          0.31109,
+          -0.007593,
+          0.015326,
+          0.396329,
+          -0.032278,
+          0.06515,
+          1.0
+        ],
+        [
+          0.249987,
+          0.168482,
+          0.311111,
+          -0.007553,
+          0.015245,
+          0.396307,
+          -0.032277,
+          0.065148,
+          1.0
+        ],
+        [
+          0.249987,
+          0.16848,
+          0.311148,
+          -0.007501,
+          0.01514,
+          0.396287,
+          -0.032276,
+          0.065145,
+          1.0
+        ],
+        [
+          0.249989,
+          0.168476,
+          0.311207,
+          -0.007435,
+          0.015008,
+          0.396268,
+          -0.032274,
+          0.065142,
+          1.0
+        ],
+        [
+          0.249994,
+          0.168469,
+          0.311292,
+          -0.007354,
+          0.014844,
+          0.396252,
+          -0.032271,
+          0.065138,
+          1.0
+        ],
+        [
+          0.250004,
+          0.168455,
+          0.311407,
+          -0.007255,
+          0.014645,
+          0.396243,
+          -0.032266,
+          0.065134,
+          1.0
+        ],
+        [
+          0.250022,
+          0.168433,
+          0.311556,
+          -0.007136,
+          0.014408,
+          0.396244,
+          -0.032259,
+          0.065131,
+          1.0
+        ],
+        [
+          0.250051,
+          0.168399,
+          0.311742,
+          -0.006996,
+          0.014128,
+          0.396253,
+          -0.032248,
+          0.065128,
+          1.0
+        ],
+        [
+          0.250099,
+          0.168354,
+          0.311966,
+          -0.006832,
+          0.013803,
+          0.396277,
+          -0.032234,
+          0.065128,
+          1.0
+        ],
+        [
+          0.250175,
+          0.168299,
+          0.312224,
+          -0.006642,
+          0.013429,
+          0.396317,
+          -0.032216,
+          0.065131,
+          1.0
+        ],
+        [
+          0.250288,
+          0.168235,
+          0.312516,
+          -0.006425,
+          0.013001,
+          0.396378,
+          -0.032194,
+          0.065142,
+          1.0
+        ],
+        [
+          0.250448,
+          0.168164,
+          0.312839,
+          -0.006179,
+          0.012516,
+          0.39646,
+          -0.032168,
+          0.06516,
+          1.0
+        ],
+        [
+          0.250665,
+          0.168086,
+          0.313192,
+          -0.005901,
+          0.011969,
+          0.396568,
+          -0.032139,
+          0.065188,
+          1.0
+        ],
+        [
+          0.25095,
+          0.168004,
+          0.313571,
+          -0.00559,
+          0.011358,
+          0.396706,
+          -0.032105,
+          0.065229,
+          1.0
+        ],
+        [
+          0.251313,
+          0.16792,
+          0.313975,
+          -0.005244,
+          0.010676,
+          0.396876,
+          -0.032067,
+          0.065284,
+          1.0
+        ],
+        [
+          0.251764,
+          0.167833,
+          0.314401,
+          -0.004861,
+          0.00992,
+          0.397083,
+          -0.032025,
+          0.065355,
+          1.0
+        ],
+        [
+          0.252317,
+          0.167747,
+          0.314847,
+          -0.004439,
+          0.009085,
+          0.397328,
+          -0.031979,
+          0.065444,
+          1.0
+        ],
+        [
+          0.252982,
+          0.167662,
+          0.315311,
+          -0.003977,
+          0.008165,
+          0.397617,
+          -0.031927,
+          0.065554,
+          1.0
+        ],
+        [
+          0.253771,
+          0.16758,
+          0.31579,
+          -0.003472,
+          0.007156,
+          0.397952,
+          -0.031871,
+          0.065685,
+          1.0
+        ],
+        [
+          0.254697,
+          0.167503,
+          0.316282,
+          -0.002923,
+          0.00605,
+          0.398337,
+          -0.031809,
+          0.06584,
+          1.0
+        ],
+        [
+          0.255773,
+          0.167432,
+          0.316786,
+          -0.002328,
+          0.004842,
+          0.398776,
+          -0.031742,
+          0.066021,
+          1.0
+        ],
+        [
+          0.257012,
+          0.167369,
+          0.3173,
+          -0.001686,
+          0.003526,
+          0.399272,
+          -0.031668,
+          0.066229,
+          1.0
+        ],
+        [
+          0.258428,
+          0.167315,
+          0.317822,
+          -0.000995,
+          0.002094,
+          0.39983,
+          -0.031588,
+          0.066465,
+          1.0
+        ],
+        [
+          0.260035,
+          0.167271,
+          0.318352,
+          -0.000254,
+          0.000537,
+          0.400452,
+          -0.031501,
+          0.066732,
+          1.0
+        ],
+        [
+          0.261849,
+          0.167238,
+          0.318889,
+          0.000539,
+          -0.001151,
+          0.401143,
+          -0.031405,
+          0.06703,
+          1.0
+        ],
+        [
+          0.263884,
+          0.167217,
+          0.319434,
+          0.001385,
+          -0.00298,
+          0.401906,
+          -0.031301,
+          0.067362,
+          1.0
+        ],
+        [
+          0.266156,
+          0.167208,
+          0.319986,
+          0.002284,
+          -0.004959,
+          0.402743,
+          -0.031188,
+          0.067726,
+          1.0
+        ],
+        [
+          0.268683,
+          0.167213,
+          0.320547,
+          0.003237,
+          -0.0071,
+          0.403662,
+          -0.031064,
+          0.068125,
+          1.0
+        ],
+        [
+          0.271482,
+          0.16723,
+          0.321119,
+          0.004246,
+          -0.009413,
+          0.404661,
+          -0.030928,
+          0.06856,
+          1.0
+        ],
+        [
+          0.274572,
+          0.167261,
+          0.321705,
+          0.005311,
+          -0.011911,
+          0.405748,
+          -0.03078,
+          0.069029,
+          1.0
+        ],
+        [
+          0.27797,
+          0.167303,
+          0.322308,
+          0.006431,
+          -0.014606,
+          0.406923,
+          -0.030617,
+          0.069534,
+          1.0
+        ],
+        [
+          0.281699,
+          0.167357,
+          0.322931,
+          0.007608,
+          -0.017513,
+          0.408192,
+          -0.03044,
+          0.070075,
+          1.0
+        ],
+        [
+          0.285778,
+          0.167421,
+          0.323582,
+          0.008839,
+          -0.020648,
+          0.409555,
+          -0.030245,
+          0.07065,
+          1.0
+        ],
+        [
+          0.290231,
+          0.167492,
+          0.324264,
+          0.010125,
+          -0.024025,
+          0.411017,
+          -0.030032,
+          0.071259,
+          1.0
+        ],
+        [
+          0.295081,
+          0.167568,
+          0.324986,
+          0.011465,
+          -0.027664,
+          0.41258,
+          -0.029798,
+          0.071901,
+          1.0
+        ],
+        [
+          0.300352,
+          0.167647,
+          0.325756,
+          0.012857,
+          -0.031583,
+          0.414245,
+          -0.029543,
+          0.072574,
+          1.0
+        ],
+        [
+          0.306072,
+          0.167723,
+          0.326583,
+          0.014298,
+          -0.035802,
+          0.416015,
+          -0.029264,
+          0.073276,
+          1.0
+        ],
+        [
+          0.312268,
+          0.167794,
+          0.327477,
+          0.015786,
+          -0.040342,
+          0.417891,
+          -0.028959,
+          0.074005,
+          1.0
+        ],
+        [
+          0.318969,
+          0.167853,
+          0.32845,
+          0.017319,
+          -0.045227,
+          0.419874,
+          -0.028627,
+          0.074757,
+          1.0
+        ],
+        [
+          0.326207,
+          0.167894,
+          0.329514,
+          0.018891,
+          -0.05048,
+          0.421963,
+          -0.028264,
+          0.075528,
+          1.0
+        ],
+        [
+          0.334014,
+          0.167911,
+          0.330682,
+          0.020499,
+          -0.056129,
+          0.424159,
+          -0.027871,
+          0.076315,
+          1.0
+        ],
+        [
+          0.342426,
+          0.167896,
+          0.33197,
+          0.022136,
+          -0.062199,
+          0.42646,
+          -0.027443,
+          0.077112,
+          1.0
+        ],
+        [
+          0.35148,
+          0.16784,
+          0.333393,
+          0.023797,
+          -0.068721,
+          0.428866,
+          -0.026981,
+          0.077914,
+          1.0
+        ],
+        [
+          0.361216,
+          0.167733,
+          0.334967,
+          0.025475,
+          -0.075724,
+          0.431372,
+          -0.026481,
+          0.078715,
+          1.0
+        ],
+        [
+          0.371674,
+          0.167565,
+          0.33671,
+          0.027161,
+          -0.08324,
+          0.433976,
+          -0.025943,
+          0.079507,
+          1.0
+        ],
+        [
+          0.382899,
+          0.167323,
+          0.338639,
+          0.028847,
+          -0.091303,
+          0.436671,
+          -0.025365,
+          0.080283,
+          1.0
+        ],
+        [
+          0.394938,
+          0.166995,
+          0.340774,
+          0.030521,
+          -0.099948,
+          0.439453,
+          -0.024746,
+          0.081034,
+          1.0
+        ],
+        [
+          0.407841,
+          0.166567,
+          0.343132,
+          0.032175,
+          -0.10921,
+          0.442314,
+          -0.024085,
+          0.081751,
+          1.0
+        ],
+        [
+          0.42166,
+          0.166024,
+          0.345734,
+          0.033794,
+          -0.119129,
+          0.445245,
+          -0.023382,
+          0.082423,
+          1.0
+        ],
+        [
+          0.436451,
+          0.165349,
+          0.348596,
+          0.035367,
+          -0.129742,
+          0.448237,
+          -0.022636,
+          0.08304,
+          1.0
+        ],
+        [
+          0.452273,
+          0.164527,
+          0.351738,
+          0.036879,
+          -0.14109,
+          0.451277,
+          -0.021849,
+          0.083589,
+          1.0
+        ],
+        [
+          0.469189,
+          0.163538,
+          0.355177,
+          0.038316,
+          -0.153214,
+          0.454355,
+          -0.021021,
+          0.084059,
+          1.0
+        ],
+        [
+          0.487263,
+          0.162364,
+          0.358927,
+          0.039661,
+          -0.166157,
+          0.457455,
+          -0.020154,
+          0.084435,
+          1.0
+        ],
+        [
+          0.506567,
+          0.160986,
+          0.363002,
+          0.040899,
+          -0.179963,
+          0.460562,
+          -0.01925,
+          0.084705,
+          1.0
+        ],
+        [
+          0.527174,
+          0.159384,
+          0.367414,
+          0.042013,
+          -0.194675,
+          0.46366,
+          -0.018312,
+          0.084855,
+          1.0
+        ],
+        [
+          0.549162,
+          0.157537,
+          0.372171,
+          0.042985,
+          -0.210339,
+          0.466732,
+          -0.017344,
+          0.084869,
+          1.0
+        ],
+        [
+          0.572611,
+          0.155425,
+          0.377276,
+          0.0438,
+          -0.227,
+          0.469759,
+          -0.016349,
+          0.084733,
+          1.0
+        ],
+        [
+          0.597609,
+          0.153028,
+          0.382729,
+          0.04444,
+          -0.244706,
+          0.472723,
+          -0.015333,
+          0.084432,
+          1.0
+        ],
+        [
+          0.624247,
+          0.150327,
+          0.388525,
+          0.044889,
+          -0.263502,
+          0.475605,
+          -0.014301,
+          0.083951,
+          1.0
+        ],
+        [
+          0.652618,
+          0.147303,
+          0.39465,
+          0.045131,
+          -0.283437,
+          0.478386,
+          -0.01326,
+          0.083276,
+          1.0
+        ],
+        [
+          0.682822,
+          0.143939,
+          0.401087,
+          0.045153,
+          -0.304558,
+          0.481047,
+          -0.012216,
+          0.082394,
+          1.0
+        ],
+        [
+          0.714963,
+          0.14022,
+          0.407809,
+          0.044943,
+          -0.326913,
+          0.483571,
+          -0.011176,
+          0.081291,
+          1.0
+        ],
+        [
+          0.749148,
+          0.136134,
+          0.414779,
+          0.044489,
+          -0.350549,
+          0.485942,
+          -0.010147,
+          0.079956,
+          1.0
+        ],
+        [
+          0.785488,
+          0.131671,
+          0.421954,
+          0.043784,
+          -0.375516,
+          0.488145,
+          -0.009139,
+          0.078378,
+          1.0
+        ],
+        [
+          0.824098,
+          0.126826,
+          0.429278,
+          0.042824,
+          -0.401861,
+          0.490168,
+          -0.008157,
+          0.07655,
+          1.0
+        ],
+        [
+          0.865095,
+          0.121599,
+          0.436687,
+          0.041607,
+          -0.429632,
+          0.492,
+          -0.007211,
+          0.074464,
+          1.0
+        ],
+        [
+          0.908597,
+          0.115994,
+          0.444106,
+          0.040136,
+          -0.458875,
+          0.493634,
+          -0.006308,
+          0.072119,
+          1.0
+        ],
+        [
+          0.954724,
+          0.110022,
+          0.45145,
+          0.038418,
+          -0.489637,
+          0.495066,
+          -0.005454,
+          0.069512,
+          1.0
+        ],
+        [
+          1.003596,
+          0.103703,
+          0.458624,
+          0.036465,
+          -0.521962,
+          0.496297,
+          -0.004656,
+          0.066648,
+          1.0
+        ],
+        [
+          1.055329,
+          0.097064,
+          0.465526,
+          0.034293,
+          -0.555895,
+          0.497328,
+          -0.003919,
+          0.063533,
+          1.0
+        ],
+        [
+          1.110037,
+          0.090139,
+          0.472048,
+          0.031924,
+          -0.591475,
+          0.498166,
+          -0.003248,
+          0.060179,
+          1.0
+        ],
+        [
+          1.167828,
+          0.082975,
+          0.47808,
+          0.029385,
+          -0.628739,
+          0.498824,
+          -0.002645,
+          0.056601,
+          1.0
+        ],
+        [
+          1.2288,
+          0.075627,
+          0.483516,
+          0.026711,
+          -0.667721,
+          0.499314,
+          -0.002113,
+          0.052822,
+          1.0
+        ],
+        [
+          1.293044,
+          0.068162,
+          0.488256,
+          0.023938,
+          -0.70845,
+          0.499655,
+          -0.001651,
+          0.048868,
+          1.0
+        ],
+        [
+          1.360636,
+          0.060657,
+          0.492216,
+          0.02111,
+          -0.750946,
+          0.499869,
+          -0.001259,
+          0.044772,
+          1.0
+        ],
+        [
+          1.431637,
+          0.053198,
+          0.495339,
+          0.018275,
+          -0.795225,
+          0.499981,
+          -0.000932,
+          0.040572,
+          1.0
+        ],
+        [
+          1.50609,
+          0.045881,
+          0.497608,
+          0.015484,
+          -0.841294,
+          0.500019,
+          -0.000668,
+          0.036312,
+          1.0
+        ],
+        [
+          1.58402,
+          0.03881,
+          0.499053,
+          0.01279,
+          -0.889149,
+          0.500016,
+          -0.000461,
+          0.032044,
+          1.0
+        ],
+        [
+          1.665428,
+          0.032092,
+          0.499781,
+          0.010248,
+          -0.938777,
+          0.500004,
+          -0.000304,
+          0.027821,
+          1.0
+        ],
+        [
+          1.750294,
+          0.025836,
+          0.499992,
+          0.007911,
+          -0.990155,
+          0.5,
+          -0.000189,
+          0.023702,
+          1.0
+        ],
+        [
+          1.838576,
+          0.020146,
+          0.5,
+          0.005827,
+          -1.043249,
+          0.5,
+          -0.00011,
+          0.019751,
+          1.0
+        ],
+        [
+          1.930185,
+          0.015117,
+          0.5,
+          0.00404,
+          -1.097999,
+          0.5,
+          -5.9e-05,
+          0.016029,
+          1.0
+        ],
+        [
+          2.024974,
+          0.010827,
+          0.5,
+          0.002581,
+          -1.154315,
+          0.5,
+          -2.8e-05,
+          0.012599,
+          1.0
+        ],
+        [
+          2.122747,
+          0.007328,
+          0.5,
+          0.001467,
+          -1.21208,
+          0.5,
+          -1.2e-05,
+          0.009518,
+          1.0
+        ],
+        [
+          2.223259,
+          0.004635,
+          0.5,
+          0.000695,
+          -1.271149,
+          0.5,
+          -4e-06,
+          0.006838,
+          1.0
+        ],
+        [
+          2.32621,
+          0.002717,
+          0.5,
+          0.000239,
+          -1.331351,
+          0.5,
+          -1e-06,
+          0.004598,
+          1.0
+        ],
+        [
+          2.431248,
+          0.001481,
+          0.5,
+          3.9e-05,
+          -1.392487,
+          0.5,
+          -0.0,
+          0.002824,
+          1.0
+        ],
+        [
+          2.537966,
+          0.00076,
+          0.5,
+          0.0,
+          -1.454336,
+          0.5,
+          -0.0,
+          0.00152,
+          1.0
+        ],
+        [
+          2.645901,
+          0.000331,
+          0.5,
+          0.0,
+          -1.516652,
+          0.5,
+          -0.0,
+          0.000661,
+          1.0
+        ],
+        [
+          2.754541,
+          9.6e-05,
+          0.5,
+          0.0,
+          -1.579174,
+          0.5,
+          -0.0,
+          0.000193,
+          1.0
+        ],
+        [
+          2.863326,
+          1e-05,
+          0.5,
+          -0.0,
+          -1.64163,
+          0.5,
+          -0.0,
+          1.9e-05,
+          1.0
+        ],
+        [
+          2.971651,
+          0.0,
+          0.5,
+          -0.0,
+          -1.703747,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.078876,
+          0.0,
+          0.5,
+          -0.0,
+          -1.765222,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.184333,
+          0.0,
+          0.5,
+          -0.0,
+          -1.825684,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.287335,
+          0.0,
+          0.5,
+          -0.0,
+          -1.884738,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.387186,
+          0.0,
+          0.5,
+          -0.0,
+          -1.941986,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.483199,
+          0.0,
+          0.5,
+          -0.0,
+          -1.997034,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.574706,
+          0.0,
+          0.5,
+          -0.0,
+          -2.049498,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.661073,
+          0.0,
+          0.5,
+          -0.0,
+          -2.099015,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.741721,
+          0.0,
+          0.5,
+          -0.0,
+          -2.145253,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.816131,
+          0.0,
+          0.5,
+          -0.0,
+          -2.187915,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.883874,
+          0.0,
+          0.5,
+          -0.0,
+          -2.226754,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.944615,
+          0.0,
+          0.5,
+          -0.0,
+          -2.261579,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          3.998132,
+          0.0,
+          0.5,
+          -0.0,
+          -2.292262,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.044325,
+          0.0,
+          0.5,
+          -0.0,
+          -2.318746,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.083234,
+          0.0,
+          0.5,
+          -0.0,
+          -2.341054,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.115041,
+          0.0,
+          0.5,
+          -0.0,
+          -2.35929,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.140076,
+          0.0,
+          0.5,
+          -0.0,
+          -2.373643,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.158829,
+          0.0,
+          0.5,
+          -0.0,
+          -2.384395,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.171947,
+          0.0,
+          0.5,
+          -0.0,
+          -2.391916,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.180237,
+          0.0,
+          0.5,
+          -0.0,
+          -2.396669,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.184664,
+          0.0,
+          0.5,
+          -0.0,
+          -2.399207,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.186358,
+          0.0,
+          0.5,
+          -0.0,
+          -2.400178,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          4.186608,
+          0.0,
+          0.5,
+          -0.0,
+          -2.400321,
+          0.5,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "buyBar": {
+    "purpose": "The visitor always knows which pair this is about, what it costs and how to get it.",
+    "product": "The featured pair, chosen in the admin with a switch 'Featured on the home page'. The same pair is the first product in New arrivals. If none is chosen: the newest pair in stock. Name, price, photo and sizes come from the product, never typed by hand",
+    "enters": [
+      0.78,
+      0.97
+    ],
+    "entersDuring": "hero-arrivals",
+    "how": "The engine reports buyBar from 0 to 1. transform: translateY((1 - buyBar) * 102%). inert until it is 1",
+    "layout": {
+      "position": "fixed, bottom 0, full width, above the stage",
+      "heightPx": {
+        "desktop": 72,
+        "phone": 64
+      },
+      "background": "#faf7f2",
+      "borderTop": "1px solid #d8d0c4",
+      "left": "photo 56 x 56, name, price",
+      "right": "the action. Keep 104px free on the right for the WhatsApp and chat buttons on desktop. On phones raise those two buttons 76px above the bottom instead"
+    },
+    "states": [
+      {
+        "id": "closed",
+        "shows": "photo, name, price, button 'Choose your size'"
+      },
+      {
+        "id": "sizes",
+        "shows": "photo, name, price, the sizes in stock as 44px buttons",
+        "opens": "in place, same height"
+      },
+      {
+        "id": "ready",
+        "shows": "chosen size, burgundy button 'Add to bag'"
+      },
+      {
+        "id": "added",
+        "shows": "'In your bag, size {size}', button 'Go to bag'",
+        "note": "Stays like this for the rest of the visit"
+      }
+    ],
+    "colors": {
+      "button": "#0d0c0a on #f2ede6 text",
+      "addToBag": "#6b1f2a with #f2ede6 text. The only burgundy on the page"
+    },
+    "text": {
+      "en": {
+        "choose": "Choose your size",
+        "add": "Add to bag",
+        "added": "In your bag, size {size}",
+        "go": "Go to bag"
+      },
+      "fr": {
+        "choose": "Choisir votre pointure",
+        "add": "Ajouter au panier",
+        "added": "Dans votre panier, pointure {size}",
+        "go": "Voir le panier"
+      },
+      "ar": {
+        "choose": "اختر مقاسك",
+        "add": "أضف إلى السلة",
+        "added": "في سلتك، مقاس {size}",
+        "go": "اذهب إلى السلة"
+      }
+    }
+  },
+  "sectionsMustFit": {
+    "rule": "Every section is exactly as high as the stage (100svh). Its content ends 72px above the bottom on desktop and 64px on phones, so the buy bar covers nothing. No section has its own tall height, sticky pin or scroll animation",
+    "minimumHeight": 560
+  },
+  "withoutAnimation": {
+    "when": [
+      "prefers-reduced-motion",
+      "window lower than 560px",
+      "no JavaScript"
+    ],
+    "what": "Do not start the engine. The sections follow each other in normal scroll, and Seven parts shows the closed shoe with its seven names and sentences as a list. The buy bar stays"
+  },
+  "removeFirst": [
+    "Everything built from the older JSON files: the rise, the dark layer (hs-shade), the thread edges, the scroll scaffold in HomeScroll.tsx",
+    "The Fez door, if any of it was built",
+    "Every whileInView, useScroll, useSpring, GSAP, Lenis, AOS or IntersectionObserver effect on the home page",
+    "The scroll reading in engine/lamp.js, engine/apart.js and engine/film.js. The lamp may move with the mouse only while the hero is at rest",
+    "scroll-behavior: smooth and scroll-snap on html and body",
+    "Page transition wrappers around the home page. A parent with transform, filter or overflow hidden stops the stage from staying in place"
+  ],
+  "acceptance": [
+    "demo/index.html and the site look the same side by side, for all six transitions",
+    "Mouse wheel, trackpad, finger, arrow keys, space, Page Down and End all work. Scrolling up plays everything backwards",
+    "Stop in the middle of each transition: the page glides to a full section",
+    "Reload and the back button return to the same place, with no jump",
+    "Block pictures/into-the-shoe in the browser tools: the toe cap plays, and nothing is blank",
+    "Menu links to a section land on that section at once",
+    "Name, price and the buy button can be seen from New arrivals to the end. A pair is in the bag in 3 taps",
+    "No sideways scroll and no console errors at 1896x835, 1440x900, 390x844 and 360x640, in English, French and Arabic",
+    "Test on one real iPhone and one mid-range Android phone",
+    "Lighthouse: the pictures do not change the largest contentful paint, and layout shift is 0"
+  ]
+}

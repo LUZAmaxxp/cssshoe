@@ -1,0 +1,59 @@
+/* Makes the six sections fit one screen inside the stage. Same rules as the reference page. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+@media (max-height:740px) and (min-width:861px){
+  .hs-track[data-mode='stage'] .lzh-cta{bottom:24px!important}
+}
+@media (min-aspect-ratio:19/10) and (min-width:861px){
+  .hs-track[data-mode='stage'] .lzh-cta{justify-content:flex-start!important;padding-left:4.4cqw}
+}
+.hs-track[data-mode='stage'] .hs-section .lzh-pin,.hs-track[data-mode='stage'] .hs-section .lzp-pin{height:100%!important;min-height:0!important}
+.hs-track[data-mode='stage'] .lzh-word span,.hs-track[data-mode='stage'] .lzh-up{animation:none!important}
+.hs-track[data-mode='stage'] .hs-section .lza{padding-top:clamp(28px,6vh,64px)}
+.hs-track[data-mode='stage'] .hs-section .lza>.lz-w{height:100%;display:flex;flex-direction:column;padding-bottom:20px}
+.hs-track[data-mode='stage'] .hs-section .lza-top{margin-bottom:24px}
+@media(min-width:861px){
+  .hs-track[data-mode='stage'] .hs-section .lza-g{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+  .hs-track[data-mode='stage'] .hs-section .lza-g[data-count="1"]{grid-template-rows:minmax(0,1fr)}
+  .hs-track[data-mode='stage'] .hs-section .lza-g[data-count="2"]{grid-template-rows:minmax(0,1fr)}
+  .hs-track[data-mode='stage'] .hs-section .lzc-list{padding-top:32px;padding-bottom:32px}
+  .hs-track[data-mode='stage'] .hs-section .lzc-list a{font-size:clamp(36px,min(5.7vw,10.5vh),88px);padding:3.4vh 0 4vh}
+  .hs-track[data-mode='stage'] .hs-section .lzl-in{padding-top:clamp(32px,8vh,88px)!important;padding-bottom:clamp(24px,5vh,56px)!important}
+  .hs-track[data-mode='stage'] .hs-section .lzp-text{padding-top:clamp(32px,8vh,88px)}
+}
+@media(max-height:700px) and (min-width:861px){
+  .hs-track[data-mode='stage'] .hs-section .lzp-list button{min-height:32px;font-size:15px}
+  .hs-track[data-mode='stage'] .hs-section .lzl-chips button{width:68px;height:68px}
+}
+@media(max-width:860px){
+  .hs-track[data-mode='stage'] .lzh-cta{inset:auto 20px 48px!important}
+  .hs-track[data-mode='stage'] .hs-section .lzl-chips button{height:56px}
+  .hs-track[data-mode='stage'] .hs-section .lzc-list{padding-top:32px}
+  .hs-track[data-mode='stage'] .hs-section .lzc-list a,.hs-track[data-mode='stage'] .hs-section .lzc-list a:last-child{height:calc((100svh - 200px)/3)}
+  .hs-track[data-mode='stage'] .hs-section .lza-g{flex:1;min-height:0;align-items:stretch}
+  .hs-track[data-mode='stage'] .hs-section .lza-t,.hs-track[data-mode='stage'] .hs-section .lza-t:first-child{height:auto;min-height:58svh;flex-basis:84vw}
+}
+.hs-track[data-mode='stage'] .lzp-frame img,.hs-track[data-mode='stage'] .lzc-list svg{transition:none!important}
+@media(max-width:860px){
+  .hs-track[data-mode='stage'] .lzh-cta{bottom:72px!important}
+  .hs-track[data-mode='stage'] .hs-section .lzp-say{padding-right:0}
+  .hs-track[data-mode='stage'] .hs-section .lzp-list{margin-right:0}
+}
+}
+
+/* page-fit adjustments */
+.hs-track[data-mode='stage'] .hs-section .lza{display:flex;align-items:center}
+.hs-track[data-mode='stage'] .hs-section .lza>.lz-w{width:100%;height:auto;max-height:100%;padding-bottom:20px}
+@media(min-width:861px){
+  .hs-track[data-mode='stage'] .hs-section .lza-g{flex:0 1 auto;min-height:0;height:min(62vh,620px)}
+}
+.hs-track[data-mode='stage'] .hs-section .lzp{height:100%;overflow:visible}
+.hs-track[data-mode='stage'] .hs-section .lzp-pin{height:100%;min-height:0;overflow:visible}
+.hs-track[data-mode='stage'] .hs-section .lzp-frame{max-height:72vh;overflow:visible}
+.hs-track[data-mode='stage'] .hs-section .lzf{height:100%}
+/* allow exploded parts to extend */
+.hs-track[data-mode='stage'] .hs-section[data-scroll-section="parts"]{overflow:visible}
+/* seven parts fit (match demo proportions) */
+.hs-track[data-mode='stage'] .hs-section .lzp-frame{top:50%!important;left:50%!important;width:min(62cqw,96cqh)!important;max-height:none!important;transform:translate(-50%,-50%)!important}
+@media(max-width:860px){
+  .hs-track[data-mode='stage'] .hs-section .lzp-frame{left:46%!important;top:47%!important;width:min(110cqw,68cqh)!important}
+}

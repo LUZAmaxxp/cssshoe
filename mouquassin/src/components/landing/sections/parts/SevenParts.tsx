@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
-import { apart } from '../engine/apart';
+import { useRef, type CSSProperties } from 'react';
 import { LandingLink } from '../link';
 import '../base.css';
 import './parts.css';
@@ -31,36 +30,23 @@ export interface SevenPartsStrings {
  */
 export function SevenParts({ strings: s, href }: { strings: SevenPartsStrings; href: string }) {
   const root = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!root.current) return;
-    const inScroll = !!root.current.closest('[data-scroll-stage]');
-    const pick = (k: 'name' | 'text') => Object.fromEntries(PARTS.map((p) => [p, s.parts[p][k]]));
-    const opts: any = { size: SIZE, shift: SHIFT, tip: TIP, order: [...PARTS], name: pick('name'), say: pick('text'), all: ['', s.hint] };
-    if (inScroll) { opts.external = true; opts.getP = () => 0; }
-    const running: any = apart(root.current, opts);
-    if (inScroll) {
-      (root.current as any).__hsApart = running;
-      const wrap = root.current.closest('[data-hs-section]') as any;
-      if (wrap) wrap.__hsApart = running;
-    }
-    return () => { try { running.dispose(); } catch {} const r = root.current as any; if (inScroll && r) { delete r.__hsApart; const wrap = r.closest?.('[data-hs-section]') as any; if (wrap) delete wrap.__hsApart; } };
-  }, [s]);
+
   const at = '/shoe3d/landing/parts';
   // The big word is sized so the longest part name in this language still fits.
   const longest = Math.max(7, ...PARTS.map((p) => s.parts[p].name.length));
   return (
-    <section ref={root} id="made" className="lzp" aria-labelledby="lzp-h">
+    <section ref={root} className="lzp" aria-labelledby="lzp-h">
       <div className="lzp-pin" data-pinned>
         <div className="lzp-word" style={{ '--n': longest } as CSSProperties}><h3 data-name /></div>
         {/* Left to right on purpose: the picture does not mirror in Arabic. */}
         <div className="lzp-frame" data-frame dir="ltr" role="img" aria-label={s.alt}>
           {/* eslint-disable @next/next/no-img-element */}
-          <img className="lzp-full" data-shade0 src={`${at}/shadow0.webp`} alt="" loading="lazy" style={{ opacity: 0 }} />
-          <img className="lzp-full" data-shade1 src={`${at}/shadow1.webp`} alt="" loading="lazy" />
+          <img className="lzp-full" data-s0 src={`${at}/shadow0.webp`} alt="" loading="lazy" />
+          <img className="lzp-full" data-s1 src={`${at}/shadow1.webp`} alt="" loading="lazy" />
           {[...PARTS].reverse().map((p) => (
             <img key={p} data-part={p} src={`${at}/${p}.webp`} alt="" loading="lazy" style={{ left: `${BOX[p][0]}%`, top: `${BOX[p][1]}%`, width: `${BOX[p][2]}%`, height: `${BOX[p][3]}%` }} />
           ))}
-          <img className="lzp-full" data-closed src={`${at}/closed.webp`} alt="" loading="lazy" style={{ opacity: 0 }} />
+          <img className="lzp-full" data-closed src={`${at}/closed.webp`} alt="" loading="lazy" />
           {/* eslint-enable @next/next/no-img-element */}
         </div>
         <div className="lzp-text">

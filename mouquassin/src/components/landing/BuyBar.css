@@ -1,0 +1,26 @@
+.hs-buybar{
+  height:72px;
+  background:#faf7f2;
+  border-top:1px solid #d8d0c4;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 20px;
+  box-sizing:border-box;
+}
+@media (max-width:860px){ .hs-buybar{ height:64px; padding:0 14px; } }
+.hs-buybar-left{ display:flex; align-items:center; gap:12px; min-width:0; }
+.hs-buybar-photo{ width:56px; height:56px; object-fit:cover; background:#e8e2d8; flex:0 0 auto; }
+.hs-buybar-name{ font-size:13px; line-height:1.2; color:#0d0c0a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hs-buybar-price{ font-size:13px; line-height:1.2; color:#5a5248; margin-top:3px; white-space:nowrap; }
+.hs-buybar-right{ display:flex; align-items:center; gap:10px; margin-left:auto; padding-right:104px; }
+@media (max-width:860px){ .hs-buybar-right{ padding-right:0; } }
+.hs-buybar-btn{ min-height:44px; padding:0 18px; border:0; background:#0d0c0a; color:#f2ede6; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+.hs-buybar-btn--burgundy{ background:#6b1f2a; color:#f2ede6; }
+.hs-buybar-sizes{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.hs-buybar-size{ min-width:44px; min-height:44px; padding:0 10px; border:1px solid #d8d0c4; background:transparent; color:#0d0c0a; font:inherit; font-size:13px; cursor:pointer; }
+.hs-buybar-size:hover{ border-color:#0d0c0a; }
+.hs-buybar-status{ font-size:13px; color:#0d0c0a; white-space:nowrap; }
+.hs-buybar-link{ font-size:13px; color:#0d0c0a; text-decoration:underline; min-height:44px; display:inline-flex; align-items:center; }
+.hs-buybar--empty{ height:0; border:0; padding:0; }

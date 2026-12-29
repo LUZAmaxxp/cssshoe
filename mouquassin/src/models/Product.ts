@@ -24,6 +24,8 @@ export interface IProduct extends Document {
   stock?: Record<string, number>;
   /** Optional 3D craft base (derby/moccasin design). Missing/null = photos only. */
   craftBase?: unknown;
+  /** Featured pair shown in home-page buy bar / transitions. */
+  featuredOnHome?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,6 +58,8 @@ const productSchema = new Schema<IProduct>(
     stock: { type: Map, of: Number },
     // Optional craft customisation base. Missing/null means photos only.
     craftBase: { type: Schema.Types.Mixed, default: null },
+    // Featured pair shown on the home page.
+    featuredOnHome: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

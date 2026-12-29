@@ -26,6 +26,7 @@ export const productSchema = z.object({
   colors: z.array(colorVariantSchema).default([]),
   category: z.string().min(1, "Category is required"),
   isArchived: z.boolean().default(false),
+  featuredOnHome: z.boolean().optional(),
   stock: z.record(safeSize, z.number().int().min(0)).optional(),
   craftBase: craftBaseSchema,
 });

@@ -10,7 +10,7 @@ const OPEN = .24, SHUT = .9;
  * @param {{size: [number, number], shift: Record<string, [number, number]>, tip: Record<string, [number, number]>, order: string[], say: Record<string, string>, name: Record<string, string>, all: [string, string]}} o
  */
 export function apart(root, o) {
-  const external = !!(o && o.external);
+
   const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)], frame = $('[data-frame]'), pinEl = $('[data-pinned]'), part = {}, row = {}, N = o.order.length;
   $$('img[data-part]').forEach(e => { part[e.dataset.part] = e; }); $$('button[data-row]').forEach(e => { row[e.dataset.row] = e; });
   const closed = $('[data-closed]'), s0 = $('[data-shade0]'), s1 = $('[data-shade1]'), say = $('[data-say]'), saying = $('[data-name]'), lead = $('[data-lead]'), path = lead && lead.querySelector('path'), dot = lead && lead.querySelector('circle');
@@ -37,10 +37,7 @@ export function apart(root, o) {
   }
   function tick(now) { raf = 0; if (dead) return; const dt = Math.min(50, now - (last || now)); last = now; const d = goal - k; if (Math.abs(d) < .001 || quiet) k = goal; else k += d * (1 - Math.pow(.0012, dt / 1000)); place(); mark(); if (k !== goal) wake(); else last = 0; }
   const wake = () => { if (!raf && !dead) raf = requestAnimationFrame(tick); };
-  function scroll() {
-    if (pinned || external) { const p = external ? clamp((o.getP ? o.getP() : 0),0,1) : travel(root); if (p < OPEN) { goal = clamp(p / (OPEN * .86)); stop = null; } else if (p < SHUT) { goal = 1; const f = (p - OPEN) / (SHUT - OPEN) * N, i = Math.min(N - 1, Math.floor(f)); stop = o.order[i]; prog = clamp((f - i) * 1.15); } else { goal = 1 - clamp((p - SHUT) / ((1 - SHUT) * .8)); stop = null; } picked = null; }
-    wake();
-  }
+  function scroll() { /* scroll reading removed (lyzane-transitions removeFirst) */ }
   function pick(n) {
     if (!pinned) { picked = picked === n ? null : n; wake(); return; }
     const r = root.getBoundingClientRect(), i = o.order.indexOf(n), y = r.top + (r.height - window.innerHeight) * (OPEN + (SHUT - OPEN) * (i + .5) / N); let e = root.parentElement; while (e && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; (e && e !== document.body && e !== document.documentElement ? e : window).scrollBy({ top: y, behavior: 'smooth' });
