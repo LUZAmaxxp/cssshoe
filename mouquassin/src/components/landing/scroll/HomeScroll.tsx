@@ -4,6 +4,7 @@ import { createHomeScroll, type HomeScroll as Engine } from './home-scroll';
 import data from './lyzane-transitions.json';
 import './home-scroll.css';
 import './sections-fit.css';
+import './home-chrome.css';
 
 type Id = 'hero' | 'arrivals' | 'parts' | 'made' | 'categories' | 'craft' | 'next';
 const ORDER: Id[] = ['hero', 'arrivals', 'parts', 'made', 'categories', 'craft'];

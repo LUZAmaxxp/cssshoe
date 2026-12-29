@@ -1,166 +1,105 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrivalsGrid, type Arrival } from "@/components/landing/sections/arrivals/ArrivalsGrid";
+import { useEffect, useMemo, useState } from "react";
+import { ArrivalsShowcase, ArrivalsWaiting, type ArrivalPair, type ArrivalsStrings } from "@/components/landing/sections/arrivals/ArrivalsShowcase";
 import { useLocale } from "@/i18n/context";
 import { useLandingText } from "@/lib/useLandingText";
-import { useCartStore } from "@/stores/cart";
-import { trackMetaEvent } from "@/lib/meta-pixel";
+import { displayName, formatPrice } from "@/lib/product-display";
+import { selectForBuyBar, useBuySelection, type BuyProduct } from "@/lib/buy-selection";
 import type { ShopProduct } from "@/lib/types";
 import arrivalsText from "@/locales/landing/arrivals.json";
 
 type ArrLocale = "en" | "fr" | "ar";
-const TEXT = arrivalsText as Record<ArrLocale, { seeAll: string; sizes: string }>;
+const TEXT = arrivalsText as unknown as Record<ArrLocale, { seeAll: string; showcase: ArrivalsStrings }>;
 
 // Fields the API also returns that the shared ShopProduct type does not list.
 type ApiProduct = ShopProduct & {
   colors?: { sizes?: string[] }[];
   stock?: Record<string, number> | null;
+  compareAtPrice?: number | null;
 };
 
 const SLOTS = ["arrivals-01", "arrivals-02", "arrivals-03", "arrivals-04", "arrivals-05"];
 
-export function NewArrivals() {
+/** Loads up to five new pairs and hands them to the section. The buy bar does the adding to the bag.
+ *  The featured pair comes first, so the section and the bar start with the same shoe. */
+export function NewArrivals({ featured = null }: { featured?: BuyProduct | null }) {
   const { locale } = useLocale();
   const lt = useLandingText();
-  const lang = (locale as ArrLocale) in TEXT ? (locale as ArrLocale) : "en";
-  const text = TEXT[lang];
-  const ensureItem = useCartStore((s) => s.ensureItem);
-
+  const text = TEXT[(locale as ArrLocale) in TEXT ? (locale as ArrLocale) : "en"];
   const [products, setProducts] = useState<ApiProduct[] | null>(null);
-  const [media, setMedia] = useState<Record<string, { url: string; mediaType: "image" | "video" }>>(
-    {}
-  );
-  const [mediaLoaded, setMediaLoaded] = useState(false);
-  const [announce, setAnnounce] = useState("");
-
+  const [media, setMedia] = useState<Record<string, { url: string; mediaType: "image" | "video" }>>({});
 
   useEffect(() => {
-    let active = true;
     const controller = new AbortController();
-    fetch("/api/products?sort=newest&limit=5&hideOos=1", { signal: controller.signal })
+    const { signal } = controller;
+    fetch("/api/products?sort=newest&limit=5&hideOos=1", { signal })
       .then((res) => {
         if (!res.ok) throw new Error(`Product request failed: ${res.status}`);
         return res.json();
       })
-      .then((data: { products?: unknown }) => {
-        if (!active) return;
-        const list = Array.isArray(data.products)
-          ? (data.products as ApiProduct[]).slice(0, 5)
-          : [];
-        setProducts(list);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setProducts([]);
-      });
-    return () => {
-      active = false;
-      controller.abort();
-    };
+      .then((data: { products?: unknown }) => setProducts(Array.isArray(data.products) ? (data.products as ApiProduct[]).slice(0, 5) : []))
+      .catch(() => { if (!signal.aborted) setProducts([]); });
+    // The photos chosen in the admin. The pairs do not wait for them.
+    fetch("/api/landing-media", { cache: "no-store", signal })
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((data: { media?: Record<string, { url: string; mediaType: "image" | "video" }> }) => { if (data.media) setMedia(data.media); })
+      .catch(() => { /* the product photos are used */ });
+    return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/landing-media", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          media?: Record<string, { url: string; mediaType: "image" | "video" }>;
-        };
-        if (!cancelled && data.media) setMedia(data.media);
-      } catch {
-        // keep fallbacks
-      } finally {
-        if (!cancelled) setMediaLoaded(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { selection } = useBuySelection(null);
 
-  const loading = products === null || !mediaLoaded;
-  if (loading) {
-    return (
-      <section id="new-arrivals" className="lza" aria-busy="true">
-        <div className="lz-w">
-          <div className="lza-top">
-            <h2 className="lz-big">{lt("newArrivals.title")}</h2>
-          </div>
-          <div className="lza-g" data-count="5" aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="lza-t" data-fit="cover" />
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (!products || products.length === 0) return null;
-
-  const items: Arrival[] = [];
-  const records: Record<string, ApiProduct> = {};
-  products.slice(0, 5).forEach((product, index) => {
-    const slotUrl = media[SLOTS[index]]?.url;
-    const image = slotUrl || product.coverImage || product.images?.[0] || "";
-    if (!image) return;
-    const id = SLOTS[index];
-    const hasColors = Array.isArray(product.colors) && product.colors.length > 0;
-    const stock = product.stock ?? undefined;
-    const available = hasColors
-      ? []
-      : (product.sizes || []).filter((s) => !stock || (stock[s] ?? 0) > 0);
-    records[id] = product;
-    items.push({
-      id,
-      name: product.name || lt("newArrivals.title"),
-      href: `/shop/${product.slug || product._id}`,
-      image,
-      price: typeof product.price === "number" ? `${product.price} DH` : undefined,
-      sizes: available.length ? available : undefined,
-      fit: "cover",
+  const list = useMemo(() => {
+    if (!products) return [];
+    const first: ApiProduct | null = featured && (products.find((p) => p._id === featured.id) ?? ({ _id: featured.id, slug: featured.slug, name: featured.name, price: featured.priceMAD, coverImage: featured.mainImage, images: featured.images, sizes: featured.sizes } as unknown as ApiProduct));
+    const ordered = first ? [first, ...products.filter((p) => p._id !== first._id)].slice(0, 5) : products;
+    return ordered.flatMap((product, i) => {
+      const slot = media[SLOTS[i]];
+      const photos = [...new Set([slot?.mediaType === "image" ? slot.url : "", product.coverImage, ...(product.images ?? [])])].filter((src): src is string => !!src);
+      if (!photos.length) return [];
+      const stock = product.stock ?? undefined;
+      // A pair with several colours is chosen on its own page, so no sizes here.
+      const sizes = product.colors?.length ? [] : (product.sizes ?? []).filter((s) => !stock || (stock[s] ?? 0) > 0);
+      const shown = displayName(product.name || "");
+      const pair: ArrivalPair = {
+        id: product._id,
+        href: `/shop/${product.slug || product._id}`,
+        name: shown.name,
+        variant: shown.variant || undefined,
+        photos,
+        price: typeof product.price === "number" ? formatPrice(product.price) : undefined,
+        sizes,
+      };
+      const buy: BuyProduct = {
+        id: product._id,
+        slug: product.slug || product._id,
+        name: product.name,
+        priceMAD: product.price,
+        compareAtPrice: product.compareAtPrice ?? null,
+        mainImage: photos[0],
+        images: photos,
+        sizes,
+        inStock: product._id === featured?.id ? featured.inStock : true, // the list itself only holds pairs in stock (hideOos=1)
+      };
+      return [{ pair, buy }];
     });
-  });
+  }, [products, media, featured]);
 
-  if (items.length === 0) return null;
-
-  const onAddSize = (item: Arrival, size: number | string) => {
-    const product = records[item.id];
-    if (!product) return;
-    ensureItem({
-      productId: product._id,
-      name: product.name,
-      price: product.price,
-      size: String(size),
-      image: product.coverImage || product.images?.[0] || item.image,
-    });
-    trackMetaEvent("AddToCart", {
-      content_ids: [product._id],
-      content_type: "product",
-      content_name: product.name,
-      num_items: 1,
-      value: product.price,
-      currency: "MAD",
-    });
-    setAnnounce(`${product.name} — ${size}`);
-  };
+  const seeAll = { label: text.seeAll, href: "/shop" };
+  if (!list.length) return <ArrivalsWaiting title={lt("newArrivals.title")} seeAll={seeAll} busy={products === null} />;
 
   return (
-    <>
-      <ArrivalsGrid
-        title={lt("newArrivals.title")}
-        seeAll={{ label: text.seeAll, href: "/shop" }}
-        items={items}
-        sizesLabel={(name) => text.sizes.replace("{name}", name)}
-        onAddSize={onAddSize}
-      />
-      <span className="sr-only" role="status" aria-live="polite">
-        {announce}
-      </span>
-    </>
+    <ArrivalsShowcase
+      title={lt("newArrivals.title")}
+      seeAll={seeAll}
+      items={list.map((l) => l.pair)}
+      strings={text.showcase}
+      selected={selection && { id: selection.product.id, size: selection.size }}
+      onSelect={(item, size) => {
+        const found = list.find((l) => l.pair.id === item.id);
+        if (found) selectForBuyBar({ product: found.buy, size });
+      }}
+    />
   );
 }

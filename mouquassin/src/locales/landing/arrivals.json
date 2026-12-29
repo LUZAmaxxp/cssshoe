@@ -1,14 +1,38 @@
 {
   "en": {
     "seeAll": "See every pair",
-    "sizes": "{name}, add a size to the bag"
+    "sizes": "{name}, add a size to the bag",
+    "showcase": {
+      "sizes": "Choose your size",
+      "chosen": "Size {size}. Add it to your bag below",
+      "details": "See this pair in detail",
+      "pairs": "New pairs",
+      "views": "Views of this pair",
+      "view": "View {n}"
+    }
   },
   "fr": {
     "seeAll": "Voir toutes les paires",
-    "sizes": "{name}, ajouter une pointure au panier"
+    "sizes": "{name}, ajouter une pointure au panier",
+    "showcase": {
+      "sizes": "Choisissez votre pointure",
+      "chosen": "Pointure {size}. Ajoutez-la au panier ci-dessous",
+      "details": "Voir cette paire en détail",
+      "pairs": "Nouvelles paires",
+      "views": "Vues de cette paire",
+      "view": "Vue {n}"
+    }
   },
   "ar": {
     "seeAll": "شاهد كل الأحذية",
-    "sizes": "{name}، أضف مقاسًا إلى السلة"
+    "sizes": "{name}، أضف مقاسًا إلى السلة",
+    "showcase": {
+      "sizes": "اختر مقاسك",
+      "chosen": "المقاس {size}. أضفه إلى السلة في الأسفل",
+      "details": "تفاصيل هذا الحذاء",
+      "pairs": "الأحذية الجديدة",
+      "views": "صور هذا الحذاء",
+      "view": "الصورة {n}"
+    }
   }
 }

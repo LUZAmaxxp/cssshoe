@@ -1,4 +1,4 @@
-.hs-track { position: relative; --hs-bar: 72px; }
+.hs-track { position: relative; }
 /* normal page (no motion): every section on its own ground, Seven parts shows the closed shoe */
 .hs-section { background: #f2ede6; }
 .hs-section .lzp-frame [data-part], .hs-section .lzp-frame [data-s1] { opacity: 0; }
@@ -15,8 +15,8 @@
 .hs-track[data-mode='stage'] .hs-section[data-scroll-section='next'] > *, .hs-track[data-mode='stage'] .hs-section[data-scroll-section='next'] > div > section { height: 100%; }
 .hs-section[data-scroll-section='made'] { background: #1a110b; }
 /* no entrance effects or CSS transitions on anything the engine moves */
-.hs-track[data-mode='stage'] :is(.lza-top, .lza-t, .lzp-text, .lzp-frame, .lzp-frame img, .lzl-in, .lzl-box, .lzc-list h2, .lzc-list a > span, .lzc-list svg, .lzf-t) { transition: none; animation: none; }
+.hs-track[data-mode='stage'] :is(.lza-top, .lza-info, .lza-thumbs, .lza-shots, .lzp-text, .lzp-frame, .lzp-frame img, .lzl-in, .lzl-box, .lzc-top, .lzc-list a > span, .lzf-t) { transition: none; animation: none; }
 }
 .hs-buy { position: fixed; inset: auto 0 0; height: 72px; z-index: 40; transform: translateY(102%); }
-@media (max-width: 860px) { .hs-track { --hs-bar: 64px; } .hs-buy { height: 64px; } }
+@media (max-width: 860px) { .hs-buy { height: 64px; } }
 @media (prefers-reduced-motion: reduce), (max-height: 559px) { .hs-buy { transform: none; } }

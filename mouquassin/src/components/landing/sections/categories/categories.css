@@ -1,28 +1,31 @@
-/* Landing page, Categories. Every class starts with .lzc. Shared classes (.lz-*) are in ../base.css and belong to the lead. */
-.lzc{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);min-height:min(860px,max(600px,100svh))}
-.lzc-pic{position:relative;overflow:hidden;background:#0d0c0a}
-.lzc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s cubic-bezier(.25,.1,.25,1),transform 1.4s cubic-bezier(.22,1,.36,1)}
-.lzc-list{display:flex;flex-direction:column;justify-content:center;padding:72px max(clamp(20px,3.4vw,48px),calc((100vw - 1400px)/2 + 48px)) 72px clamp(32px,5vw,80px)}
-.lzc-list h2{margin:0 0 40px;font-size:17px;line-height:24px;font-weight:500}
-.lzc-list a{position:relative;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #d8d0c4;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-size:clamp(44px,5.7vw,88px);line-height:1;letter-spacing:-.02em;padding:36px 0 42px;color:#857b6c;transition:color .36s}
-.lzc-list a:last-child{border-bottom:1px solid #d8d0c4}
-.lzc-list a:hover,.lzc-list a[data-on=true]{color:#1a1a1a}
-.lzc-list a::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:linear-gradient(90deg,#7d6238 0 12px,transparent 12px 18px) 0 0/18px 2px repeat-x;clip-path:inset(0 100% 0 0);transition:clip-path .8s cubic-bezier(.22,1,.36,1)}
-.lzc-list a[data-on=true]::after{clip-path:inset(0)}
-.lzc-list svg{flex:none;transition:opacity .36s,transform .36s cubic-bezier(.22,1,.36,1);opacity:0;transform:translateX(-12px)}
-.lzc-list a[data-on=true] svg{opacity:1;transform:none}
-[dir=rtl] .lzc-list svg{scale:-1 1}
-.lzc-list a>img{display:none}
-.lzc-pic img{max-width:none}[dir=rtl] .lzc-list a{letter-spacing:0;font-family:var(--font-heading-ar), var(--font-tenor), Georgia, serif}[dir=rtl] .lzc-list a::after{clip-path:inset(0 0 0 100%)}[dir=rtl] .lzc-list a[data-on=true]::after{clip-path:inset(0)}
+/* Landing page, Categories. Every class starts with .lzc. Sizes use cqw and cqh: 100cqh is the height of the section, above the buy bar. */
+.lzc{container-type:size;height:max(600px,calc(100svh - var(--hs-bar,72px)));background:#f2ede6;color:#1a1a1a}
+.lzc-in{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(16px,3.4cqh,28px);padding:max(var(--hs-top,0px),clamp(28px,5.4cqh,52px)) clamp(20px,2.4cqw,48px) 0}
+.lzc-top{font-size:clamp(30px,min(3.2cqw,7cqh),54px)}
+.lzc-list{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr) minmax(0,5fr);gap:clamp(12px,1.2cqw,20px);min-height:0}
+.lzc-list[data-count="2"]{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}.lzc-list[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.lzc-list a{position:relative;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);min-height:0;color:#1a1a1a;text-decoration:none}
+.lzc-list a:hover{color:#1a1a1a}
+.lzc-pic{position:relative;overflow:hidden;background:#d9cebb}
+.lzc-pic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--focus);transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.lzc-name{position:relative;display:flex;align-items:center;gap:16px;height:clamp(72px,13cqh,104px)}
+.lzc-name b{font-family:var(--font-tenor),var(--font-heading-ar),Georgia,serif;font-weight:400;font-size:clamp(28px,min(2.9cqw,6.4cqh),50px);line-height:1.1;letter-spacing:-.012em}
+.lzc-name small{order:1;margin-inline-start:auto;font-size:16px;line-height:24px;color:#5c574f}
+.lzc-name svg{flex:none;transition:transform .36s cubic-bezier(.22,1,.36,1)}
+.lzc-name::before{content:'';position:absolute;inset:-1px 0 auto;height:3px;background:linear-gradient(90deg,#7d6238 0 12px,transparent 12px 18px) 0 0/18px 3px repeat-x;translate:0 8px;clip-path:inset(0 100% 0 0);transition:clip-path .6s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){.lzc-list a:hover .lzc-pic img{transform:scale(1.03)}.lzc-list a:hover .lzc-name::before{clip-path:inset(0)}.lzc-list a:hover svg{transform:translateX(6px)}[dir=rtl] .lzc-list a:hover svg{transform:translateX(-6px)}}
+.lzc-list a:focus-visible{outline:2px solid #7d6238;outline-offset:3px}.lzc-list a:focus-visible .lzc-name::before{clip-path:inset(0)}
+[dir=rtl] .lzc-name svg{scale:-1 1}[dir=rtl] .lzc-name::before{clip-path:inset(0 0 0 100%)}
+[dir=rtl] .lzc-name b{letter-spacing:0;font-family:var(--font-heading-ar),var(--font-tenor),Georgia,serif}
 @media (max-width:860px){
-.lzc{display:block;min-height:0}
-.lzc-pic{display:none}
-.lzc-list{padding:80px 0 0}
-.lzc-list h2{margin:0 20px 20px}
-.lzc-list a,.lzc-list a:last-child{height:67vw;align-items:flex-end;padding:0 20px 20px;border:0;margin-bottom:8px;color:#f2ede6!important;font-size:52px;overflow:hidden}
-.lzc-list a::after{display:none}
-.lzc-list a>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.lzc-list a::before{content:'';position:absolute;inset:40% 0 0;z-index:1;background:linear-gradient(180deg,#0a080600,#0a0806d9)}
-.lzc-list a span,.lzc-list a svg{position:relative;z-index:2;opacity:1;transform:none}
+.lzc-in{gap:12px;padding:var(--hs-top,20px) 20px 0}
+.lzc-top{font-size:clamp(26px,7.4vw,32px)}
+.lzc-list,.lzc-list[data-count="2"]{grid-template:minmax(0,1.2fr) minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:0 12px}
+.lzc-list a:first-child{grid-column:1/-1}.lzc-list[data-count="2"] a{grid-column:1/-1}
+.lzc-name{height:52px;gap:10px}
+.lzc-name b{font-size:clamp(19px,5.7vw,25px);white-space:nowrap}
+.lzc-list a:first-child b{font-size:clamp(26px,7.4vw,32px)}
+.lzc-list a:not(:first-child) small{display:none}
+.lzc-name svg{width:22px;height:22px}
 }
-@media (prefers-reduced-motion:reduce){.lzc-pic img,.lzc-list a::after,.lzc-list svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.lzc *,.lzc *::before{transition:none!important}}

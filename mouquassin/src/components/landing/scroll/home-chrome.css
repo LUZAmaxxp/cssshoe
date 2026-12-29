@@ -1,0 +1,16 @@
+/* What floats over the home page: the header, WhatsApp, the chat. Everything else leaves room for them.
+   Only applies while the home page is on screen (.hs-track), also after a client-side navigation.
+   --hs-bar: height of the buy bar. --hs-top: space under the phone header. --hs-float: place kept in the bar for the round buttons. */
+:root:has(.hs-track) { --hs-bar: 72px; --hs-top: 0px; --hs-float: 136px; }
+@media (max-width: 860px) { :root:has(.hs-track) { --hs-bar: 64px; --hs-top: 84px; --hs-float: 64px; } }
+/* The two round buttons stand inside the buy bar, side by side, and no longer cover the page. */
+body:has(.hs-track) [data-float] { position: fixed !important; inset: auto auto auto auto !important; bottom: 12px !important; width: 48px !important; height: 48px !important; margin: 0 !important; z-index: 45 !important; }
+body:has(.hs-track) [data-float='chat'] { inset-inline-end: 16px !important; }
+body:has(.hs-track) [data-float='whatsapp'] { inset-inline-end: 72px !important; }
+@media (max-width: 860px) {
+  body:has(.hs-track) [data-float] { bottom: 8px !important; }
+  body:has(.hs-track) [data-float='whatsapp'] { inset-inline-end: 8px !important; }
+  body:has(.hs-track) [data-float='chat'] { display: none !important; }
+}
+/* The bar keeps that place free. */
+.hs-buy > * { box-sizing: border-box; padding-inline-end: var(--hs-float) !important; }

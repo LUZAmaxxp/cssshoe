@@ -133,6 +133,7 @@ export function CustomerChat() {
     return (
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
         <a
+          data-float="whatsapp"
           href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -144,6 +145,7 @@ export function CustomerChat() {
           </svg>
         </a>
         <button
+          data-float="chat"
           onClick={() => setIsOpen(true)}
           aria-label="Open chat"
           className="p-4 bg-charcoal text-cream rounded-full shadow-lg hover:bg-charcoal/90 transition-colors"

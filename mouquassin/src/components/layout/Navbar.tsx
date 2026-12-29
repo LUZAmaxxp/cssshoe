@@ -281,7 +281,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                   alt="Lyzane"
                   width={250}
                   height={50}
-                  className="h-5 w-auto max-[360px]:hidden"
+                  className="h-5 w-auto"
                   priority
                 />
               </Link>
