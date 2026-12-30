@@ -19,12 +19,12 @@ describe("matchFileToSlot", () => {
 
   it("matches names with an extension", () => {
     expect(matchFileToSlot("arrivals-01.jpg", LANDING_SLOTS)?.id).toBe("arrivals-01");
-    expect(matchFileToSlot("art-of-shoe.png", LANDING_SLOTS)?.id).toBe("art-of-shoe");
     expect(matchFileToSlot("craft-poster.avif", LANDING_SLOTS)?.id).toBe("craft-poster");
   });
 
   it("returns null for unmatched names", () => {
     expect(matchFileToSlot("hero.jpg", LANDING_SLOTS)).toBeNull();
+    expect(matchFileToSlot("art-of-shoe.png", LANDING_SLOTS)).toBeNull();
     expect(matchFileToSlot("arrivals-4.jpg", LANDING_SLOTS)).toBeNull();
     expect(matchFileToSlot("", LANDING_SLOTS)).toBeNull();
   });
@@ -34,7 +34,6 @@ describe("countBySection", () => {
   it("starts with zero counts for every section", () => {
     expect(countBySection({}, LANDING_SLOTS)).toEqual({
       carousel: { done: 0, total: 5 },
-      artOfShoe: { done: 0, total: 1 },
       categories: { done: 0, total: 3 },
       craft: { done: 0, total: 1 },
     });
@@ -51,7 +50,6 @@ describe("countBySection", () => {
     );
 
     expect(counts.carousel).toEqual({ done: 2, total: 5 });
-    expect(counts.artOfShoe).toEqual({ done: 0, total: 1 });
     expect(counts.categories).toEqual({ done: 1, total: 3 });
     expect(counts.craft).toEqual({ done: 0, total: 1 });
   });
@@ -60,13 +58,12 @@ describe("countBySection", () => {
     const images = Object.fromEntries(
       LANDING_SLOTS.map((slot) => [slot.id, `https://example.com/${slot.id}.jpg`])
     );
-    images["art-of-shoe"] = "";
+    images["craft-poster"] = "";
 
     const counts = countBySection(images, LANDING_SLOTS);
     expect(counts.carousel).toEqual({ done: 5, total: 5 });
-    expect(counts.artOfShoe).toEqual({ done: 0, total: 1 });
     expect(counts.categories).toEqual({ done: 3, total: 3 });
-    expect(counts.craft).toEqual({ done: 1, total: 1 });
+    expect(counts.craft).toEqual({ done: 0, total: 1 });
   });
 });
 
@@ -77,13 +74,7 @@ describe("getSlotMeta", () => {
       height: 1600,
       ratio: "3:4",
       size: "1200x1600",
-      shownAs: "New arrivals carousel, arrival 1",
-    });
-    expect(getSlotMeta("art-of-shoe")).toMatchObject({
-      width: 1200,
-      height: 1500,
-      ratio: "4:5",
-      shownAs: "Art of the shoe",
+      shownAs: "New arrivals, position 1",
     });
     expect(getSlotMeta("category-moccasin")).toMatchObject({
       width: 1200,

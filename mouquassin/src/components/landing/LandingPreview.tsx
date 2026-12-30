@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { SlotZone } from "@/components/admin/landing/SlotZone";
 import {
   LANDING_SECTIONS,
@@ -9,35 +8,12 @@ import {
   type SectionId,
 } from "@/lib/landing-images";
 
-/** Image URLs keyed by slot id (arrivals-01..05, look, category-*, craft-poster). */
+/** Image URLs keyed by slot id (arrivals-01..05, category-*, craft-poster). */
 export type LandingImages = Record<string, string>;
 export type LandingMediaTypes = Record<string, "image" | "video">;
 
 const ARRIVAL_IDS = ["arrivals-01", "arrivals-02", "arrivals-03", "arrivals-04", "arrivals-05"];
 const CATEGORY_IDS = ["category-tuxedo", "category-moccasin", "category-accessories"];
-
-const EDITABLE_ARRIVAL_FRAMES = [
-  {
-    size: "h-[112px] w-[76px] min-[1360px]:h-[136px] min-[1360px]:w-[92px]",
-    angle: 16,
-  },
-  {
-    size: "h-[136px] w-[92px] min-[1360px]:h-[168px] min-[1360px]:w-[112px]",
-    angle: 9,
-  },
-  {
-    size: "h-[168px] w-[116px] min-[1360px]:h-[200px] min-[1360px]:w-[140px]",
-    angle: 0,
-  },
-  {
-    size: "h-[136px] w-[92px] min-[1360px]:h-[168px] min-[1360px]:w-[112px]",
-    angle: -9,
-  },
-  {
-    size: "h-[112px] w-[76px] min-[1360px]:h-[136px] min-[1360px]:w-[92px]",
-    angle: -16,
-  },
-];
 
 interface ImageBoxProps {
   src?: string;
@@ -76,43 +52,16 @@ function NewArrivals({ images }: { images: LandingImages }) {
   return (
     <section>
       <SectionHeading>New arrivals</SectionHeading>
-      <div className="mt-4 flex items-end gap-4">
+      <p className="mt-2 text-sm text-muted-foreground">Position photos used by the New arrivals section (when set).</p>
+      <div className="mt-4 grid grid-cols-5 gap-3">
         {ARRIVAL_IDS.map((id, i) => (
-          <div
-            key={id}
-            className="relative h-[180px] w-[110px] shrink-0 sm:h-[260px] sm:w-[170px] lg:h-[350px] lg:w-[240px]"
-            style={{ transform: `rotate(${[-2, -1, 0, 1, 2][i]}deg)` }}
-          >
-            <ImageBox src={images[id]} alt={id} className="h-full w-full" />
+          <div key={id} className="flex flex-col items-center gap-2">
+            <div className="relative aspect-[3/4] w-full">
+              <ImageBox src={images[id]} alt={id} className="h-full w-full" />
+            </div>
+            <span className="text-[11px] text-muted-foreground">Position {i + 1}</span>
           </div>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function ArtOfShoe({ images }: { images: LandingImages }) {
-  return (
-    <section>
-      <SectionHeading>Art of the shoe</SectionHeading>
-      <div className="mt-4 flex gap-4 items-center">
-        <div className="w-1/2">
-          <h3 className="mt-2 font-heading text-2xl leading-snug text-charcoal">
-            The art of the shoe
-          </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Every pair shaped by hand, finished with care.
-          </p>
-          <Link
-            href="/shop"
-            className="mt-4 inline-flex items-center border border-charcoal px-4 py-2 text-sm text-charcoal transition-colors hover:bg-charcoal hover:text-cream"
-          >
-            Discover the collection
-          </Link>
-        </div>
-        <div className="relative h-[240px] w-1/2">
-          <ImageBox src={images["art-of-shoe"]} alt="Art of the shoe" className="h-full w-full" />
-        </div>
       </div>
     </section>
   );
@@ -122,19 +71,10 @@ function CategoryTriptych({ images }: { images: LandingImages }) {
   return (
     <section>
       <SectionHeading>Categories</SectionHeading>
-      <div className="mt-4 flex gap-4">
+      <div className="mt-4 grid grid-cols-3 gap-4">
         {CATEGORY_IDS.map((id) => (
-          <div key={id} className="group relative h-[240px] flex-1">
-            {images[id] ? (
-              <Image
-                src={images[id]}
-                alt={id}
-                fill
-                className="object-cover grayscale group-hover:grayscale-0"
-              />
-            ) : (
-              <Monogram />
-            )}
+          <div key={id} className="relative aspect-[3/4]">
+            <ImageBox src={images[id]} alt={id} className="h-full w-full" />
           </div>
         ))}
       </div>
@@ -176,7 +116,7 @@ function CraftsmanshipBlock({
         <div className="w-1/2">
           <h3 className="mt-2 font-heading text-2xl leading-snug text-charcoal">The Craft</h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            Every pair shaped by hand, made to last.
+            Craftsmanship media (image or video) used on the home page.
           </p>
         </div>
       </div>
@@ -235,7 +175,6 @@ function EditablePreview({
 }: Omit<LandingPreviewProps, "editable">) {
   const counts = countBySection(images);
   const arrivalSlots = getSectionSlots("carousel");
-  const artOfShoeSlot = getSectionSlots("artOfShoe")[0];
   const categorySlots = getSectionSlots("categories");
   const craftSlot = getSectionSlots("craft")[0];
 
@@ -265,50 +204,34 @@ function EditablePreview({
 
   return (
     <div className="space-y-8">
+      <section className="scroll-mt-6 rounded-2xl border border-border bg-background p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-sans text-sm font-medium text-charcoal">Hero</h3>
+          <p className="text-xs text-admin-muted">Static / package-managed</p>
+        </div>
+        <p className="mt-2 text-sm text-admin-muted">
+          The hero image and intro-to-arrivals transition are managed by the hero package (`/shoe3d/landing/hero/*` and `/transitions/into-the-shoe/*`), not by landing image slots.
+        </p>
+      </section>
+
       <section id="landing-section-carousel" className="scroll-mt-6">
         <EditableSectionHeader
           id="carousel"
           done={counts.carousel.done}
           total={counts.carousel.total}
         />
+        <p className="mt-2 text-sm text-admin-muted">Position photos used by the New arrivals section (when set). They do not replace product data.</p>
         <div className="mt-3 rounded-2xl bg-background p-6">
-          <div className="overflow-x-auto pb-1">
-            <div className="mx-auto flex w-max min-w-full items-center justify-center gap-3.5 [perspective:1000px]">
-              {arrivalSlots.map((slot, index) => {
-                const frame = EDITABLE_ARRIVAL_FRAMES[index];
-                return (
-                  <div key={slot.id} className="flex shrink-0 flex-col items-center gap-2">
-                    <div
-                      className={frame.size}
-                      style={flat ? undefined : { transform: `rotateY(${frame.angle}deg)` }}
-                    >
-                      {renderSlot(slot.id)}
-                    </div>
-                    <span className="text-[11px] text-admin-muted">Arrival {index + 1}</span>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="grid grid-cols-2 gap-4 min-[480px]:grid-cols-5">
+            {arrivalSlots.map((slot, index) => (
+              <div key={slot.id} className="flex min-w-0 flex-col items-center gap-2">
+                <div className="aspect-[3/4] w-full max-w-[180px]">
+                  {renderSlot(slot.id)}
+                </div>
+                <span className="text-[11px] text-admin-muted">Position {index + 1}</span>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
-
-      <section id="landing-section-artOfShoe" className="scroll-mt-6">
-        <EditableSectionHeader
-          id="artOfShoe"
-          done={counts.artOfShoe.done}
-          total={counts.artOfShoe.total}
-        />
-        <div className="mt-3 flex flex-col gap-6 rounded-2xl bg-background p-6 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-medium text-charcoal">The art of the shoe</p>
-            <p className="mt-2 text-sm text-admin-muted">Text is edited elsewhere.</p>
-          </div>
-          {artOfShoeSlot && (
-            <div className="h-[280px] w-[220px] max-w-full shrink-0 self-center sm:self-auto">
-              {renderSlot(artOfShoeSlot.id)}
-            </div>
-          )}
         </div>
       </section>
 
@@ -339,7 +262,7 @@ function EditablePreview({
           <div className="min-w-0 flex-1">
             <p className="text-lg font-medium text-charcoal">The Craft</p>
             <p className="mt-2 text-sm text-admin-muted">
-              Craftsmanship section (video on site). This slot can be used for a poster image.
+              Craftsmanship section media used on the home page (image or video).
             </p>
           </div>
         </div>
@@ -364,8 +287,11 @@ export function LandingPreview({
   if (!editable) {
     return (
       <div className="space-y-10">
+        <section className="rounded-2xl border border-border bg-background p-6">
+          <SectionHeading>Hero</SectionHeading>
+          <p className="mt-2 text-sm text-muted-foreground">Static / package-managed (not an admin upload slot).</p>
+        </section>
         <NewArrivals images={images} />
-        <ArtOfShoe images={images} />
         <CategoryTriptych images={images} />
         <CraftsmanshipBlock images={images} mediaTypes={mediaTypes} />
       </div>

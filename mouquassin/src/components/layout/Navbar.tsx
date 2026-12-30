@@ -248,7 +248,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
                       initial={reduceMotion || badgeBump === 0 ? false : { scale: 1.4 }}
                       animate={{ scale: 1 }}
                       transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-burgundy text-[9px] text-white"
+                      className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-burgundy text-[9px] text-white"
                     >
                       {totalItemsCount}
                     </motion.span>

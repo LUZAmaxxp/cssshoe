@@ -148,7 +148,7 @@ export function CustomerChat() {
           data-float="chat"
           onClick={() => setIsOpen(true)}
           aria-label="Open chat"
-          className="p-4 bg-charcoal text-cream rounded-full shadow-lg hover:bg-charcoal/90 transition-colors"
+          className="p-3 bg-charcoal text-cream rounded-full shadow-lg hover:bg-charcoal/90 transition-colors flex items-center justify-center"
         >
           <MessageSquare className="w-6 h-6" />
         </button>

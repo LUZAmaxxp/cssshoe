@@ -18,3 +18,5 @@
   .hs-track[data-mode='stage'] .hs-section .lzl-chips button { height: 56px; }
 }
 }
+/* phone hero: the name stands right behind the shoes of the new picture */
+@media (max-width: 860px) { .hs-track .lzh .lzh-word { height: calc(var(--u) * 505); } }

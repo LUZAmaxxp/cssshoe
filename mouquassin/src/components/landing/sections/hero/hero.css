@@ -33,3 +33,14 @@
 @media (prefers-reduced-motion:reduce){.lzh-dusk{display:none}.lzh-word span,.lzh-up{animation:none}.lzh-word img{animation:none}}
 
 [dir=rtl] .lzh-word span{font-family:var(--font-heading-ar), var(--font-tenor), Georgia, serif;letter-spacing:0}
+
+/* hero loading intro */
+@media (max-width: 860px){
+  .lzh-intro-img--desktop{display:none !important}
+  .lzh-intro-img--mobile{display:flex !important}
+}
+
+/* keep wordmark visible on mobile */
+@media (max-width: 860px){
+  .lzh-word{ z-index: 2; }
+}
