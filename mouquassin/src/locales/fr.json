@@ -8,7 +8,9 @@
     "cart": "Panier",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
-    "language": "Langue"
+    "language": "Langue",
+    "switchToDark": "Passer en mode sombre",
+    "switchToLight": "Passer en mode clair"
   },
   "hero": {
     "exploreCollection": "Découvrir la Collection",

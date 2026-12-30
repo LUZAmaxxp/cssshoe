@@ -59,10 +59,10 @@ function Accordion({
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={onToggle}
-        className="flex min-h-[52px] w-full items-center justify-between gap-4 py-4 text-left text-[11px] uppercase tracking-[0.18em] text-charcoal"
+        className="flex min-h-[52px] w-full items-center justify-between gap-4 py-4 text-left text-[11px] uppercase tracking-[0.18em] text-ink"
       >
         <span>{title}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-charcoal transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        <ChevronDown className={`h-4 w-4 shrink-0 text-ink transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
       <m.div
         id={`${id}-panel`}
@@ -340,14 +340,14 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
         }) }}
       />
 
-      <main className="bg-cream pb-28 md:pb-16">
+      <main className="bg-surface pb-28 md:pb-16">
         <div className="mx-auto max-w-[1400px] px-4 pt-24 md:px-8 md:pt-28 lg:px-12">
           <nav aria-label={t("common.breadcrumb")} className="mb-6 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-            <Link href="/shop" className="transition-colors hover:text-charcoal">{t("product.breadcrumbShop")}</Link>
+            <Link href="/shop" className="transition-colors hover:text-ink">{t("product.breadcrumbShop")}</Link>
             <span aria-hidden="true">/</span>
-            <Link href={`/shop?category=${encodeURIComponent(product.category)}`} className="transition-colors hover:text-charcoal">{product.category}</Link>
+            <Link href={`/shop?category=${encodeURIComponent(product.category)}`} className="transition-colors hover:text-ink">{product.category}</Link>
             <span aria-hidden="true">/</span>
-            <span className="truncate text-charcoal/70">{product.name}</span>
+            <span className="truncate text-ink/70">{product.name}</span>
           </nav>
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">
@@ -355,7 +355,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
               <div className="relative">
                 <ProductGallery images={displayImages} name={product.name} />
                 <div className="absolute right-4 top-4 z-10 md:hidden">
-                  <HeartButton liked={heartFilled} onToggle={() => void handleToggleWishlist()} label={t("product.toggleWishlist")} size="md" className="bg-cream/92 backdrop-blur-sm border-cream/60" />
+                  <HeartButton liked={heartFilled} onToggle={() => void handleToggleWishlist()} label={t("product.toggleWishlist")} size="md" className="bg-surface/92 backdrop-blur-sm border-cream/60" />
                 </div>
               </div>
             </div>
@@ -365,9 +365,9 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                 <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">{product.category}</p>
                 {ratingLink}
               </div>
-              <h1 className="mt-4 font-heading text-4xl leading-[1.05] text-charcoal lg:text-5xl">{product.name}</h1>
+              <h1 className="mt-4 font-heading text-4xl leading-[1.05] text-ink lg:text-5xl">{product.name}</h1>
               <div className="mt-4 flex items-baseline gap-3">
-                <p className="text-xl text-charcoal">{product.price} DH</p>
+                <p className="text-xl text-ink">{product.price} DH</p>
                 {soldOut && <p className="text-[11px] uppercase tracking-[0.16em] text-burgundy">{t("product.outOfStock")}</p>}
               </div>
 
@@ -394,7 +394,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                   <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Product proof">
                     {items.map((item) => (
                       <span key={item.key} className="inline-flex items-center gap-2">
-                        {item.dot ? <span className="inline-block h-1.5 w-1.5 rounded-full bg-brass animate-pulse" aria-hidden="true" /> : <span className="inline-block h-1 w-1 rounded-full bg-charcoal/30" aria-hidden="true" />}
+                        {item.dot ? <span className="inline-block h-1.5 w-1.5 rounded-full bg-brass animate-pulse" aria-hidden="true" /> : <span className="inline-block h-1 w-1 rounded-full bg-ink/30" aria-hidden="true" />}
                         <span>{item.text}</span>
                       </span>
                     ))}
@@ -406,7 +406,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
 
               {hasColors && product.colors.length > 1 && (
                 <div className="mt-8">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-ink">
                     {t("product.color")} <span className="text-muted-foreground">/ {activeColor?.name}</span>
                   </p>
                   <div className="mt-3 flex flex-wrap gap-3">
@@ -422,10 +422,10 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                           aria-label={color.name}
                           aria-pressed={isActive}
                           title={color.name}
-                          className={`relative h-11 w-11 rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${isActive ? "ring-2 ring-charcoal ring-offset-2 ring-offset-cream" : "border-border hover:border-charcoal/40"} ${!selectable ? "opacity-35 cursor-not-allowed" : ""}`}
+                          className={`relative h-11 w-11 rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${isActive ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : "border-border hover:border-ink/40"} ${!selectable ? "opacity-35 cursor-not-allowed" : ""}`}
                         >
                           <span className="absolute inset-0.5 rounded-full" style={{ backgroundColor: color.hex }} />
-                          {!selectable && <span className="absolute inset-0 flex items-center justify-center"><span className="absolute h-px w-[130%] -rotate-45 bg-charcoal/50" /></span>}
+                          {!selectable && <span className="absolute inset-0 flex items-center justify-center"><span className="absolute h-px w-[130%] -rotate-45 bg-ink/50" /></span>}
                         </button>
                       );
                     })}
@@ -436,8 +436,8 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
               {allSizes.length > 0 && (
                 <div className="mt-8" ref={sizeGridRef}>
                   <div className="flex items-center justify-between gap-4">
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("product.size")}</p>
-                    <button ref={sizeGuideTriggerRef} type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-ink">{t("product.size")}</p>
+                    <button ref={sizeGuideTriggerRef} type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                       {t("product.sizeGuide")}
                     </button>
                   </div>
@@ -461,12 +461,12 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                           onClick={() => { if (!available) return; setSelectedSize(size); setShowSizeError(false); }}
                           className={`h-[52px] border text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                             !available
-                              ? "cursor-not-allowed border-border bg-charcoal/[0.04] text-charcoal/30 line-through"
+                              ? "cursor-not-allowed border-border bg-ink/[0.04] text-ink/30 line-through"
                               : selected
-                              ? "border-charcoal bg-charcoal/[0.04] text-charcoal"
+                              ? "border-ink bg-ink/[0.04] text-ink"
                               : showSizeError
-                              ? "border-burgundy/50 text-charcoal hover:border-charcoal"
-                              : "border-border bg-white text-charcoal hover:border-charcoal"
+                              ? "border-burgundy/50 text-ink hover:border-ink"
+                              : "border-border bg-card text-ink hover:border-ink"
                           }`}
                         >
                           {size}
@@ -503,7 +503,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                   type="button"
                   onClick={handleBuyNow}
                   disabled={soldOut}
-                  className="h-[52px] w-full border border-charcoal text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                  className="h-[52px] w-full border border-ink text-[11px] uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:bg-ink hover:text-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   {t("product.buyNow")}
                 </button>
@@ -513,9 +513,9 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-charcoal"
+                className="mt-5 inline-flex text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-ink"
               >
-                {t("product.whatsappQuestion")} <span className="ms-1 text-charcoal">{t("product.whatsappLink")}</span>
+                {t("product.whatsappQuestion")} <span className="ms-1 text-ink">{t("product.whatsappLink")}</span>
               </a>
 
               {allSizes.length > 0 && selectedSize && !isSizeAvailable(selectedSize) && (
@@ -537,7 +537,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                 if (SHOW_DELIVERY_WINDOW) lines.push(t("product.deliveredIn"));
                 if (WHATSAPP_CONFIRM_BEFORE_SHIP) lines.push(t("product.confirmedOnWhatsApp"));
                 return (
-                  <div className="mt-6 border border-border bg-[#faf7f2] px-4 py-4">
+                  <div className="mt-6 border border-border bg-surface-raised px-4 py-4">
                     <ul className="space-y-2 text-xs text-muted-foreground">
                       {lines.map((line) => (
                         <li key={line} className="flex items-start gap-2">
@@ -570,11 +570,11 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
 
           {related.length > 0 && (
             <div className="mt-20 border-t border-border pt-12">
-              <h2 className="font-heading text-2xl text-charcoal md:text-3xl">{t("product.youMayAlsoLike")}</h2>
+              <h2 className="font-heading text-2xl text-ink md:text-3xl">{t("product.youMayAlsoLike")}</h2>
               <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
                 {related.map((rp) => (
                   <Link key={rp._id} href={`/shop/${rp.slug || rp._id}`} className="group block">
-                    <div className="relative aspect-[4/5] overflow-hidden bg-[#f5f2ed]">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-muted">
                       {rp.images[0] ? (
                         <Image src={rp.images[0]} alt={rp.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:scale-[1.03]" />
                       ) : (
@@ -582,7 +582,7 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
                       )}
                     </div>
                     <div className="mt-3">
-                      <h3 className="text-sm text-charcoal transition-colors group-hover:text-brass-ink">{rp.name}</h3>
+                      <h3 className="text-sm text-ink transition-colors group-hover:text-brass-ink">{rp.name}</h3>
                       <p className="mt-1 text-sm text-muted-foreground">{rp.price} DH</p>
                     </div>
                   </Link>
@@ -596,19 +596,19 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
 
       {/* Mobile sticky bar */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream/[0.96] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur-sm transition-transform duration-300 md:hidden ${showStickyBar && !showSizeGuide ? "translate-y-0" : "translate-y-full"}`}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/[0.96] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur-sm transition-transform duration-300 md:hidden ${showStickyBar && !showSizeGuide ? "translate-y-0" : "translate-y-full"}`}
         aria-hidden={!showStickyBar || showSizeGuide}
       >
         <div className="mx-auto flex max-w-[1400px] items-center gap-4">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-charcoal">{product.price} DH</p>
+            <p className="truncate text-sm text-ink">{product.price} DH</p>
             <p className="truncate text-[11px] text-muted-foreground">{selectedSize ? `${t("product.size")} ${selectedSize}` : t("product.selectSize")}</p>
           </div>
           <button
             type="button"
             onClick={handleAddToCart}
             disabled={soldOut}
-            className="h-[52px] min-w-[180px] flex-1 bg-charcoal px-5 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark disabled:opacity-40"
+            className="h-[52px] min-w-[180px] flex-1 bg-ink px-5 text-[11px] uppercase tracking-[0.2em] text-surface transition-colors hover:bg-brass-dark hover:text-cream disabled:opacity-40"
           >
             {addFeedback.isAdded ? t("product.addedToBag") : t("product.addToBag")}
           </button>
@@ -623,11 +623,11 @@ export function ProductDetail({ product, related, proof, reviews, reviewSummary,
             ref={sizeGuidePanelRef}
             {...sizeGuideDialogProps}
             aria-labelledby="size-guide-title"
-            className="relative z-[1] max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain bg-cream"
+            className="relative z-[1] max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain bg-surface"
           >
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h3 id="size-guide-title" className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("product.sizeGuide")}</h3>
-              <button type="button" onClick={closeSizeGuide} aria-label={t("product.closeSizeGuide")} className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+              <h3 id="size-guide-title" className="text-[11px] uppercase tracking-[0.18em] text-ink">{t("product.sizeGuide")}</h3>
+              <button type="button" onClick={closeSizeGuide} aria-label={t("product.closeSizeGuide")} className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
                 <span aria-hidden="true" className="text-2xl leading-none">&times;</span>
               </button>
             </div>

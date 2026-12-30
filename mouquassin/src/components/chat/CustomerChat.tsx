@@ -142,7 +142,7 @@ export function CustomerChat() {
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Open chat"
-          className="p-4 bg-charcoal text-cream rounded-full shadow-lg hover:bg-charcoal/90 transition-colors"
+          className="p-4 bg-ink text-surface rounded-full shadow-lg ring-1 ring-surface/10 hover:bg-brass-dark hover:text-cream transition-colors"
         >
           <MessageSquare className="w-6 h-6" />
         </button>
@@ -187,7 +187,7 @@ export function CustomerChat() {
           <button
             onClick={handleSetName}
             disabled={!customerName.trim() || !customerId}
-            className="w-full py-2 bg-charcoal text-cream rounded-lg text-sm font-medium hover:bg-charcoal/90 disabled:opacity-50 transition-colors"
+            className="w-full py-2 bg-ink text-surface rounded-lg text-sm font-medium hover:bg-brass-dark hover:text-cream disabled:opacity-50 transition-colors"
           >
             Start Chat
           </button>
@@ -249,7 +249,7 @@ export function CustomerChat() {
                 onClick={sendMessage}
                 disabled={!input.trim() || sending || !customerId}
                 aria-label="Send message"
-                className="p-2 rounded-lg bg-charcoal text-cream hover:bg-charcoal/90 disabled:opacity-50 transition-colors"
+                className="p-2 rounded-lg bg-ink text-surface hover:bg-brass-dark hover:text-cream disabled:opacity-50 transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
               </button>

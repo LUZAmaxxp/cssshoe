@@ -58,11 +58,11 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
   }, [cm, availableSizes]);
 
   return (
-    <div className="mt-4 border border-border bg-[#faf7f2] p-4">
-      <p className="text-[11px] uppercase tracking-[0.14em] text-charcoal">{t("product.findMySize")}</p>
+    <div className="mt-4 border border-border bg-surface-raised p-4">
+      <p className="text-[11px] uppercase tracking-[0.14em] text-ink">{t("product.findMySize")}</p>
       <p className="mt-2 text-xs text-muted-foreground">{t("product.findMySizeNote")}</p>
       <label className="mt-4 block text-xs text-muted-foreground">
-        {t("product.footLength")}: <span className="text-charcoal">{cm.toFixed(1)} cm</span>
+        {t("product.footLength")}: <span className="text-ink">{cm.toFixed(1)} cm</span>
         <input
           type="range"
           min={MIN_CM}
@@ -77,14 +77,14 @@ export function SizeHelper({ availableSizes, onSelect, selectedSize }: { availab
       <div className="mt-3 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs text-muted-foreground">{t("product.suggestedSize")}</p>
-          <p className="mt-1 font-heading text-2xl text-charcoal">EU {suggestion.recommended}</p>
+          <p className="mt-1 font-heading text-2xl text-ink">EU {suggestion.recommended}</p>
         </div>
         <div className="text-end">
           <p className={`text-xs ${suggestion.available ? "text-muted-foreground" : "text-burgundy"}`}>
             {suggestion.available ? t("product.sizeAvailable") : t("product.sizeUnavailable")}
           </p>
           {suggestion.available && onSelect && (
-            <button type="button" onClick={() => onSelect(suggestion.recommended)} className="mt-2 inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-charcoal underline decoration-border underline-offset-4 hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+            <button type="button" onClick={() => onSelect(suggestion.recommended)} className="mt-2 inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.12em] text-ink underline decoration-border underline-offset-4 hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
               {t("product.selectSize")} EU {suggestion.recommended}
             </button>
           )}

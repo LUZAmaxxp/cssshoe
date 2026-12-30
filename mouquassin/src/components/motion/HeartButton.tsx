@@ -24,7 +24,7 @@ export function HeartButton({ liked, onToggle, label, className = "", size = "lg
       className={`relative inline-flex ${box} shrink-0 items-center justify-center border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
         liked
           ? "border-burgundy/40 bg-burgundy/[0.05] text-burgundy"
-          : "border-charcoal text-charcoal hover:bg-charcoal hover:text-cream"
+          : "border-ink text-ink hover:bg-ink hover:text-surface"
       } ${className}`}
       whileTap={reduce ? undefined : { scale: 0.96 }}
     >

@@ -1,0 +1,113 @@
+{
+  "en": {
+    "title": "Seven parts, held by thread",
+    "alt": "A cognac derby taken apart: laces, toe cap, upper, insole, welt, sole and heel",
+    "list": "Parts of the shoe",
+    "hint": "Scroll, or choose a part to see what it does",
+    "action": "Choose the leather for each part",
+    "parts": {
+      "laces": {
+        "name": "Laces",
+        "text": "Five eyelets a side. They draw the two sides in over your instep"
+      },
+      "cap": {
+        "name": "Toe cap",
+        "text": "A second layer of calf over the toe, closed with two rows of stitching"
+      },
+      "upper": {
+        "name": "Upper",
+        "text": "One front and two sides, sewn together, then pulled over the wooden last"
+      },
+      "insole": {
+        "name": "Insole",
+        "text": "The layer your foot stands on. The rest of the shoe is built around it"
+      },
+      "welt": {
+        "name": "Welt",
+        "text": "The strip that the upper and the sole are both sewn to"
+      },
+      "sole": {
+        "name": "Sole",
+        "text": "The part that meets the ground, trimmed level with the welt"
+      },
+      "heel": {
+        "name": "Heel",
+        "text": "Built up in layers, with a rubber tip where it lands"
+      }
+    }
+  },
+  "fr": {
+    "title": "Sept pièces, tenues par un fil",
+    "alt": "Un derby cognac démonté : lacets, bout, tige, première, trépointe, semelle et talon",
+    "list": "Les pièces de la chaussure",
+    "hint": "Faites défiler, ou choisissez une pièce pour voir son rôle",
+    "action": "Choisir le cuir de chaque pièce",
+    "parts": {
+      "laces": {
+        "name": "Lacets",
+        "text": "Cinq œillets de chaque côté. Ils resserrent les deux quartiers sur le cou-de-pied"
+      },
+      "cap": {
+        "name": "Bout",
+        "text": "Une deuxième épaisseur de veau sur les orteils, fermée par deux rangs de couture"
+      },
+      "upper": {
+        "name": "Tige",
+        "text": "Un avant et deux côtés, cousus ensemble puis tirés sur la forme en bois"
+      },
+      "insole": {
+        "name": "Première",
+        "text": "La couche sur laquelle le pied repose. Le reste se construit autour"
+      },
+      "welt": {
+        "name": "Trépointe",
+        "text": "La bande à laquelle la tige et la semelle sont toutes deux cousues"
+      },
+      "sole": {
+        "name": "Semelle",
+        "text": "La partie qui touche le sol, arasée au niveau de la trépointe"
+      },
+      "heel": {
+        "name": "Talon",
+        "text": "Monté en couches, avec un bonbout en caoutchouc"
+      }
+    }
+  },
+  "ar": {
+    "title": "سبع قطع يجمعها الخيط",
+    "alt": "حذاء ديربي بلون الكونياك مفكك: الأربطة ومقدمة الحذاء والوجه والنعل الداخلي والحاشية والنعل والكعب",
+    "list": "قطع الحذاء",
+    "hint": "مرّر الصفحة أو اختر قطعة لتعرف دورها",
+    "action": "اختر جلد كل قطعة",
+    "parts": {
+      "laces": {
+        "name": "الأربطة",
+        "text": "خمس فتحات في كل جانب، تشد الجانبين فوق مشط القدم"
+      },
+      "cap": {
+        "name": "مقدمة الحذاء",
+        "text": "طبقة ثانية من جلد العجل فوق الأصابع، مغلقة بصفين من الخياطة"
+      },
+      "upper": {
+        "name": "الوجه",
+        "text": "قطعة أمامية وجانبان، تُخاط معًا ثم تُشد على القالب الخشبي"
+      },
+      "insole": {
+        "name": "النعل الداخلي",
+        "text": "الطبقة التي تقف عليها القدم، وحولها يُبنى باقي الحذاء"
+      },
+      "welt": {
+        "name": "الحاشية",
+        "text": "الشريط الذي يُخاط إليه الوجه والنعل معًا"
+      },
+      "sole": {
+        "name": "النعل",
+        "text": "الجزء الذي يلامس الأرض، مقصوص بمحاذاة الحاشية"
+      },
+      "heel": {
+        "name": "الكعب",
+        "text": "مبني من طبقات، وفي أسفله قطعة من المطاط"
+      }
+    }
+  }
+}

@@ -213,7 +213,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
 
   if (count === 0) {
     return (
-      <div className="relative aspect-[4/5] w-full bg-[#f5f2ed]">
+      <div className="relative aspect-[4/5] w-full bg-muted">
         <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/50 font-heading text-6xl">M</div>
       </div>
     );
@@ -232,7 +232,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                 onClick={() => go(i)}
                 aria-label={t("gallery.imageN").replace("{n}", String(i + 1))}
                 aria-current={i === safeSelected ? "true" : undefined}
-                className={`relative aspect-[4/5] w-[72px] overflow-hidden border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${i === safeSelected ? "border-charcoal" : "border-transparent opacity-60 hover:opacity-100"}`}
+                className={`relative aspect-[4/5] w-[72px] overflow-hidden border transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${i === safeSelected ? "border-ink" : "border-transparent opacity-60 hover:opacity-100"}`}
               >
                 <Image src={img} alt="" fill className="object-cover" sizes="72px" />
               </button>
@@ -241,7 +241,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
         ) : <div />}
         <div
           data-pdp-main-image="true"
-          className="relative aspect-[4/5] overflow-hidden bg-[#f5f2ed]"
+          className="relative aspect-[4/5] overflow-hidden bg-muted"
         >
           <button
             type="button"
@@ -277,13 +277,13 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
               )}
             </div>
           </div>
-          <div className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-full bg-cream/92 px-3 py-1.5 text-[10px] tracking-[0.14em] text-charcoal" dir="ltr">
+          <div className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-full bg-surface/92 px-3 py-1.5 text-[10px] tracking-[0.14em] text-ink" dir="ltr">
             {safeSelected + 1} / {count}
           </div>
           <button
             type="button"
             onClick={() => setFullscreen(true)}
-            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream/92 text-charcoal shadow-sm transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ink shadow-sm transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             aria-label={t("gallery.zoomImage")}
           >
             <ZoomIn className="h-4 w-4" />
@@ -293,7 +293,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
 
       {/* Mobile */}
       <div className="md:hidden">
-        <div className="relative bg-[#f5f2ed]">
+        <div className="relative bg-muted">
           <div
             ref={mobileRef}
             className="flex snap-x snap-mandatory overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -329,7 +329,7 @@ export function ProductGallery({ images, name, onIndexChange }: ProductGalleryPr
                   aria-current={i === safeSelected ? "true" : undefined}
                   className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
-                  <span className={`h-1.5 rounded-full transition-all duration-300 ${i === safeSelected ? "w-[18px] bg-charcoal" : "w-1.5 bg-charcoal/35"}`} />
+                  <span className={`h-1.5 rounded-full transition-all duration-300 ${i === safeSelected ? "w-[18px] bg-ink" : "w-1.5 bg-ink/35"}`} />
                 </button>
               ))}
             </div>

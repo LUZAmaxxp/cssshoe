@@ -46,7 +46,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
   }, []);
 
   return (
-    <section id={id} ref={ref} className="bg-cream">
+    <section id={id} ref={ref} className="bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-16 md:px-16 md:py-24 lg:px-24">
         <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-24">
           <motion.div
@@ -58,15 +58,15 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
             <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
               {lt("artOfShoe.subtitle")}
             </p>
-            <h2 className="mt-6 font-heading text-4xl leading-[1.05] text-charcoal md:text-6xl">
+            <h2 className="mt-6 font-heading text-4xl leading-[1.05] text-ink md:text-6xl">
               {lt("artOfShoe.title")}
             </h2>
-            <p className="mt-6 text-base leading-relaxed text-charcoal/70">
+            <p className="mt-6 text-base leading-relaxed text-ink/70">
               {lt("artOfShoe.body")}
             </p>
             <Link
               href="/shop"
-              className="group mt-9 inline-flex items-center gap-2 border border-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="group mt-9 inline-flex items-center gap-2 border border-ink px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:bg-ink hover:text-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {lt("artOfShoe.cta")}
               <ArrowRight
@@ -76,7 +76,7 @@ export function ArtOfShoe({ id }: ArtOfShoeProps) {
             </Link>
           </motion.div>
 
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#e3dbcd] sm:max-w-[380px] lg:max-w-[460px]">
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted sm:max-w-[380px] lg:max-w-[460px]">
             {imageFailed ? (
               <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
                 <span className="font-heading text-4xl text-muted-foreground">M</span>

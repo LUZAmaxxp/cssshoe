@@ -16,10 +16,10 @@ export function TheLook() {
   const content = LANDING_LOOK_CONTENT;
 
   return (
-    <section id="the-look" className="relative overflow-hidden bg-cream py-24 md:py-32">
+    <section id="the-look" className="relative overflow-hidden bg-surface py-24 md:py-32">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 -end-6 -translate-y-1/2 select-none font-heading text-[300px] leading-none text-charcoal/5 md:text-[520px] lg:-end-14"
+        className="pointer-events-none absolute top-1/2 -end-6 -translate-y-1/2 select-none font-heading text-[300px] leading-none text-ink/5 md:text-[520px] lg:-end-14"
       >
         L
       </span>
@@ -51,7 +51,7 @@ export function TheLook() {
           <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
             {t("theLook.eyebrow")}
           </p>
-          <h2 className="mt-6 font-heading text-5xl leading-[1.05] text-charcoal">
+          <h2 className="mt-6 font-heading text-5xl leading-[1.05] text-ink">
             {t("theLook.title")}
           </h2>
           {content.handle ? (
@@ -61,7 +61,7 @@ export function TheLook() {
           ) : null}
           <Link
             href={content.href}
-            className="group mt-9 inline-flex items-center gap-2 bg-charcoal px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors duration-300 hover:bg-charcoal/85 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
+            className="group mt-9 inline-flex items-center gap-2 bg-ink px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-surface transition-colors duration-300 hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
           >
             {t("theLook.cta")}
             <ArrowRight

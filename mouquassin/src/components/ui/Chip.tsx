@@ -30,8 +30,8 @@ export function Chip({
   const styles = pressed
     ? variant === "tag"
       ? "border-brass bg-brass/15 text-brass-ink"
-      : "border-charcoal bg-charcoal text-cream"
-    : "border-border bg-transparent text-charcoal hover:border-charcoal/40 hover:bg-white/50";
+      : "border-ink bg-ink text-surface"
+    : "border-border bg-transparent text-ink hover:border-ink/40 hover:bg-card/50";
 
   const label =
     typeof children === "string" && removable
@@ -53,7 +53,7 @@ export function Chip({
     >
       <span>{children}</span>
       {typeof count === "number" && (
-        <span className={pressed && variant !== "tag" ? "text-cream/70" : "text-muted-foreground"}>
+        <span className={pressed && variant !== "tag" ? "text-surface/70" : "text-muted-foreground"}>
           {count}
         </span>
       )}

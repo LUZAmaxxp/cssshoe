@@ -33,12 +33,12 @@ export function FreeDeliveryProgress({
 
   return (
     <div className={className}>
-      <p className={`text-[11px] tracking-[0.04em] ${unlocked ? "text-charcoal" : "text-muted-foreground"}`} aria-live="polite">
+      <p className={`text-[11px] tracking-[0.04em] ${unlocked ? "text-ink" : "text-muted-foreground"}`} aria-live="polite">
         {unlocked ? labels.unlocked : labels.remaining(remaining)}
       </p>
-      <div className="mt-2 h-[3px] w-full bg-[#e6dfd3]" aria-hidden="true">
+      <div className="mt-2 h-[3px] w-full bg-muted" aria-hidden="true">
         <m.div
-          className={`h-full ${unlocked ? "bg-charcoal" : "bg-brass"}`}
+          className={`h-full ${unlocked ? "bg-ink" : "bg-brass"}`}
           initial={false}
           animate={{ width: `${progress * 100}%` }}
           transition={reduce ? { duration: 0 } : { duration: durations.progress, ease: EASE }}

@@ -117,10 +117,16 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${playfair.variable} ${inter.variable} ${tenorSans.variable} ${notoArabic.variable} h-full antialiased overflow-x-hidden`}
+      suppressHydrationWarning
+      className={`${playfair.variable} ${inter.variable} ${tenorSans.variable} ${notoArabic.variable} h-full antialiased overflow-x-clip`}
     >
       <head>
         <meta name="theme-color" content="#0d0c0a" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(location.pathname.indexOf('/admin')===0)return;var k='lyzane-theme',s=localStorage.getItem(k),t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`,
+          }}
+        />
         <meta name="google-site-verification" content="yPkYViTQP1IcX5oemeMg5XdsXgMdQP5V0eTwiLPLeTM" />
         <script
           type="application/ld+json"
@@ -163,7 +169,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col overflow-x-hidden">
+      <body className="min-h-full flex flex-col overflow-x-clip">
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

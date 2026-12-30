@@ -20,9 +20,9 @@ export function Promise() {
   const reduce = useReducedMotion() ?? false;
 
   return (
-    <section id="promise" className="bg-cream py-24 md:py-32">
+    <section id="promise" className="bg-surface py-24 md:py-32">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-        <h2 className="font-heading text-4xl text-charcoal" style={{ textAlign: "center" }}>
+        <h2 className="font-heading text-4xl text-ink" style={{ textAlign: "center" }}>
           {t("promise.title")}
         </h2>
 
@@ -67,16 +67,16 @@ export function Promise() {
                       href={benefit.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block h-full border border-border bg-admin-card p-8 transition-colors duration-300 hover:border-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
+                      className="block h-full border border-border bg-admin-card p-8 transition-colors duration-300 hover:border-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
                     >
-                      <h3 className="font-heading text-[22px] leading-snug text-charcoal">
+                      <h3 className="font-heading text-[22px] leading-snug text-ink">
                         {title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
                     </a>
                   ) : (
-                    <div className="h-full border border-border bg-admin-card p-8 transition-colors duration-300 hover:border-charcoal motion-reduce:transition-none">
-                      <h3 className="font-heading text-[22px] leading-snug text-charcoal">
+                    <div className="h-full border border-border bg-admin-card p-8 transition-colors duration-300 hover:border-ink motion-reduce:transition-none">
+                      <h3 className="font-heading text-[22px] leading-snug text-ink">
                         {title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>

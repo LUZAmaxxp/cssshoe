@@ -12,6 +12,7 @@ import { SearchModal } from "@/components/layout/SearchModal";
 import { useLocale } from "@/i18n/context";
 import { locales, localeMetadata } from "@/i18n/config";
 import { assets } from "@/lib/assets";
+import { ThemeToggle } from "@/components/theme/theme";
 
 function useCartHydrated(): boolean {
   return useSyncExternalStore(
@@ -122,6 +123,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               </div>
 
               <div className="flex items-center gap-3 text-cream/70">
+                <ThemeToggle className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" />
                 <SearchModal />
                 <button className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("nav.account")}>
                   <User className="h-4 w-4" aria-hidden="true" />
@@ -180,6 +182,7 @@ export function Navbar({ alwaysSolid = false }: { alwaysSolid?: boolean }) {
               </Link>
 
               <div className="flex items-center gap-1 text-cream/80">
+                <ThemeToggle className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" iconClassName="h-[18px] w-[18px]" />
                 <button onClick={() => setCartOpen(true)} data-cart-target="mobile" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-cream/[0.08] hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2" aria-label={t("nav.cart")}>
                   <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                   {cartHydrated && totalItemsCount > 0 && (

@@ -137,14 +137,14 @@ export default function CheckoutPage() {
   ) : null;
 
   const inputClass = (name: keyof CheckoutFormValues) =>
-    `h-12 w-full border bg-white px-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-focus ${errors[name] ? "border-red-500" : "border-border"}`;
+    `h-12 w-full border bg-card px-3 text-base md:text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-focus ${errors[name] ? "border-red-500" : "border-border"}`;
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212631604905";
 
   if (redirecting) {
     return (
       <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 pt-24 text-center">
-        <Loader2 className="mb-4 h-8 w-8 animate-spin text-charcoal" />
+        <Loader2 className="mb-4 h-8 w-8 animate-spin text-ink" />
         <p className="text-sm text-muted-foreground">{t("order.loading")}</p>
       </main>
     );
@@ -153,9 +153,9 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8 pt-24 text-center md:pt-28">
-        <h1 className="font-heading text-3xl text-charcoal">{t("checkout.title")}</h1>
+        <h1 className="font-heading text-3xl text-ink">{t("checkout.title")}</h1>
         <p className="mt-3 text-muted-foreground">{t("checkout.empty")}</p>
-        <button onClick={() => router.push("/shop")} className="mt-6 inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal">
+        <button onClick={() => router.push("/shop")} className="mt-6 inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-ink hover:text-surface">
           {t("checkout.browseShop")}
         </button>
       </main>
@@ -166,19 +166,19 @@ export default function CheckoutPage() {
     <div className="space-y-4">
       {items.map((item) => (
         <div key={`${item.productId}-${item.size}`} className="flex gap-3">
-          <div className="relative h-[72px] w-[56px] shrink-0 overflow-hidden bg-[#ece7df]">
+          <div className="relative h-[72px] w-[56px] shrink-0 overflow-hidden bg-muted">
             {item.image ? <Image src={item.image} alt={item.name} fill className="object-cover" sizes="56px" /> : <div className="absolute inset-0 flex items-center justify-center font-heading text-lg text-muted-foreground/40">M</div>}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-charcoal">{item.name}</p>
+            <p className="truncate text-sm text-ink">{item.name}</p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">{t("checkout.size")}: {item.size} ��� {item.quantity}</p>
           </div>
-          <p className="text-sm text-charcoal">{item.price * item.quantity} DH</p>
+          <p className="text-sm text-ink">{item.price * item.quantity} DH</p>
         </div>
       ))}
       <div className="border-t border-border pt-4 space-y-2">
         <div className="flex justify-between text-sm text-muted-foreground"><span>{t("checkout.subtotal")}</span><span>{fmt(total)}</span></div>
-        <div className="flex justify-between text-base font-medium text-charcoal"><span>{t("checkout.total")}</span><span>{fmt(total)}</span></div>
+        <div className="flex justify-between text-base font-medium text-ink"><span>{t("checkout.total")}</span><span>{fmt(total)}</span></div>
       </div>
     </div>
   );
@@ -186,20 +186,20 @@ export default function CheckoutPage() {
 
 
   return (
-    <main className="bg-cream pb-28 md:pb-16">
-      <div className="border-b border-border bg-cream">
+    <main className="bg-surface pb-28 md:pb-16">
+      <div className="border-b border-border bg-surface">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 md:px-8">
-          <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-charcoal">
+          <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-ink">
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             <span className="hidden sm:inline">{t("checkout.backToBag")}</span>
           </Link>
-          <span className="font-heading text-lg tracking-[0.08em] text-charcoal">Lyzane</span>
-          <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-charcoal">WhatsApp</a>
+          <span className="font-heading text-lg tracking-[0.08em] text-ink">Lyzane</span>
+          <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-ink">WhatsApp</a>
         </div>
       </div>
 
       <div className="mx-auto max-w-[1200px] px-4 pt-8 md:px-8 md:pt-12">
-        <h1 className="font-heading text-3xl text-charcoal md:text-4xl">{t("checkout.title")}</h1>
+        <h1 className="font-heading text-3xl text-ink md:text-4xl">{t("checkout.title")}</h1>
         <p className="mt-3 text-sm text-muted-foreground">{t("checkout.confirmBeforeShipping")}</p>
 
         <div className="mt-8">
@@ -215,12 +215,12 @@ export default function CheckoutPage() {
                 disabled={s === 2 && step === 1}
                 className="flex items-center gap-3 text-left disabled:cursor-default"
               >
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] transition-colors ${done ? "border-charcoal bg-charcoal text-cream" : active ? "border-charcoal text-charcoal" : "border-border text-muted-foreground"}`}>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] transition-colors ${done ? "border-ink bg-ink text-surface" : active ? "border-ink text-ink" : "border-border text-muted-foreground"}`}>
                   {done ? <Check className="h-3.5 w-3.5" /> : s}
                 </span>
-                <span className={`text-[11px] uppercase tracking-[0.16em] ${active || done ? "text-charcoal" : "text-muted-foreground"}`}>{stepLabel(s)}</span>
+                <span className={`text-[11px] uppercase tracking-[0.16em] ${active || done ? "text-ink" : "text-muted-foreground"}`}>{stepLabel(s)}</span>
               </button>
-              {idx < STEPS.length - 1 && <div className={`h-px flex-1 ${step > s ? "bg-charcoal" : "bg-border"}`} aria-hidden="true" />}
+              {idx < STEPS.length - 1 && <div className={`h-px flex-1 ${step > s ? "bg-ink" : "bg-border"}`} aria-hidden="true" />}
             </div>
           );
         })}
@@ -231,10 +231,10 @@ export default function CheckoutPage() {
     </div>
 
         {/* Mobile summary */}
-        <div className="mt-6 border border-border bg-[#faf7f2] md:hidden">
+        <div className="mt-6 border border-border bg-surface-raised md:hidden">
           <button type="button" onClick={() => setSummaryOpen((v) => !v)} className="flex min-h-[52px] w-full items-center justify-between px-4 text-left">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-charcoal">{t("checkout.orderSummary")}</span>
-            <span className="flex items-center gap-2 text-sm text-charcoal">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-ink">{t("checkout.orderSummary")}</span>
+            <span className="flex items-center gap-2 text-sm text-ink">
               {fmt(total)}
               <ChevronDown className={`h-4 w-4 transition-transform ${summaryOpen ? "rotate-180" : ""}`} />
             </span>
@@ -246,50 +246,50 @@ export default function CheckoutPage() {
           <div className="space-y-6">
             {step === 1 ? (
               <>
-                <section className="border border-charcoal bg-[#faf7f2] p-5 md:p-6">
+                <section className="border border-ink bg-surface-raised p-5 md:p-6">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-charcoal text-[11px] text-charcoal">1</span>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("checkout.information")}</p>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-ink text-[11px] text-ink">1</span>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-ink">{t("checkout.information")}</p>
                   </div>
 
                   <div className="mt-6 grid gap-4 md:grid-cols-2">
                     <div className="md:col-span-2">
-                      <label htmlFor="co-name" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.fullName")}</label>
+                      <label htmlFor="co-name" className="mb-1.5 block text-sm font-medium text-ink">{t("checkout.fullName")}</label>
                       <input id="co-name" type="text" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "err-name" : undefined} className={inputClass("name")} placeholder={t("checkout.fullNamePlaceholder")} {...register("name")} />
                       {errors.name && <p id="err-name" className="mt-1 text-xs text-red-600" role="alert">{t(errors.name.message ?? "checkout.error")}</p>}
                     </div>
                     <div>
-                      <label htmlFor="co-phone" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.phone")}</label>
+                      <label htmlFor="co-phone" className="mb-1.5 block text-sm font-medium text-ink">{t("checkout.phone")}</label>
                       <input id="co-phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "err-phone" : undefined} className={inputClass("phone")} placeholder={t("checkout.phonePlaceholder")} {...register("phone")} />
                       {errors.phone && <p id="err-phone" className="mt-1 text-xs text-red-600" role="alert">{t(errors.phone.message ?? "checkout.error")}</p>}
                     </div>
                     <div>
-                      <label htmlFor="co-email" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.email")} <span className="text-xs text-muted-foreground">({t("checkout.optional")})</span></label>
+                      <label htmlFor="co-email" className="mb-1.5 block text-sm font-medium text-ink">{t("checkout.email")} <span className="text-xs text-muted-foreground">({t("checkout.optional")})</span></label>
                       <input id="co-email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} className={inputClass("email")} placeholder={t("checkout.emailPlaceholder")} {...register("email")} />
                       {fieldError("email")}
                     </div>
                   </div>
 
                   <div className="mt-8 border-t border-border pt-6">
-                    <p className="mb-1.5 flex items-center gap-2 text-sm font-medium text-charcoal"><MapPin className="h-4 w-4" />{t("checkout.mapTitle")}</p>
+                    <p className="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink"><MapPin className="h-4 w-4" />{t("checkout.mapTitle")}</p>
                     <p className="mb-3 text-xs text-muted-foreground">{t("checkout.mapHint")}</p>
                     <div className="relative">
                       <DeliveryMap position={deliveryPos} onPick={setDeliveryPos} />
-                      <button type="button" onClick={useMyLocation} className="absolute bottom-3 start-3 z-[400] inline-flex min-h-11 items-center gap-2 border border-border bg-white/95 px-3 text-[11px] uppercase tracking-[0.12em] text-charcoal shadow-sm backdrop-blur-sm hover:bg-white">
+                      <button type="button" onClick={useMyLocation} className="absolute bottom-3 start-3 z-[400] inline-flex min-h-11 items-center gap-2 border border-border bg-card/95 px-3 text-[11px] uppercase tracking-[0.12em] text-ink shadow-sm backdrop-blur-sm hover:bg-card">
                         <Navigation className="h-3.5 w-3.5" />{t("checkout.useMyLocation")}
                       </button>
                     </div>
 
 
                     <div className="mt-4">
-                      <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-charcoal">{t("checkout.address")}</label>
-                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-white px-3 py-3 text-base md:text-sm text-charcoal placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-focus ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
+                      <label htmlFor="co-address" className="mb-1.5 block text-sm font-medium text-ink">{t("checkout.address")}</label>
+                      <textarea id="co-address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "err-address" : undefined} className={`min-h-[100px] w-full border bg-card px-3 py-3 text-base md:text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-focus ${errors.address ? "border-red-500" : "border-border"}`} placeholder={t("checkout.addressPlaceholder")} {...register("address")} />
                       {errors.address && <p id="err-address" className="mt-1 text-xs text-red-600" role="alert">{t(errors.address.message ?? "checkout.error")}</p>}
                     </div>
                   </div>
 
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark sm:w-auto">
+                    <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-ink px-6 text-[11px] uppercase tracking-[0.2em] text-surface transition-colors hover:bg-brass-dark hover:text-cream sm:w-auto">
                       {t("checkout.continueToReview")}
                     </button>
                     <p className="text-xs text-muted-foreground">{t("checkout.noPayment")}</p>
@@ -297,27 +297,27 @@ export default function CheckoutPage() {
                 </section>
               </>
             ) : (
-              <section className="border border-charcoal bg-[#faf7f2] p-5 md:p-6">
+              <section className="border border-ink bg-surface-raised p-5 md:p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-charcoal text-[11px] text-charcoal">2</span>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-charcoal">{t("checkout.reviewConfirm")}</p>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-ink text-[11px] text-ink">2</span>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-ink">{t("checkout.reviewConfirm")}</p>
                   </div>
-                  <button type="button" onClick={goBack} className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline underline-offset-4 hover:text-charcoal">{t("checkout.edit")}</button>
+                  <button type="button" onClick={goBack} className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline underline-offset-4 hover:text-ink">{t("checkout.edit")}</button>
                 </div>
 
                 <div className="mt-6 grid gap-6 md:grid-cols-2">
-                  <div className="border border-border bg-white/60 p-4">
+                  <div className="border border-border bg-card/60 p-4">
                     <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("checkout.contact")}</p>
-                    <div className="mt-3 space-y-1.5 text-sm text-charcoal">
+                    <div className="mt-3 space-y-1.5 text-sm text-ink">
                       <p>{values.name}</p>
                       <p dir="ltr">{values.phone}</p>
                       {values.email && <p>{values.email}</p>}
                     </div>
                   </div>
-                  <div className="border border-border bg-white/60 p-4">
+                  <div className="border border-border bg-card/60 p-4">
                     <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("checkout.deliveryStep")}</p>
-                    <p className="mt-3 text-sm leading-6 text-charcoal">{values.address}</p>
+                    <p className="mt-3 text-sm leading-6 text-ink">{values.address}</p>
                   </div>
                 </div>
 
@@ -337,10 +337,10 @@ export default function CheckoutPage() {
                 </ul>
 
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <button type="button" onClick={goBack} className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream sm:w-auto">
+                  <button type="button" onClick={goBack} className="inline-flex h-[52px] items-center justify-center border border-ink px-6 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:bg-ink hover:text-surface sm:w-auto">
                     {t("checkout.edit")}
                   </button>
-                  <button type="submit" disabled={loading} className="hidden h-[52px] flex-1 items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50 md:inline-flex">
+                  <button type="submit" disabled={loading} className="hidden h-[52px] flex-1 items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-ink hover:text-surface disabled:opacity-50 md:inline-flex">
                     {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
                   </button>
                 </div>
@@ -350,19 +350,19 @@ export default function CheckoutPage() {
 
           {/* Desktop summary */}
           <aside className="hidden lg:block">
-            <div className="sticky top-28 border border-border bg-[#faf7f2] p-6">
-              <h2 className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("checkout.orderSummary")}</h2>
+            <div className="sticky top-28 border border-border bg-surface-raised p-6">
+              <h2 className="text-[11px] uppercase tracking-[0.18em] text-ink">{t("checkout.orderSummary")}</h2>
               <div className="mt-6">{summary}</div>
               <div className="mt-6">
                 <FreeDeliveryProgress subtotal={total} threshold={FREE_DELIVERY_THRESHOLD} labels={{ remaining: (amount) => t("cart.freeDeliveryRemaining").replace("{amount}", String(amount)), unlocked: t("cart.freeDeliveryUnlocked") }} />
               </div>
               <div className="mt-6">
                 {step === 1 ? (
-                  <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark">
+                  <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] w-full items-center justify-center bg-ink px-6 text-[11px] uppercase tracking-[0.2em] text-surface transition-colors hover:bg-brass-dark hover:text-cream">
                     {t("checkout.continueToReview")}
                   </button>
                 ) : (
-                  <button type="submit" disabled={loading} className="inline-flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50">
+                  <button type="submit" disabled={loading} className="inline-flex h-[52px] w-full items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-ink hover:text-surface disabled:opacity-50">
                     {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
                   </button>
                 )}
@@ -376,18 +376,18 @@ export default function CheckoutPage() {
           </aside>
 
           {/* Mobile sticky bar */}
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream/[0.96] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur-sm md:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/[0.96] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur-sm md:hidden">
             <div className="mx-auto flex max-w-[1200px] items-center gap-4">
               <div className="min-w-0">
                 <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">{t("checkout.total")}</p>
-                <p className="text-sm font-medium text-charcoal">{fmt(total)}</p>
+                <p className="text-sm font-medium text-ink">{fmt(total)}</p>
               </div>
               {step === 1 ? (
-                <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] flex-1 items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark">
+                <button type="button" onClick={() => void goNext()} className="inline-flex h-[52px] flex-1 items-center justify-center bg-ink px-6 text-[11px] uppercase tracking-[0.2em] text-surface transition-colors hover:bg-brass-dark hover:text-cream">
                   {t("checkout.continueToReview")}
                 </button>
               ) : (
-                <button type="submit" disabled={loading} className="inline-flex h-[52px] flex-1 items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:opacity-50">
+                <button type="submit" disabled={loading} className="inline-flex h-[52px] flex-1 items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-ink hover:text-surface disabled:opacity-50">
                   {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("checkout.processing")}</> : t("checkout.placeOrderTotal").replace("{total}", fmt(total))}
                 </button>
               )}

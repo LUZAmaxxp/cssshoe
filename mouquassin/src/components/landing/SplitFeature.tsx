@@ -113,7 +113,7 @@ export function SplitFeature({
     <section
       id={id}
       ref={ref}
-      className={`relative min-h-[80vh] flex flex-col ${hasImage ? "md:flex-row" : ""} ${isDark ? "bg-charcoal" : "bg-cream"}`}
+      className={`relative min-h-[80vh] flex flex-col ${hasImage ? "md:flex-row" : ""} ${isDark ? "bg-charcoal" : "bg-surface"}`}
     >
       {/* Ghost numeral watermark */}
       {numeral && (
@@ -134,7 +134,7 @@ export function SplitFeature({
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}
           className={`relative flex items-center justify-center p-8 ${
-            isDark ? "bg-charcoal" : "bg-cream"
+            isDark ? "bg-charcoal" : "bg-surface"
           } ${imageOnLeft ? "order-1" : "order-2"} ${
             flushEdge && !imageOnLeft ? "md:w-[35%] lg:w-[40%]" : "md:w-1/2"
           }`}
@@ -169,7 +169,7 @@ export function SplitFeature({
 
           <h2
             className={`text-3xl md:text-4xl lg:text-5xl font-heading leading-[1.1] mb-6 ${
-              isDark ? "text-cream" : "text-charcoal"
+              isDark ? "text-cream" : "text-ink"
             }`}
           >
             {title}
@@ -191,7 +191,7 @@ export function SplitFeature({
             className={`inline-flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 group ${
               isDark
                 ? "text-cream/70 hover:text-brass"
-                : "text-charcoal/70 hover:text-brass"
+                : "text-ink/70 hover:text-brass"
             }`}
           >
             {ctaLabel}

@@ -8,7 +8,9 @@
     "cart": "Shopping cart",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "language": "Language"
+    "language": "Language",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
   },
   "hero": {
     "exploreCollection": "Explore Collection",

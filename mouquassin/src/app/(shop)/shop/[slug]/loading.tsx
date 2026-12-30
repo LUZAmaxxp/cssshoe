@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function ProductLoading() {
   return (
-    <main className="bg-cream pb-16" aria-busy="true">
+    <main className="bg-surface pb-16" aria-busy="true">
       <div className="mx-auto max-w-[1400px] px-4 pt-24 md:px-8 md:pt-28 lg:px-12">
         <Skeleton className="mb-6 h-3 w-48" />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">

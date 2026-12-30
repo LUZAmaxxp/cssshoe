@@ -1,0 +1,22 @@
+.hs-track { position: relative; }
+/* normal page (no motion): every section on its own ground, Seven parts shows the closed shoe */
+.hs-section { background: var(--surface, #f2ede6); }
+.hs-section .lzp-frame [data-part], .hs-section .lzp-frame [data-s1] { opacity: 0; }
+/* the stage is only used when the visitor accepts motion and the window is high enough. Otherwise: normal page */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+.hs-track[data-mode='stage'] { height: calc(var(--hs-screens) * 100svh); } /* known before any script runs: no jump, and the back button lands right */
+.hs-track[data-mode='stage'] .hs-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--surface, #f2ede6); }
+.hs-track[data-mode='stage'] .hs-section { position: absolute; inset: 0; overflow: hidden; visibility: hidden; contain: layout paint; background: var(--surface, #f2ede6); }
+.hs-track[data-mode='stage'] .hs-section:first-child { visibility: visible; }
+/* the section itself: as high as the stage, content above the buy bar */
+.hs-track[data-mode='stage'] .hs-section > *, .hs-track[data-mode='stage'] .hs-section > div > section { height: calc(100% - var(--hs-bar)); min-height: 0; }
+.hs-track[data-mode='stage'] .hs-section[data-scroll-section='hero'] > *, .hs-track[data-mode='stage'] .hs-section[data-scroll-section='hero'] > div > section,
+.hs-track[data-mode='stage'] .hs-section[data-scroll-section='craft'] > *, .hs-track[data-mode='stage'] .hs-section[data-scroll-section='craft'] > div > section,
+.hs-track[data-mode='stage'] .hs-section[data-scroll-section='next'] > *, .hs-track[data-mode='stage'] .hs-section[data-scroll-section='next'] > div > section { height: 100%; }
+.hs-section[data-scroll-section='made'] { background: #1a110b; }
+/* no entrance effects or CSS transitions on anything the engine moves */
+.hs-track[data-mode='stage'] :is(.lza-top, .lza-info, .lza-thumbs, .lza-shots, .lzp-text, .lzp-frame, .lzp-frame img, .lzl-in, .lzl-box, .lzc-top, .lzc-list a > span, .lzf-t) { transition: none; animation: none; }
+}
+.hs-buy { position: fixed; inset: auto 0 0; height: 72px; z-index: 40; transform: translateY(102%); }
+@media (max-width: 860px) { .hs-buy { height: 64px; } }
+@media (prefers-reduced-motion: reduce), (max-height: 559px) { .hs-buy { transform: none; } }

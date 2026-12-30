@@ -50,15 +50,20 @@
 
   /* Lyzane brand colors */
   --color-cream: #f2ede6;
-  --color-charcoal: #0d0c0a;
+  --color-charcoal: var(--charcoal);
   --color-burgundy: #722f37;
   --color-brass: #c9a876;
-  --color-brass-ink: #7d6238;
+  --color-brass-ink: var(--brass-ink);
   --color-focus: var(--focus);
 
+  /* Theme-aware surfaces and ink (spaces between the fixed cream and charcoal) */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+
   /* Admin redesign tokens */
-  --color-admin-card: #f7f2ea;
-  --color-admin-muted: #5c574f;
+  --color-admin-card: var(--admin-card);
+  --color-admin-muted: var(--admin-muted);
   --color-brass-dark: #7d6238;
   --shadow-admin: 0 1px 0 #fff inset, 0 10px 30px rgba(13, 12, 10, 0.06);
   --radius-admin-card: 24px;
@@ -66,6 +71,13 @@
 }
 
 :root {
+  --charcoal: #0d0c0a;
+  --surface: #f2ede6;
+  --surface-raised: #faf7f2;
+  --ink: #1a1a1a;
+  --brass-ink: #7d6238;
+  --admin-card: #f7f2ea;
+  --admin-muted: #5c574f;
   --background: #f2ede6;
   --foreground: #1a1a1a;
   --card: #ffffff;
@@ -99,6 +111,49 @@
   --sidebar-accent: #f2ede6;
   --sidebar-accent-foreground: #1a1a1a;
   --sidebar-border: #d8d0c4;
+  --sidebar-ring: #c9a876;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface: #12100d;
+  --surface-raised: #1a1713;
+  --ink: #f2ede6;
+  --brass-ink: #c9a876;
+  --admin-card: #1a1713;
+  --admin-muted: #b8afa2;
+  --background: #0d0c0a;
+  --foreground: #f2ede6;
+  --card: #1a1713;
+  --card-foreground: #f2ede6;
+  --popover: #1a1713;
+  --popover-foreground: #f2ede6;
+  --primary: #f2ede6;
+  --primary-foreground: #0d0c0a;
+  --secondary: #221e19;
+  --secondary-foreground: #f2ede6;
+  --muted: #221e19;
+  --muted-foreground: #b8afa2;
+  --accent: #8d3d46;
+  --accent-foreground: #f2ede6;
+  --danger: #f08a7f;
+  --danger-tint: rgba(240, 138, 127, 0.14);
+  --border: #2e2923;
+  --input: #342e27;
+  --focus: #c9a876;
+  --ring: var(--focus);
+  --chart-1: #c9a876;
+  --chart-2: #a75863;
+  --chart-3: #f2ede6;
+  --chart-4: #b8afa2;
+  --chart-5: #1a1713;
+  --sidebar: #1a1713;
+  --sidebar-foreground: #f2ede6;
+  --sidebar-primary: #f2ede6;
+  --sidebar-primary-foreground: #0d0c0a;
+  --sidebar-accent: #221e19;
+  --sidebar-accent-foreground: #f2ede6;
+  --sidebar-border: #2e2923;
   --sidebar-ring: #c9a876;
 }
 

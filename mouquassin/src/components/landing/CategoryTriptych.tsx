@@ -66,7 +66,7 @@ export function CategoryTriptych() {
   };
 
   return (
-    <section id="categories" className="bg-cream py-20 md:py-28">
+    <section id="categories" className="bg-surface py-20 md:py-28">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 20 }}
@@ -76,7 +76,7 @@ export function CategoryTriptych() {
           className="mb-10 flex items-end justify-between gap-6 md:mb-14"
         >
           <div>
-            <h2 className="font-heading text-4xl leading-[1.05] text-charcoal md:text-5xl">
+            <h2 className="font-heading text-4xl leading-[1.05] text-ink md:text-5xl">
               {lt("categories.title")}
             </h2>
           </div>
@@ -102,7 +102,7 @@ export function CategoryTriptych() {
             >
               <Link
                 href={category.href}
-                className="group relative block aspect-[4/5] overflow-hidden bg-[#e8e2d8] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4"
+                className="group relative block aspect-[4/5] overflow-hidden bg-muted focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4"
               >
                 <LandingImage
                   src={media[`category-${category.id}`]?.url || category.image}
@@ -152,7 +152,7 @@ export function CategoryTriptych() {
             >
               <span
                 aria-hidden="true"
-                className={`h-1.5 rounded-full transition-all duration-500 ${index === activeIndex ? "w-6 bg-charcoal" : "w-1.5 bg-charcoal/25"}`}
+                className={`h-1.5 rounded-full transition-all duration-500 ${index === activeIndex ? "w-6 bg-ink" : "w-1.5 bg-ink/25"}`}
               />
             </button>
           ))}

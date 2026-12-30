@@ -41,7 +41,7 @@ export function RecentlyViewed({ currentId }: { currentId: string }) {
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         {items.map((rp) => (
           <Link key={rp._id} href={`/shop/${rp.slug || rp._id}`} className="group">
-            <div className="relative aspect-[4/5] overflow-hidden bg-[#f5f2ed]">
+            <div className="relative aspect-[4/5] overflow-hidden bg-muted">
               {rp.image ? (
                 <Image src={rp.image} alt={rp.name} fill className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:scale-[1.03]" sizes="(max-width: 768px) 45vw, 25vw" />
               ) : (
@@ -49,7 +49,7 @@ export function RecentlyViewed({ currentId }: { currentId: string }) {
               )}
             </div>
             <div className="mt-3">
-              <h3 className="text-sm text-charcoal transition-colors group-hover:text-brass-ink">{rp.name}</h3>
+              <h3 className="text-sm text-ink transition-colors group-hover:text-brass-ink">{rp.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{rp.price} DH</p>
             </div>
           </Link>

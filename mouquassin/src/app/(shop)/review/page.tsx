@@ -227,7 +227,7 @@ function ReviewPageInner() {
 
   if (phase === "loading") {
     return (
-      <main className="min-h-screen bg-cream px-4 pb-16 pt-10 sm:px-6">
+      <main className="min-h-screen bg-surface px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <Wordmark />
           <div
@@ -239,11 +239,11 @@ function ReviewPageInner() {
             {t("review.loadingContext")}
           </div>
           <div
-            className="mt-6 h-24 animate-pulse border border-border bg-[#faf7f2]"
+            className="mt-6 h-24 animate-pulse border border-border bg-surface-raised"
             aria-hidden="true"
           />
           <div
-            className="mt-6 h-64 animate-pulse border border-border bg-[#faf7f2]"
+            className="mt-6 h-64 animate-pulse border border-border bg-surface-raised"
             aria-hidden="true"
           />
         </div>
@@ -253,14 +253,14 @@ function ReviewPageInner() {
 
   if (phase === "invalid" || !context) {
     return (
-      <main className="min-h-screen bg-cream px-4 pb-16 pt-10 sm:px-6">
+      <main className="min-h-screen bg-surface px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <Wordmark />
-          <div className="mt-8 border border-border bg-[#faf7f2] p-6 md:p-8">
+          <div className="mt-8 border border-border bg-surface-raised p-6 md:p-8">
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="font-heading text-3xl text-charcoal focus:outline-none md:text-4xl"
+              className="font-heading text-3xl text-ink focus:outline-none md:text-4xl"
             >
               {t("review.title")}
             </h1>
@@ -282,15 +282,15 @@ function ReviewPageInner() {
     const waHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
     return (
-      <main className="min-h-screen bg-cream px-4 pb-16 pt-10 sm:px-6">
+      <main className="min-h-screen bg-surface px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <Wordmark />
-          <div className="mt-8 border border-border bg-[#faf7f2] px-5 py-8 text-center md:px-10 md:py-12">
+          <div className="mt-8 border border-border bg-surface-raised px-5 py-8 text-center md:px-10 md:py-12">
             <DrawCheck className="mx-auto h-20 w-20" />
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="mt-5 font-heading text-3xl leading-tight text-charcoal focus:outline-none md:text-4xl"
+              className="mt-5 font-heading text-3xl leading-tight text-ink focus:outline-none md:text-4xl"
             >
               {phase === "already"
                 ? t("review.alreadyTitle")
@@ -303,7 +303,7 @@ function ReviewPageInner() {
             </p>
 
             {submitted && (
-              <div className="mx-auto mt-6 max-w-sm border border-border bg-white p-4 text-start">
+              <div className="mx-auto mt-6 max-w-sm border border-border bg-card p-4 text-start">
                 <Stars
                   rating={submitted.rating}
                   size={16}
@@ -312,7 +312,7 @@ function ReviewPageInner() {
                     formatNumber(submitted.rating, locale)
                   )}
                 />
-                <p className="mt-2 text-sm leading-6 text-charcoal">{firstLine(submitted.text)}</p>
+                <p className="mt-2 text-sm leading-6 text-ink">{firstLine(submitted.text)}</p>
                 <p className="mt-2 text-xs text-muted-foreground">{submitted.name}</p>
               </div>
             )}
@@ -322,13 +322,13 @@ function ReviewPageInner() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="inline-flex h-[52px] items-center justify-center border border-ink px-6 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:bg-ink hover:text-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("review.shareWhatsapp")}
               </a>
               <Link
                 href="/shop"
-                className="inline-flex h-[52px] items-center justify-center bg-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-brass-dark focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="inline-flex h-[52px] items-center justify-center bg-ink px-6 text-[11px] uppercase tracking-[0.2em] text-surface transition-colors hover:bg-brass-dark hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 {t("review.browseCollection")}
               </Link>
@@ -364,21 +364,21 @@ function ReviewPageInner() {
   const activeFitIdx = fitIndex(fit);
 
   return (
-    <main className="min-h-screen bg-cream px-4 pb-40 pt-10 sm:px-6 md:pb-16">
+    <main className="min-h-screen bg-surface px-4 pb-40 pt-10 sm:px-6 md:pb-16">
       <div className="mx-auto max-w-2xl">
         <Wordmark />
 
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="mt-6 font-heading text-4xl leading-[1.08] text-charcoal focus:outline-none"
+          className="mt-6 font-heading text-4xl leading-[1.08] text-ink focus:outline-none"
         >
           {t("review.heading")}
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("review.formIntro")}</p>
 
-        <div className="mt-6 flex items-center gap-4 border border-border bg-[#faf7f2] p-4">
-          <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-white">
+        <div className="mt-6 flex items-center gap-4 border border-border bg-surface-raised p-4">
+          <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-card">
             {context.productImage ? (
               <Image
                 src={context.productImage}
@@ -394,7 +394,7 @@ function ReviewPageInner() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="font-heading text-lg leading-tight text-charcoal">
+            <p className="font-heading text-lg leading-tight text-ink">
               {context.productName}
             </p>
             {sizeLine && <p className="mt-1 text-xs text-muted-foreground">{sizeLine}</p>}
@@ -405,7 +405,7 @@ function ReviewPageInner() {
         <form onSubmit={submit} className="mt-8 space-y-8">
           {/* Rating */}
           <fieldset>
-            <legend className="text-[11px] uppercase tracking-[0.16em] text-charcoal">
+            <legend className="text-[11px] uppercase tracking-[0.16em] text-ink">
               {t("review.rating")}
             </legend>
             <div
@@ -434,7 +434,7 @@ function ReviewPageInner() {
                     className={`flex h-[52px] w-[52px] items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                       active
                         ? "border-brass bg-brass/15 text-brass-ink"
-                        : "border-border bg-white text-brass/40 hover:border-brass/70"
+                        : "border-border bg-card text-brass/40 hover:border-brass/70"
                     }`}
                   >
                     <Star
@@ -462,7 +462,7 @@ function ReviewPageInner() {
 
           {/* Fit */}
           <fieldset>
-            <legend className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-charcoal">
+            <legend className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-ink">
               {t("review.fitTitle")}
               <span className="normal-case tracking-normal text-muted-foreground">
                 · {t("review.fitOptional")}
@@ -489,8 +489,8 @@ function ReviewPageInner() {
                     onKeyDown={(e) => onFitKeyDown(e, index)}
                     className={`min-h-12 border px-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                       selected
-                        ? "border-charcoal bg-charcoal text-cream"
-                        : "border-border bg-white text-charcoal hover:border-charcoal"
+                        ? "border-ink bg-ink text-surface"
+                        : "border-border bg-card text-ink hover:border-ink"
                     }`}
                   >
                     {t(FIT_LABELS[value])}
@@ -506,7 +506,7 @@ function ReviewPageInner() {
 
           {/* Tags */}
           <fieldset>
-            <legend className="text-[11px] uppercase tracking-[0.16em] text-charcoal">
+            <legend className="text-[11px] uppercase tracking-[0.16em] text-ink">
               {t("review.tagsTitle")}{" "}
               <span className="normal-case tracking-normal text-muted-foreground">
                 ·{" "}
@@ -528,8 +528,8 @@ function ReviewPageInner() {
                     onClick={() => toggleTag(tag)}
                     className={`min-h-11 border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                       active
-                        ? "border-charcoal bg-charcoal text-cream"
-                        : "border-border bg-white text-charcoal hover:border-charcoal"
+                        ? "border-ink bg-ink text-surface"
+                        : "border-border bg-card text-ink hover:border-ink"
                     }`}
                   >
                     {t(`review.tags.${tag}`)}
@@ -541,7 +541,7 @@ function ReviewPageInner() {
 
           {/* Review text */}
           <div>
-            <label htmlFor="review-text" className="mb-1.5 block text-sm text-charcoal">
+            <label htmlFor="review-text" className="mb-1.5 block text-sm text-ink">
               {t("review.text")}{" "}
               <span className="text-danger" aria-hidden="true">
                 *
@@ -562,7 +562,7 @@ function ReviewPageInner() {
               placeholder={t("review.textPlaceholder")}
               aria-invalid={Boolean(errors.text)}
               aria-describedby={errors.text ? "text-error text-counter" : "text-counter"}
-              className="min-h-[140px] w-full border border-border bg-white px-3.5 py-3 text-base leading-7 text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="min-h-[140px] w-full border border-border bg-card px-3.5 py-3 text-base leading-7 text-ink placeholder:text-muted-foreground/70 focus:border-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             />
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <div className="min-h-5 text-xs">
@@ -583,7 +583,7 @@ function ReviewPageInner() {
           {/* Name + city */}
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="review-name" className="mb-1.5 block text-sm text-charcoal">
+              <label htmlFor="review-name" className="mb-1.5 block text-sm text-ink">
                 {t("review.name")}{" "}
                 <span className="text-danger" aria-hidden="true">
                   *
@@ -604,7 +604,7 @@ function ReviewPageInner() {
                 placeholder={t("review.namePlaceholder")}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "name-error" : undefined}
-                className="h-12 w-full border border-border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="h-12 w-full border border-border bg-card px-3.5 text-base text-ink placeholder:text-muted-foreground/70 focus:border-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               />
               {errors.name && (
                 <p id="name-error" className="mt-1.5 text-xs text-danger" role="alert">
@@ -613,7 +613,7 @@ function ReviewPageInner() {
               )}
             </div>
             <div>
-              <label htmlFor="review-city" className="mb-1.5 block text-sm text-charcoal">
+              <label htmlFor="review-city" className="mb-1.5 block text-sm text-ink">
                 {t("review.city")}{" "}
                 <span className="text-xs text-muted-foreground">· {t("review.optional")}</span>
               </label>
@@ -624,7 +624,7 @@ function ReviewPageInner() {
                 maxLength={80}
                 autoComplete="address-level2"
                 placeholder={t("review.cityPlaceholder")}
-                className="h-12 w-full border border-border bg-white px-3.5 text-base text-charcoal placeholder:text-muted-foreground/70 focus:border-charcoal focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="h-12 w-full border border-border bg-card px-3.5 text-base text-ink placeholder:text-muted-foreground/70 focus:border-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               />
             </div>
           </div>
@@ -635,7 +635,7 @@ function ReviewPageInner() {
           </p>
 
           {/* Single responsive submit area: fixed bar on mobile, inline on desktop */}
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-cream/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur-sm md:static md:mt-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur-sm md:static md:mt-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
             {formError && (
               <p className="mb-2 text-sm text-danger md:mb-3" role="alert">
                 {formError}
@@ -644,7 +644,7 @@ function ReviewPageInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="h-[52px] w-full bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-ink hover:text-surface disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {submitting ? t("review.submitting") : t("review.submit")}
             </button>
@@ -659,7 +659,7 @@ export default function ReviewPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-cream px-4 pb-16 pt-10 sm:px-6">
+        <main className="min-h-screen bg-surface px-4 pb-16 pt-10 sm:px-6">
           <div className="mx-auto max-w-2xl">
             <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">LYZANE</p>
           </div>

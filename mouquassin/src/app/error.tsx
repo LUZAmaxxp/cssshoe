@@ -18,8 +18,8 @@ export default function GlobalError({
     <div
       style={{
         fontFamily: "system-ui, sans-serif",
-        background: "#f2ede6",
-        color: "#0d0c0a",
+        background: "var(--background, #f2ede6)",
+        color: "var(--foreground, #0d0c0a)",
         display: "flex",
         minHeight: "100vh",
         alignItems: "center",
@@ -31,14 +31,14 @@ export default function GlobalError({
         <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>
           Something went wrong
         </h1>
-        <p style={{ color: "#666", marginBottom: "1.5rem" }}>
+        <p style={{ color: "var(--muted-foreground, #666)", marginBottom: "1.5rem" }}>
           An unexpected error occurred. Please try again.
         </p>
         <button
           onClick={reset}
           style={{
-            background: "#0d0c0a",
-            color: "#f2ede6",
+            background: "var(--primary, #0d0c0a)",
+            color: "var(--primary-foreground, #f2ede6)",
             border: "none",
             padding: "0.75rem 1.5rem",
             cursor: "pointer",
@@ -53,10 +53,10 @@ export default function GlobalError({
         <Link
           href="/"
           style={{
-            border: "1px solid #0d0c0a",
+            border: "1px solid var(--foreground, #0d0c0a)",
             padding: "0.75rem 1.5rem",
             textDecoration: "none",
-            color: "#0d0c0a",
+            color: "var(--foreground, #0d0c0a)",
             textTransform: "uppercase",
             fontSize: "0.75rem",
             letterSpacing: "0.1em",

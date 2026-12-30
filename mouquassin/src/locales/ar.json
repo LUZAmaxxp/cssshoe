@@ -8,7 +8,9 @@
     "cart": "سلة التسوق",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
-    "language": "اللغة"
+    "language": "اللغة",
+    "switchToDark": "التبديل إلى الوضع الداكن",
+    "switchToLight": "التبديل إلى الوضع الفاتح"
   },
   "hero": {
     "exploreCollection": "اكتشف المجموعة",

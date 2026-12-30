@@ -43,13 +43,13 @@ export function ReviewsSection({
         className={`${SECTION_CLASS} mb-16`}
         aria-labelledby="reviews-heading"
       >
-        <div className="border border-border bg-[#faf7f2] px-6 py-12 text-center">
+        <div className="border border-border bg-surface-raised px-6 py-12 text-center">
           <div className="flex justify-center gap-1 text-brass/50" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((i) => (
               <Star key={i} className="h-5 w-5" strokeWidth={1.5} />
             ))}
           </div>
-          <h2 id="reviews-heading" className="mt-4 font-heading text-2xl text-charcoal">
+          <h2 id="reviews-heading" className="mt-4 font-heading text-2xl text-ink">
             {t("product.reviewsEmptyTitle")}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
@@ -71,7 +71,7 @@ export function ReviewsSection({
         <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">
           {t("product.reviewsEarlyEyebrow")}
         </p>
-        <h2 id="reviews-heading" className="mt-3 font-heading text-3xl text-charcoal lg:text-4xl">
+        <h2 id="reviews-heading" className="mt-3 font-heading text-3xl text-ink lg:text-4xl">
           {t("product.reviewsEarlyTitle")}
         </h2>
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -102,7 +102,7 @@ export function ReviewsSection({
           </p>
           <h2
             id="reviews-heading"
-            className="mt-3 max-w-[640px] font-heading text-4xl leading-tight text-charcoal lg:text-5xl"
+            className="mt-3 max-w-[640px] font-heading text-4xl leading-tight text-ink lg:text-5xl"
           >
             {title}
           </h2>
@@ -115,7 +115,7 @@ export function ReviewsSection({
 
       <ReviewFiltersProvider>
         <div className="mt-8 grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
-          <aside className="min-w-0 border border-border bg-[#faf7f2] p-5 lg:sticky lg:top-28 lg:self-start lg:border-0 lg:bg-transparent lg:p-0">
+          <aside className="min-w-0 border border-border bg-surface-raised p-5 lg:sticky lg:top-28 lg:self-start lg:border-0 lg:bg-transparent lg:p-0">
             <ReviewSummary stats={stats} />
             <FitMeter fit={stats.fit} />
             <TagChips tags={stats.tags} />
@@ -145,7 +145,7 @@ export function ReviewsSectionSkeleton() {
       <Skeleton className="h-3 w-32 bg-border/60" />
       <Skeleton className="mt-4 h-10 w-full max-w-[520px] bg-border/60" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
-        <div className="border border-border bg-[#faf7f2] p-5 lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="border border-border bg-surface-raised p-5 lg:border-0 lg:bg-transparent lg:p-0">
           <Skeleton className="h-16 w-32 bg-border/60" />
           <Skeleton className="mt-4 h-4 w-40 bg-border/60" />
           <div className="mt-6 space-y-2">
@@ -158,7 +158,7 @@ export function ReviewsSectionSkeleton() {
           <Skeleton className="h-11 w-full bg-border/60 md:w-56" />
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-56 border border-border bg-[#faf7f2] p-6">
+              <div key={i} className="h-56 border border-border bg-surface-raised p-6">
                 <Skeleton className="h-4 w-28 bg-border/60" />
                 <Skeleton className="mt-4 h-4 w-full bg-border/60" />
                 <Skeleton className="mt-2 h-4 w-5/6 bg-border/60" />

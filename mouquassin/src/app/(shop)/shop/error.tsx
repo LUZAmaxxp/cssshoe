@@ -22,13 +22,13 @@ export default function ShopError({
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <button
           onClick={reset}
-          className="border border-charcoal px-6 py-3 text-xs uppercase tracking-wider text-charcoal hover:bg-charcoal hover:text-white transition-colors"
+          className="border border-ink px-6 py-3 text-xs uppercase tracking-wider text-ink hover:bg-ink hover:text-surface transition-colors"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="border border-border px-6 py-3 text-xs uppercase tracking-wider text-muted-foreground hover:text-charcoal transition-colors"
+          className="border border-border px-6 py-3 text-xs uppercase tracking-wider text-muted-foreground hover:text-ink transition-colors"
         >
           Back home
         </Link>

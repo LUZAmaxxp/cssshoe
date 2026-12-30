@@ -26,7 +26,7 @@ export function ReviewSummary({ stats }: { stats: ReviewStats }) {
       <div className="flex items-center gap-5 lg:block">
         <div className="shrink-0">
           <p
-            className="font-heading text-6xl leading-none text-charcoal lg:text-7xl"
+            className="font-heading text-6xl leading-none text-ink lg:text-7xl"
             aria-hidden="true"
           >
             {averageLabel}
@@ -54,10 +54,10 @@ export function ReviewSummary({ stats }: { stats: ReviewStats }) {
                 aria-label={ariaLabel}
                 onClick={() => setRating(active ? undefined : star)}
                 className={`grid min-h-11 w-full grid-cols-[1.25rem_1fr_2rem] items-center gap-2 rounded-sm px-1 text-start transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
-                  active ? "bg-brass/15" : "hover:bg-charcoal/[0.035]"
+                  active ? "bg-brass/15" : "hover:bg-ink/[0.035]"
                 }`}
               >
-                <span className="text-xs tabular-nums text-charcoal" aria-hidden="true">
+                <span className="text-xs tabular-nums text-ink" aria-hidden="true">
                   {formatNumber(star, locale)}
                 </span>
                 <span

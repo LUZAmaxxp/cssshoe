@@ -1,0 +1,48 @@
+/* Landing page, Seven parts. Every class starts with .lzp. Sizes use cqw and cqh: 100cqh is the height of the section, above the buy bar. */
+.lzp{container-type:size;height:max(600px,calc(100svh - var(--hs-bar,72px)));background:var(--surface,#f2ede6);color:var(--ink,#1a1a1a);overflow:hidden}
+.lzp-pin{position:relative;height:100%;background:radial-gradient(54% 62% at 50% 54%,var(--surface-raised,#faf7f2),var(--surface,#f2ede6) 74%);--side:max(clamp(20px,3.4cqw,48px),calc((100cqw - 1400px)/2 + 48px));--fw:min(64cqw,126cqh);--fx:50%;--fy:52%}
+.lzp-frame{position:absolute;left:var(--fx);top:var(--fy);width:var(--fw);aspect-ratio:6/5;transform:translate(-50%,-50%)}
+.lzp-frame img{position:absolute;display:block;max-width:none;will-change:transform}
+.lzp-frame .lzp-full{inset:0;width:100%;height:100%}
+.lzp-text{position:absolute;inset:0;box-sizing:border-box;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,300px);align-items:end;padding:max(var(--hs-top,0px),clamp(28px,7cqh,64px)) var(--side) clamp(24px,5cqh,44px);pointer-events:none}
+.lzp-text a,.lzp-text button{pointer-events:auto}
+.lzp-text h2{grid-column:1/-1;max-width:14ch;font-size:clamp(34px,min(3.1cqw,7cqh),58px)}
+.lzp-list{position:relative;justify-self:start;display:flex;flex-direction:column}
+/* one thread runs down the list. It is sewn as the visitor goes through the parts */
+.lzp-list button{position:relative;display:flex;align-items:center;min-height:clamp(34px,5.8cqh,44px);padding:0 16px 0 24px;border:0;background:none;text-align:start;font-size:17px;line-height:24px;color:var(--muted-foreground,#5c574f);transition:color .24s}
+.lzp-list button:hover,.lzp-list button[aria-pressed=true]{color:var(--ink,#1a1a1a)}
+.lzp-list button[aria-pressed=true] span{font-weight:500}
+.lzp-list button::before,.lzp-list button::after{content:'';position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,var(--c) 0 8px,transparent 8px 12px) 0 0/2px 12px repeat-y}
+.lzp-list button::before{--c:var(--border,#cfc4b2)}
+.lzp-list button::after{--c:var(--brass-ink,#7d6238);clip-path:inset(0 0 calc(100% - var(--p,0)*100%) 0)}
+.lzp-list button:has(~ button[aria-pressed=true])::after{clip-path:inset(0)}
+.lzp-now{display:flex;flex-direction:column;align-items:flex-start}
+.lzp-word h3{margin:0 0 8px;font-family:var(--font-tenor),var(--font-heading-ar),Georgia,serif;font-weight:400;font-size:clamp(36px,min(3.6cqw,7.4cqh),56px);line-height:1.05;letter-spacing:-.015em;white-space:nowrap}
+.lzp-word h3:empty{display:none}
+.lzp-say p{margin:0 0 8px;min-height:84px;display:flex;align-items:flex-start;font-size:18px;line-height:28px;color:var(--muted-foreground,#3b3732);text-wrap:pretty}
+.lzp-word:has(h3:empty)+.lzp-say p{align-items:flex-end}
+.lzp button:focus-visible{outline:2px solid var(--focus,#7d6238);outline-offset:3px}
+[dir=rtl] .lzp-word h3{letter-spacing:0;line-height:1.25;font-family:var(--font-heading-ar),var(--font-tenor),Georgia,serif}
+[dir=rtl] .lzp-list button{padding:0 24px 0 16px}[dir=rtl] .lzp-list button::before,[dir=rtl] .lzp-list button::after{inset:0 0 0 auto}
+/* small laptops: the shoe moves away from the text */
+@media (min-width:861px) and (max-width:1439px){.lzp-pin{--fw:min(60cqw,118cqh);--fx:46%}[dir=rtl] .lzp-pin{--fx:54%}}
+/* low windows: the open shoe stays under the header */
+@media (min-width:861px) and (max-height:760px){.lzp-pin{--fw:min(56cqw,100cqh);--fy:57%}}
+@media (max-width:860px){
+.lzp-pin{--fw:min(118cqw,64cqh);--fx:47%;--fy:49%}
+.lzp-text{display:flex;flex-direction:column;align-items:stretch;padding:var(--hs-top,20px) 20px 0}
+.lzp-text h2{max-width:15ch;font-size:clamp(26px,7.4vw,32px)}
+.lzp-now{order:2;margin-top:auto}
+.lzp-now .lz-tl{display:none}
+.lzp-word h3{margin-bottom:4px;font-size:34px}
+.lzp-say p{min-height:78px;margin:0;font-size:17px;line-height:26px}
+/* seven stitches: one per part, 48px high to touch */
+.lzp-list{order:3;align-self:stretch;flex-direction:row;gap:6px}
+.lzp-list button,[dir=rtl] .lzp-list button{flex:1;min-height:48px;padding:0}
+.lzp-list button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lzp-list button::before,.lzp-list button::after,[dir=rtl] .lzp-list button::before,[dir=rtl] .lzp-list button::after{inset:22px 0 auto;width:auto;height:3px;background:var(--c)}
+.lzp-list button::before{--c:var(--border,#968a76);top:23px!important;height:1px!important}.lzp-list button::after{--c:var(--brass-ink,#5c4524)}
+.lzp-list button::after{clip-path:inset(0 calc(100% - var(--p,0)*100%) 0 0)}[dir=rtl] .lzp-list button::after{clip-path:inset(0 0 0 calc(100% - var(--p,0)*100%))}
+.lzp-list button:has(~ button[aria-pressed=true])::after{clip-path:inset(0)!important}
+}
+@media (prefers-reduced-motion:reduce){.lzp *,.lzp *::after{transition:none!important}}

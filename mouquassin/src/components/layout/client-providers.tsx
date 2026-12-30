@@ -9,6 +9,7 @@ import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { CustomerChat } from "@/components/chat/CustomerChat";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Cursor } from "@/components/motion/Cursor";
+import { ThemeController } from "@/components/theme/theme";
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 import { usePathname } from "next/navigation";
 
@@ -21,6 +22,7 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
       <I18nProvider>
         <LazyMotion features={domAnimation}>
           <MotionConfig reducedMotion="user">
+            <ThemeController />
             <LanguageSelector />
             <VideoAutoplay />
             <MetaPixel />

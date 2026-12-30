@@ -30,13 +30,13 @@ export function TagChips({ tags }: { tags: Record<string, number> }) {
               onClick={() => setTag(active ? undefined : key)}
               className={`inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 active
-                  ? "border-charcoal bg-charcoal text-cream"
-                  : "border-border bg-[#faf7f2] text-charcoal hover:border-charcoal"
+                  ? "border-ink bg-ink text-surface"
+                  : "border-border bg-surface-raised text-ink hover:border-ink"
               }`}
             >
               <span>{t(`review.tags.${key}`)}</span>
               <span
-                className={`tabular-nums ${active ? "text-cream/70" : "text-muted-foreground"}`}
+                className={`tabular-nums ${active ? "text-surface/70" : "text-muted-foreground"}`}
               >
                 {formatNumber(count, locale)}
               </span>

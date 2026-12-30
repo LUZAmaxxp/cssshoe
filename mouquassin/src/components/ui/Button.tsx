@@ -46,13 +46,13 @@ function classes({
   }[size];
   const variants = {
     default:
-      "border-transparent bg-charcoal text-cream hover:bg-brass-dark disabled:hover:bg-charcoal",
+      "border-transparent bg-ink text-surface hover:bg-brass-dark hover:text-cream disabled:hover:bg-ink disabled:hover:text-surface",
     commit:
-      "border-transparent bg-burgundy text-cream hover:bg-charcoal disabled:hover:bg-burgundy",
+      "border-transparent bg-burgundy text-cream hover:bg-ink hover:text-surface disabled:hover:bg-burgundy disabled:hover:text-cream",
     outline:
-      "border-charcoal/30 bg-transparent text-charcoal hover:border-charcoal hover:bg-white/40 disabled:hover:bg-transparent",
+      "border-ink/30 bg-transparent text-ink hover:border-ink hover:bg-ink/10 disabled:hover:bg-transparent",
     quiet:
-      "min-h-11 border-transparent bg-transparent px-0 py-2 text-charcoal underline decoration-border underline-offset-4 tracking-[0.12em] hover:text-brass-ink hover:decoration-brass disabled:hover:text-charcoal",
+      "min-h-11 border-transparent bg-transparent px-0 py-2 text-ink underline decoration-border underline-offset-4 tracking-[0.12em] hover:text-brass-ink hover:decoration-brass disabled:hover:text-ink",
   }[variant];
   return [base, sizes, variants, block ? "w-full" : "", className || ""]
     .filter(Boolean)

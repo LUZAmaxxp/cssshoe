@@ -76,7 +76,7 @@ export function OrderConfirmation({ order, locale }: Props) {
   return (
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">
-    <main className="bg-cream pb-20">
+    <main className="bg-surface pb-20">
       <div className="mx-auto max-w-3xl px-4 pt-28 md:pt-32">
         <div className="text-center">
           <div className="mx-auto flex justify-center">
@@ -86,7 +86,7 @@ export function OrderConfirmation({ order, locale }: Props) {
             <p className="text-[11px] uppercase tracking-[0.24em] text-brass-ink">{t("order.received").replace("{id}", shortId)}</p>
           ))}
           {block(0.4, "mt-4", (
-            <h1 className="font-heading text-4xl leading-[1.1] text-charcoal md:text-5xl">
+            <h1 className="font-heading text-4xl leading-[1.1] text-ink md:text-5xl">
               {t("order.thankYouName").replace("{name}", firstName)}
             </h1>
           ))}
@@ -97,12 +97,12 @@ export function OrderConfirmation({ order, locale }: Props) {
           ))}
         </div>
 
-        {block(0.6, "mt-12 border border-border bg-[#faf7f2]", (
+        {block(0.6, "mt-12 border border-border bg-surface-raised", (
           <div className="p-6 md:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{t("order.title")}</p>
-                <p className="mt-2 text-sm text-charcoal">#{shortId}</p>
+                <p className="mt-2 text-sm text-ink">#{shortId}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {new Date(order.createdAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}
                 </p>
@@ -115,7 +115,7 @@ export function OrderConfirmation({ order, locale }: Props) {
             <div className="mt-6 space-y-4">
               {order.items.map((item, i) => (
                 <div key={`${item.productId || item.name}-${i}`} className="flex items-center gap-4">
-                  <div className="relative h-[72px] w-[56px] shrink-0 overflow-hidden bg-[#ece7df]">
+                  <div className="relative h-[72px] w-[56px] shrink-0 overflow-hidden bg-muted">
                     {item.image ? (
                       <Image src={item.image} alt={item.name} fill className="object-cover" sizes="56px" />
                     ) : (
@@ -123,13 +123,13 @@ export function OrderConfirmation({ order, locale }: Props) {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-charcoal">{item.name}</p>
+                    <p className="truncate text-sm text-ink">{item.name}</p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {item.size ? <>{t("order.size")}: {item.size} � </> : null}
                       {t("order.qty")}: {item.qty}
                     </p>
                   </div>
-                  <p className="text-sm text-charcoal">{item.price * item.qty} DH</p>
+                  <p className="text-sm text-ink">{item.price * item.qty} DH</p>
                 </div>
               ))}
             </div>
@@ -139,7 +139,7 @@ export function OrderConfirmation({ order, locale }: Props) {
                 <span>{t("cart.subtotal")}</span>
                 <span>{order.totalPrice} DH</span>
               </div>
-              <div className="flex justify-between text-base font-medium text-charcoal">
+              <div className="flex justify-between text-base font-medium text-ink">
                 <span>{t("order.total")}</span>
                 <span>{order.totalPrice} DH</span>
               </div>
@@ -147,14 +147,14 @@ export function OrderConfirmation({ order, locale }: Props) {
 
             <div className="mt-6 border-t border-border pt-5">
               <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{t("order.deliveryTo")}</p>
-              <p className="mt-2 text-sm leading-6 text-charcoal">{order.deliveryAddress}</p>
+              <p className="mt-2 text-sm leading-6 text-ink">{order.deliveryAddress}</p>
             </div>
           </div>
         ))}
 
         {block(0.75, "mt-10", (
           <div>
-            <h2 className="text-[11px] uppercase tracking-[0.18em] text-charcoal">{t("order.whatHappensNext")}</h2>
+            <h2 className="text-[11px] uppercase tracking-[0.18em] text-ink">{t("order.whatHappensNext")}</h2>
             <ol className="mt-5 space-y-4">
               {steps.map((step, i) => (
                 <m.li
@@ -164,7 +164,7 @@ export function OrderConfirmation({ order, locale }: Props) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={reduce ? { duration: 0 } : { duration: 0.5, ease: EASE, delay: 0.85 + i * STAGGER }}
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] text-charcoal">{i + 1}</span>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] text-ink">{i + 1}</span>
                   <span className="pt-0.5 leading-6">{step}</span>
                 </m.li>
               ))}
@@ -178,11 +178,11 @@ export function OrderConfirmation({ order, locale }: Props) {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+              className="inline-flex h-[52px] items-center justify-center bg-burgundy px-6 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-ink hover:text-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
             >
               {t("order.confirmOnWhatsApp")}
             </a>
-            <Link href="/shop" className="inline-flex h-[52px] items-center justify-center border border-charcoal px-6 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
+            <Link href="/shop" className="inline-flex h-[52px] items-center justify-center border border-ink px-6 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:bg-ink hover:text-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2">
               {t("order.continueShopping")}
             </Link>
             <p className="text-xs text-muted-foreground">{t("checkout.noPayment")}</p>

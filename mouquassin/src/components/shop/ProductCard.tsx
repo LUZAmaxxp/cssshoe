@@ -118,7 +118,7 @@ export function ProductCard({
 
         <button
           onClick={handleLike}
-          className="absolute top-2 right-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/85 backdrop-blur-sm opacity-100 transition-opacity focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:opacity-0 md:group-hover:opacity-100"
+          className="absolute top-2 right-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-card/85 backdrop-blur-sm opacity-100 transition-opacity focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:opacity-0 md:group-hover:opacity-100"
           aria-label={heartFilled ? t("shop.unlike") : t("shop.like")}
           aria-pressed={heartFilled}
         >
@@ -156,7 +156,7 @@ export function ProductCard({
                   <button
                     key={size}
                     onClick={(e) => { e.preventDefault(); setSelectedSize(size); }}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center border border-border bg-white px-2 text-[10px] text-charcoal transition-colors hover:border-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center border border-border bg-card px-2 text-[10px] text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                   >
                     {size}
                   </button>
@@ -169,7 +169,7 @@ export function ProductCard({
               className={`flex min-h-11 w-full items-center justify-center gap-1.5 px-3 py-2.5 text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 added
                   ? "bg-green-700 text-white"
-                  : "border border-charcoal text-charcoal hover:bg-charcoal hover:text-white"
+                  : "border border-ink text-ink hover:bg-ink hover:text-surface"
               }`}
             >
               <ShoppingBag className="w-3 h-3" />

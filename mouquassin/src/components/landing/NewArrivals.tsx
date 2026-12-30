@@ -180,7 +180,7 @@ export function NewArrivals() {
       ref={sectionRef}
       id="new-arrivals"
       aria-busy={products === null && !mediaLoaded ? true : undefined}
-      className="overflow-hidden bg-cream py-20 md:py-28"
+      className="overflow-hidden bg-surface py-20 md:py-28"
     >
       <motion.div
         className="mx-auto max-w-[1400px] px-6 md:px-12"
@@ -194,7 +194,7 @@ export function NewArrivals() {
             <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink">
               {lt("newArrivals.eyebrow")}
             </p>
-            <h2 className="mt-4 font-heading text-4xl leading-[1.05] text-charcoal md:text-5xl">
+            <h2 className="mt-4 font-heading text-4xl leading-[1.05] text-ink md:text-5xl">
               {lt("newArrivals.title")}
             </h2>
           </div>
@@ -205,7 +205,7 @@ export function NewArrivals() {
                 type="button"
                 onClick={() => { setPaused(true); goTo(active - 1); }}
                 aria-label="Previous"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
@@ -213,7 +213,7 @@ export function NewArrivals() {
                 type="button"
                 onClick={() => { setPaused(true); goTo(active + 1); }}
                 aria-label="Next"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/15 text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-surface focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
@@ -261,7 +261,7 @@ export function NewArrivals() {
                       onClick={() => setActiveIndex(index)}
                       className="group block focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4"
                     >
-                      <div className="relative aspect-[4/5] overflow-hidden bg-[#e8e2d8]">
+                      <div className="relative aspect-[4/5] overflow-hidden bg-muted">
                         <LandingImage
                           src={item.image}
                           alt={item.name}
@@ -275,7 +275,7 @@ export function NewArrivals() {
 
                       <div className="mt-4 flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                          <p className={`font-heading text-[1.35rem] leading-tight text-charcoal transition-colors duration-300 ${isActive ? "text-charcoal" : "md:text-charcoal/75"}`}>
+                          <p className={`font-heading text-[1.35rem] leading-tight text-ink transition-colors duration-300 ${isActive ? "text-ink" : "md:text-ink/75"}`}>
                             {item.name}
                           </p>
                           {typeof item.price === "number" && (
@@ -310,20 +310,20 @@ export function NewArrivals() {
                 >
                   <span
                     aria-hidden="true"
-                    className={`h-1.5 rounded-full transition-all duration-500 ${index === active ? "w-6 bg-charcoal" : "w-1.5 bg-charcoal/25"}`}
+                    className={`h-1.5 rounded-full transition-all duration-500 ${index === active ? "w-6 bg-ink" : "w-1.5 bg-ink/25"}`}
                   />
                 </button>
               ))}
             </div>
 
-            <div className="hidden h-px flex-1 bg-charcoal/10 md:block">
+            <div className="hidden h-px flex-1 bg-ink/10 md:block">
               <div
                 className="h-px bg-brass transition-[width] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ width: `${progress}%` }}
               />
             </div>
             <div className="ml-auto hidden items-center gap-2 text-[11px] tracking-[0.18em] text-muted-foreground md:flex" dir="ltr">
-              <span className="text-charcoal">{String(active + 1).padStart(2, "0")}</span>
+              <span className="text-ink">{String(active + 1).padStart(2, "0")}</span>
               <span>/</span>
               <span>{String(count).padStart(2, "0")}</span>
             </div>
@@ -333,7 +333,7 @@ export function NewArrivals() {
         <div className="mt-12 flex justify-center md:justify-start">
           <Link
             href="/shop"
-            className="group inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:border-charcoal hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
+            className="group inline-flex items-center gap-2 border-b border-ink/30 pb-1 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:border-ink hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
           >
             {lt("newArrivals.cta")}
             <ArrowRight

@@ -1,0 +1,22 @@
+/* Makes the sections fit one screen inside the stage. Replaces the whole old file.
+   New arrivals, Seven parts and Categories size themselves (container units), so they need no rules here.
+   Never add height, overflow, transform or !important rules for .lza, .lzp or .lzc in this file. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+/* no max(600px): inside the stage a section is exactly the stage minus the buy bar */
+.hs-track[data-mode='stage'] .hs-section :is(.lza, .lzp, .lzc) { height: calc(100svh - var(--hs-bar)); }
+.hs-track[data-mode='stage'] .hs-section .lzh-pin { height: 100% !important; min-height: 0 !important; }
+.hs-track[data-mode='stage'] .lzh-word span, .hs-track[data-mode='stage'] .lzh-up, .hs-track[data-mode='stage'] .lzh-scroll { animation: none !important; }
+.hs-track[data-mode='stage'] .hs-section .lzf { height: 100%; }
+@media (min-width: 861px) {
+  .hs-track[data-mode='stage'] .hs-section .lzl-in { padding-top: max(var(--hs-top, 0px), clamp(32px, 8vh, 88px)) !important; padding-bottom: clamp(24px, 5vh, 56px) !important; }
+}
+@media (max-height: 740px) and (min-width: 861px) { .hs-track[data-mode='stage'] .lzh-cta { bottom: 24px !important; } }
+@media (min-aspect-ratio: 19/10) and (min-width: 861px) { .hs-track[data-mode='stage'] .lzh-cta { justify-content: flex-start !important; padding-left: 4.4cqw; } }
+@media (max-height: 700px) and (min-width: 861px) { .hs-track[data-mode='stage'] .hs-section .lzl-chips button { width: 68px; height: 68px; } }
+@media (max-width: 860px) {
+  .hs-track[data-mode='stage'] .lzh-cta { inset: auto 20px 72px !important; }
+  .hs-track[data-mode='stage'] .hs-section .lzl-chips button { height: 56px; }
+}
+}
+/* phone hero: the name stands right behind the shoes of the new picture */
+@media (max-width: 860px) { .hs-track .lzh .lzh-word { height: calc(var(--u) * 505); } }

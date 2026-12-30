@@ -15,7 +15,7 @@ export function FitMeter({ fit }: { fit: ReviewStats["fit"] }) {
 
   return (
     <div className="mt-6 border-t border-border pt-6">
-      <h3 className="font-heading text-xl text-charcoal">{t("product.reviewsHowItFits")}</h3>
+      <h3 className="font-heading text-xl text-ink">{t("product.reviewsHowItFits")}</h3>
       <div role="img" aria-label={sentence} className="relative mt-4 h-6">
         <span
           className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border"
@@ -23,7 +23,7 @@ export function FitMeter({ fit }: { fit: ReviewStats["fit"] }) {
         />
         <span className="absolute inset-y-0 start-[30%] w-[40%] bg-brass/15" aria-hidden="true" />
         <span
-          className="absolute top-1/2 h-4 w-4 rounded-full border-2 border-brass bg-cream shadow-sm"
+          className="absolute top-1/2 h-4 w-4 rounded-full border-2 border-brass bg-surface shadow-sm"
           style={{
             insetInlineStart: `${position}%`,
             transform: dir === "rtl" ? "translate(50%, -50%)" : "translate(-50%, -50%)",

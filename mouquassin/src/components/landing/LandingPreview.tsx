@@ -72,7 +72,7 @@ function Monogram() {
 }
 
 function SectionHeading({ children }: { children: string }) {
-  return <h2 className="text-base font-medium text-charcoal">{children}</h2>;
+  return <h2 className="text-base font-medium text-ink">{children}</h2>;
 }
 
 function NewArrivals({ images }: { images: LandingImages }) {
@@ -100,11 +100,11 @@ function ArtOfShoe({ images }: { images: LandingImages }) {
       <SectionHeading>Art of the shoe</SectionHeading>
       <div className="mt-4 flex gap-4 items-center">
         <div className="w-1/2">
-          <h3 className="mt-2 font-heading text-2xl leading-snug text-charcoal">The art of the shoe</h3>
+          <h3 className="mt-2 font-heading text-2xl leading-snug text-ink">The art of the shoe</h3>
           <p className="mt-2 text-sm text-muted-foreground">Every pair shaped by hand, finished with care.</p>
           <Link
             href="/shop"
-            className="mt-4 inline-flex items-center border border-charcoal px-4 py-2 text-sm text-charcoal transition-colors hover:bg-charcoal hover:text-cream"
+            className="mt-4 inline-flex items-center border border-ink px-4 py-2 text-sm text-ink transition-colors hover:bg-ink hover:text-surface"
           >
             Discover the collection
           </Link>
@@ -148,7 +148,7 @@ function CraftsmanshipBlock({ images, mediaTypes }: { images: LandingImages; med
     <section>
       <SectionHeading>Craftsmanship</SectionHeading>
       <div className="mt-4 flex gap-4">
-        <div className="relative h-[180px] w-1/2 overflow-hidden bg-[#e3dbcd]">
+        <div className="relative h-[180px] w-1/2 overflow-hidden bg-muted">
           {src ? (
             isVideo ? (
               <video src={src} className="h-full w-full object-cover" muted playsInline loop autoPlay />
@@ -160,7 +160,7 @@ function CraftsmanshipBlock({ images, mediaTypes }: { images: LandingImages; med
           )}
         </div>
         <div className="w-1/2">
-          <h3 className="mt-2 font-heading text-2xl leading-snug text-charcoal">The Craft</h3>
+          <h3 className="mt-2 font-heading text-2xl leading-snug text-ink">The Craft</h3>
           <p className="mt-2 text-sm text-muted-foreground">
             Every pair shaped by hand, made to last.
           </p>
@@ -199,7 +199,7 @@ function EditableSectionHeader({
 }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <h3 className="font-sans text-sm font-medium text-charcoal">{sectionTitle(id)}</h3>
+      <h3 className="font-sans text-sm font-medium text-ink">{sectionTitle(id)}</h3>
       <p className="text-xs text-admin-muted">
         {done} of {total} {total === 1 ? "image" : "images"}
       </p>
@@ -283,7 +283,7 @@ function EditablePreview({
         <EditableSectionHeader id="artOfShoe" done={counts.artOfShoe.done} total={counts.artOfShoe.total} />
         <div className="mt-3 flex flex-col gap-6 rounded-2xl bg-background p-6 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-medium text-charcoal">The art of the shoe</p>
+            <p className="text-lg font-medium text-ink">The art of the shoe</p>
             <p className="mt-2 text-sm text-admin-muted">Text is edited elsewhere.</p>
           </div>
           {artOfShoeSlot && (
@@ -319,7 +319,7 @@ function EditablePreview({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-medium text-charcoal">The Craft</p>
+            <p className="text-lg font-medium text-ink">The Craft</p>
             <p className="mt-2 text-sm text-admin-muted">
               Craftsmanship section (video on site). This slot can be used for a poster image.
             </p>

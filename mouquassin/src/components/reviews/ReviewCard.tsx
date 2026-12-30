@@ -22,7 +22,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
     <article
       id={`review-${review._id}`}
       tabIndex={-1}
-      className="flex min-w-0 flex-col border border-border bg-[#faf7f2] p-6 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+      className="flex min-w-0 flex-col border border-border bg-surface-raised p-6 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
     >
       <div className="flex items-center justify-between gap-3">
         <Stars rating={review.rating} size={15} ariaLabel={starsAria} />
@@ -32,7 +32,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
       </div>
 
       <p
-        className={`mt-4 text-[15px] leading-7 text-charcoal ${
+        className={`mt-4 text-[15px] leading-7 text-ink ${
           !expanded && canCollapse ? "line-clamp-4 md:line-clamp-none" : ""
         }`}
       >
@@ -43,7 +43,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className="-ms-1 mt-1 inline-flex min-h-11 items-center px-1 text-xs text-brass-ink underline decoration-brass/50 underline-offset-4 transition-colors hover:text-charcoal focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:hidden"
+          className="-ms-1 mt-1 inline-flex min-h-11 items-center px-1 text-xs text-brass-ink underline decoration-brass/50 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 md:hidden"
         >
           {expanded ? t("product.reviewsShowLess") : t("product.reviewsReadMore")}
         </button>
@@ -54,7 +54,7 @@ export function ReviewCard({ review }: { review: PublicReview }) {
           {review.tags.map((tag) => (
             <span
               key={tag}
-              className="border border-border bg-white/60 px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
+              className="border border-border bg-card/60 px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
             >
               {t(`review.tags.${tag}`)}
             </span>
@@ -63,17 +63,17 @@ export function ReviewCard({ review }: { review: PublicReview }) {
       )}
 
       {review.reply?.text && (
-        <div className="mt-4 border-s-2 border-brass bg-cream px-4 py-3">
+        <div className="mt-4 border-s-2 border-brass bg-surface px-4 py-3">
           <p className="text-[10px] uppercase tracking-[0.16em] text-brass-ink">
             {t("product.reviewsReplyFrom")}
           </p>
-          <p className="mt-1.5 text-sm leading-6 text-charcoal">{review.reply.text}</p>
+          <p className="mt-1.5 text-sm leading-6 text-ink">{review.reply.text}</p>
         </div>
       )}
 
       <footer className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-5">
         <div className="min-w-0">
-          <p className="break-words text-sm text-charcoal">{review.customerName}</p>
+          <p className="break-words text-sm text-ink">{review.customerName}</p>
           {meta.length > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">{meta.join(" · ")}</p>
           )}

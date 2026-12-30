@@ -104,9 +104,9 @@ export function IconButton({
 }: IconButtonProps) {
   const variantClass = {
     default:
-      "border-transparent bg-transparent text-charcoal hover:bg-charcoal/5",
+      "border-transparent bg-transparent text-ink hover:bg-ink/5",
     chip:
-      "border-border bg-white/90 text-charcoal shadow-sm hover:bg-white",
+      "border-border bg-card/90 text-ink shadow-sm hover:bg-card",
     inverse:
       "border-white/25 bg-black/20 text-cream hover:bg-black/35",
   }[variant];
