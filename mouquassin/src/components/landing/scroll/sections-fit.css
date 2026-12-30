@@ -8,7 +8,7 @@
 .hs-track[data-mode='stage'] .lzh-word span, .hs-track[data-mode='stage'] .lzh-up { animation: none !important; }
 .hs-track[data-mode='stage'] .hs-section .lzf { height: 100%; }
 @media (min-width: 861px) {
-  .hs-track[data-mode='stage'] .hs-section .lzl-in { padding-top: clamp(32px, 8vh, 88px) !important; padding-bottom: clamp(24px, 5vh, 56px) !important; }
+  .hs-track[data-mode='stage'] .hs-section .lzl-in { padding-top: max(var(--hs-top, 0px), clamp(32px, 8vh, 88px)) !important; padding-bottom: clamp(24px, 5vh, 56px) !important; }
 }
 @media (max-height: 740px) and (min-width: 861px) { .hs-track[data-mode='stage'] .lzh-cta { bottom: 24px !important; } }
 @media (min-aspect-ratio: 19/10) and (min-width: 861px) { .hs-track[data-mode='stage'] .lzh-cta { justify-content: flex-start !important; padding-left: 4.4cqw; } }

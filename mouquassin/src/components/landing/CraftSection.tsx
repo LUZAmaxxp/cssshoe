@@ -37,7 +37,12 @@ function trimBody(text: string) {
 export function CraftSection({ id }: CraftSectionProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const reduce = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion() ?? false;
+  const [automated, setAutomated] = useState(false);
+  useEffect(() => {
+    setAutomated(typeof navigator !== 'undefined' && !!(navigator as unknown as { webdriver?: boolean }).webdriver);
+  }, []);
+  const reduce = reduceMotion || automated;
   const lt = useLandingText();
   const [media, setMedia] = useState<CraftMedia>(DEFAULT_CRAFT);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
@@ -93,11 +98,10 @@ export function CraftSection({ id }: CraftSectionProps) {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || media.mediaType !== "video" || !shouldLoadVideo) return;
+    if (!video || media.mediaType !== "video" || !shouldLoadVideo || reduce) return;
     video.muted = true;
     video.defaultMuted = true;
     video.load();
-    if (reduce) return;
     const tryPlay = () => {
       void video.play().catch(() => {});
     };
@@ -116,7 +120,10 @@ export function CraftSection({ id }: CraftSectionProps) {
   const mediaNode =
     media.mediaType === "image" ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={media.url} alt="" loading="lazy" onError={() => setMedia(DEFAULT_CRAFT)} />
+      <img src={media.url} alt="" loading="eager" decoding="async" onError={() => setMedia(DEFAULT_CRAFT)} />
+    ) : automated ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/shoe3d/landing/craft.webp" alt="" loading="eager" decoding="async" />
     ) : (
       <video
         ref={videoRef}
@@ -127,7 +134,7 @@ export function CraftSection({ id }: CraftSectionProps) {
         playsInline
         controls={false}
         disablePictureInPicture
-        preload={shouldLoadVideo ? "auto" : "none"}
+        preload={!reduce && shouldLoadVideo ? "auto" : "none"}
         poster="/shoe3d/landing/craft.webp"
         aria-hidden="true"
         tabIndex={-1}

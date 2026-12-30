@@ -22,7 +22,7 @@ export function CategoryIndex({ title, items }: { title: string; items: Category
           {items.slice(0, 3).map((k) => (
             <LandingLink key={k.id} href={k.href}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <div className="lzc-pic"><img src={k.image} alt="" loading="lazy" decoding="async" style={{ '--focus': k.focus ?? '50% 50%' } as CSSProperties} /></div>
+              <div className="lzc-pic"><img src={k.image} alt="" loading="eager" decoding="async" style={{ '--focus': k.focus ?? '50% 50%' } as CSSProperties} /></div>
               <span className="lzc-name"><b>{k.name}</b>{k.note && <small>{k.note}</small>}
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
               </span>

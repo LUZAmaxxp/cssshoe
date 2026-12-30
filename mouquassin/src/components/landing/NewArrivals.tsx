@@ -86,6 +86,13 @@ export function NewArrivals({ featured = null }: { featured?: BuyProduct | null 
     });
   }, [products, media, featured]);
 
+  // Until the visitor picks something, the bar shows the same pair and the same photo as the section.
+  const firstBuy = list[0]?.buy;
+  const untouched = !selection || (selection.product.id === firstBuy?.id && selection.product.mainImage !== firstBuy.mainImage);
+  useEffect(() => {
+    if (firstBuy && untouched) selectForBuyBar({ product: firstBuy, size: selection?.size ?? null });
+  }, [firstBuy, untouched, selection?.size]);
+
   const seeAll = { label: text.seeAll, href: "/shop" };
   if (!list.length) return <ArrivalsWaiting title={lt("newArrivals.title")} seeAll={seeAll} busy={products === null} />;
 

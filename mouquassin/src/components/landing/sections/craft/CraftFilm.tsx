@@ -27,7 +27,7 @@ export function CraftFilm({ title, body, action, media }: CraftFilmProps) {
     <section ref={root} id="craft" className="lzf" aria-labelledby="lzf-h">
       <div className="lzf-m" data-film>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {media ?? <img src="/shoe3d/landing/craft.webp" alt="" loading="lazy" />}
+        {media ?? <img src="/shoe3d/landing/craft.webp" alt="" loading="eager" decoding="async" />}
         <div className="lzf-v" />
       </div>
       <div className="lz-w lzf-t">
