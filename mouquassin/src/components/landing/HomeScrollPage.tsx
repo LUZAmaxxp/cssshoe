@@ -13,12 +13,12 @@ export function HomeScrollPage() {
 
   return (
     <>
+      <HeroCarousel />
       <HomeScroll
         lang={locale}
         base="/transitions"
-        order={['hero', 'arrivals', 'parts']}
+        order={['arrivals', 'parts']}
         sections={{
-          hero: <HeroCarousel />,
           arrivals: <NewArrivals />,
           parts: <SevenPartsSection />,
         }}

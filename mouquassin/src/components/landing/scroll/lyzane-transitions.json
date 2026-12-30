@@ -79,45 +79,28 @@
       "settle": "If the visitor stops inside a transition, the page glides to the nearest section"
     }
   },
-  "totalScreens": 9.9,
+  "totalScreens": 6.9,
   "timeline": [
     {
       "type": "section",
-      "id": "hero",
-      "start": 0,
-      "end": 0.15
-    },
-    {
-      "type": "transition",
-      "id": "hero-arrivals",
-      "start": 0.15,
-      "end": 3
-    },
-    {
-      "type": "section",
       "id": "arrivals",
-      "start": 3,
-      "end": 3.9
+      "start": 0,
+      "end": 0.9
     },
     {
       "type": "transition",
       "id": "arrivals-parts",
-      "start": 3.9,
-      "end": 5.7
+      "start": 0.9,
+      "end": 2.7
     },
     {
       "type": "section",
       "id": "parts",
-      "start": 5.7,
-      "end": 9.9
+      "start": 2.7,
+      "end": 6.9
     }
   ],
   "sections": [
-    {
-      "id": "hero",
-      "selector": ".lzh",
-      "length": 0.15
-    },
     {
       "id": "arrivals",
       "selector": "#new-arrivals",
@@ -344,24 +327,6 @@
     }
   ],
   "transitions": [
-    {
-      "id": "hero-arrivals",
-      "name": "Into the shoe",
-      "from": "hero",
-      "to": "arrivals",
-      "opening": "into",
-      "fallback": "toecap",
-      "length": 2.85,
-      "tracks": [],
-      "visitorSees": [
-        "The LYZANE name fades while the camera starts to rise",
-        "The camera looks down into the front shoe: golden lining, stitching",
-        "New arrivals is lying on the insole, in true perspective",
-        "The camera goes down into the shoe and the page grows until it is the screen"
-      ],
-      "how": "Pictures in pictures/into-the-shoe, transparent where the insole is. The real New arrivals section sits behind them, placed with matrix3d from pictures.*.plane.",
-      "ifPicturesAreNotReady": "The toe cap opening is played instead: a stitched leather edge rises and brings the page up. No spinner, no waiting, no blank screen."
-    },
     {
       "id": "arrivals-parts",
       "name": "The shoe",
@@ -3546,10 +3511,9 @@
     "purpose": "The visitor always knows which pair this is about, what it costs and how to get it.",
     "product": "The featured pair, chosen in the admin with a switch 'Featured on the home page'. The same pair is the first product in New arrivals. If none is chosen: the newest pair in stock. Name, price, photo and sizes come from the product, never typed by hand",
     "enters": [
-      0.78,
-      0.97
+      0,
+      0.15
     ],
-    "entersDuring": "hero-arrivals",
     "how": "The engine reports buyBar from 0 to 1. transform: translateY((1 - buyBar) * 102%). inert until it is 1",
     "layout": {
       "position": "fixed, bottom 0, full width, above the stage",
