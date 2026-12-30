@@ -47,10 +47,11 @@ export function HeroWordmark({ label, alt, cta, scrollLabel = 'Scroll', wordmark
       <div className="lzh-pin" data-pinned>
         <div className="lzh-shot" data-shot>
           <video
-            playsInline
+            autoPlay
             muted
             loop
-            autoPlay
+            playsInline
+            preload="auto"
             className="h-full w-full object-cover object-[center_70%]"
             poster="https://res.cloudinary.com/dzrsbjdma/video/upload/so_0,q_auto,f_jpg/v1784844238/lyzane/hero-video.jpg"
           >
