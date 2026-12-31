@@ -20,3 +20,11 @@
 }
 /* phone hero: the name stands right behind the shoes of the new picture */
 @media (max-width: 860px) { .hs-track .lzh .lzh-word { height: calc(var(--u) * 505); } }
+
+/* New arrivals: tighten vertical spacing inside fixed stage so CTA stays visible */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] > section {
+    padding-top: clamp(20px, 4cqh, 48px) !important;
+    padding-bottom: clamp(12px, 2.5cqh, 28px) !important;
+  }
+}
