@@ -31,6 +31,7 @@ export interface HeroWordmarkProps {
  */
 export function HeroWordmark({ label, alt, cta, scrollLabel = 'Scroll', wordmark, delay = 0 }: HeroWordmarkProps) {
   const root = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(true); // Immediately ready since video is passive
   useEffect(() => {
     if (!root.current) return;
@@ -42,15 +43,26 @@ export function HeroWordmark({ label, alt, cta, scrollLabel = 'Scroll', wordmark
     const t = window.setTimeout(() => setReady(true), reduced ? 0 : 900);
     return () => window.clearTimeout(t);
   }, []);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const tryPlay = () => { void v.play().catch(() => {}); };
+    tryPlay();
+    v.addEventListener('canplay', tryPlay, { once: true });
+    return () => v.removeEventListener('canplay', tryPlay);
+  }, []);
   return (
     <section ref={root} className="lzh" aria-label={label} style={{ '--lzh-delay': `${delay}s` } as CSSProperties}>
       <div className="lzh-pin" data-pinned>
         <div className="lzh-shot" data-shot>
           <video
+            ref={videoRef}
             autoPlay
             muted
             loop
             playsInline
+            controls={false}
+            disablePictureInPicture
             preload="auto"
             className="h-full w-full object-cover object-[center_70%]"
             poster="https://res.cloudinary.com/dzrsbjdma/video/upload/so_0,q_auto,f_jpg/v1784844238/lyzane/hero-video.jpg"
