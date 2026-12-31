@@ -46,3 +46,10 @@
 .lzp-list button:has(~ button[aria-pressed=true])::after{clip-path:inset(0)!important}
 }
 @media (prefers-reduced-motion:reduce){.lzp *,.lzp *::after{transition:none!important}}
+
+/* scroll cue */
+.lzp-scroll{position:absolute;left:0;right:0;bottom:clamp(16px,3cqh,28px);display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;width:100%;text-align:center;color:var(--brass-ink,#7d6238);font-size:11px;line-height:1;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;z-index:2}
+.lzp-scroll-line{width:1px;height:18px;background:linear-gradient(180deg,rgba(125,98,56,.55),rgba(125,98,56,.08));position:relative;overflow:hidden}
+.lzp-scroll-line::after{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:currentColor;animation:lzh-scroll-drop 1.9s cubic-bezier(.4,0,.2,1) infinite}
+[dir=rtl] .lzp-scroll span:first-child{letter-spacing:0}
+@media (max-width:860px){.lzp-scroll{position:static;order:4;margin-top:10px;font-size:10px;width:100%}}

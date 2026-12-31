@@ -13,6 +13,7 @@ export interface SevenPartsStrings {
   /** Shown while no part is chosen. */
   hint: string;
   action: string;
+  scroll?: string;
   parts: Record<PartId, { name: string; text: string }>;
 }
 
@@ -47,6 +48,7 @@ export function SevenParts({ strings: s, href }: { strings: SevenPartsStrings; h
             <div className="lzp-say"><p>{s.hint}</p></div>
             <LandingLink className="lz-tl" href={href}>{s.action}</LandingLink>
           </div>
+          {s.scroll && <p className="lzp-scroll" aria-hidden="true"><span>{s.scroll}</span><span className="lzp-scroll-line" /></p>}
         </div>
       </div>
     </section>

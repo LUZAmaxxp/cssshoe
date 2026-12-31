@@ -34,7 +34,8 @@
         "name": "Heel",
         "text": "Built up in layers, with a rubber tip where it lands"
       }
-    }
+    },
+    "scroll": "Scroll down to explore each part"
   },
   "fr": {
     "title": "Sept pièces, tenues par un fil",
@@ -71,7 +72,8 @@
         "name": "Talon",
         "text": "Monté en couches, avec un bonbout en caoutchouc"
       }
-    }
+    },
+    "scroll": "Faites défiler pour découvrir chaque pièce"
   },
   "ar": {
     "title": "سبع قطع يجمعها الخيط",
@@ -108,6 +110,7 @@
         "name": "الكعب",
         "text": "مبني من طبقات، وفي أسفله قطعة من المطاط"
       }
-    }
+    },
+    "scroll": "مرّر للأسفل لاستكشاف كل قطعة"
   }
 }
