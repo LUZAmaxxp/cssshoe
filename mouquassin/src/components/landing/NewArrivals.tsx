@@ -330,7 +330,14 @@ export function NewArrivals() {
           </div>
         )}
 
-        <div className="mt-12 flex justify-center md:justify-start">
+        <p className="mt-10 flex flex-col items-center gap-2 text-center text-[11px] uppercase tracking-[0.18em] text-brass-ink" aria-hidden="true">
+          <span>{lt("newArrivals.scroll")}</span>
+          <span className="relative block h-[18px] w-px overflow-hidden bg-brass-ink/30">
+            <span className="absolute inset-x-0 top-0 h-2 bg-brass-ink motion-safe:animate-[lzh-scroll-drop_1.9s_cubic-bezier(0.4,0,0.2,1)_infinite]" />
+          </span>
+        </p>
+
+        <div className="mt-8 flex justify-center md:justify-start">
           <Link
             href="/shop"
             className="group inline-flex items-center gap-2 border-b border-ink/30 pb-1 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:border-ink hover:text-brass-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
