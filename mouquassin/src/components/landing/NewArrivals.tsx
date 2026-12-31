@@ -297,7 +297,7 @@ export function NewArrivals() {
         </div>
 
         {count > 1 && (
-          <div className="mt-8 flex items-center gap-4">
+          <div className="hs-arrivals-dots mt-8 flex items-center gap-4">
             <div className="flex items-center gap-2 md:hidden">
               {items.map((item, index) => (
                 <button

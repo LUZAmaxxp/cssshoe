@@ -28,3 +28,44 @@
     padding-bottom: clamp(12px, 2.5cqh, 28px) !important;
   }
 }
+
+/* New arrivals mobile (stage): keep price/CTA/scroll cue visible */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (max-width: 860px) {
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] > section {
+    padding-top: 14px !important;
+    padding-bottom: 8px !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .aspect-\[4\/5\] {
+    aspect-ratio: 4 / 4.1 !important;
+    max-height: 32svh;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .mt-10.md\:mt-14 {
+    margin-top: 10px !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .mt-8 {
+    margin-top: 8px !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .mt-6 {
+    margin-top: 8px !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .mt-4 {
+    margin-top: 6px !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .font-heading.text-\[1\.35rem\] {
+    font-size: 1.1rem !important;
+    line-height: 1.2 !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .hs-arrivals-dots {
+    margin-top: 6px !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (max-width: 860px) {
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .hs-arrivals-dots button {
+    height: 28px !important;
+    width: 28px !important;
+  }
+  .hs-track[data-mode='stage'] .hs-section[data-scroll-section='arrivals'] .hs-arrivals-dots {
+    gap: 8px !important;
+  }
+}
