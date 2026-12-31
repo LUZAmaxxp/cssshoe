@@ -6,7 +6,7 @@
 .lzh-shot,.lzh-front{position:absolute;inset:0;width:100%;height:100%;transform-origin:72% 62%;will-change:transform}
 .lzh-shot canvas,.lzh-shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lzh-word{position:absolute;inset:0 0 auto;top:42%;height:auto;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;overflow:visible}
-.lzh-word span{display:block;font-weight:400;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-size:16cqw;line-height:.735;height:.735em;letter-spacing:-.012em;white-space:nowrap;color:#efe4d2;animation:lzh-word 1.9s calc(1s + var(--lzh-delay,0s)) cubic-bezier(.16,1,.3,1) both}
+.lzh-word span{display:block;font-weight:400;font-family:var(--font-tenor), var(--font-heading-ar), Georgia, serif;font-size:16cqw;line-height:.735;height:.735em;letter-spacing:-.012em;white-space:nowrap;color:#efe4d2;animation:none}
 @keyframes lzh-word{from{transform:translateY(104%);opacity:.2}to{transform:none;opacity:1}}
 .lzh-dusk{position:absolute;inset:0;background:#050403;pointer-events:none;animation:lzh-dusk 1.6s calc(1.5s + var(--lzh-delay,0s)) cubic-bezier(.25,.1,.25,1) both}
 @keyframes lzh-dusk{from{opacity:1}to{opacity:0}}
@@ -14,7 +14,7 @@
 @media (max-height:740px) and (min-width:861px){.lzh-cta{inset:calc(42% + (var(--u)*80)) 0 auto!important}}
 @media (min-aspect-ratio:19/10) and (min-width:861px){.lzh-cta{justify-content:center!important;padding-left:0}}
 .lzh-cta{position:absolute;inset:calc(42% + (var(--u)*90)) 0 auto;display:flex;justify-content:center;pointer-events:none}
-.lzh-up{animation:lzh-up .9s calc(2s + var(--lzh-delay,0s)) cubic-bezier(.22,1,.36,1) both}
+.lzh-up{animation:none}
 @keyframes lzh-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .lzh-scroll{position:absolute;inset:auto 0 8px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;color:#d4b07a;font-size:9px;font-weight:500;line-height:1;letter-spacing:.24em;text-transform:uppercase;animation:lzh-scroll-in .9s calc(2.2s + var(--lzh-delay,0s)) cubic-bezier(.22,1,.36,1) both}
 .lzh-scroll-line{position:relative;display:block;width:1px;height:18px;background:linear-gradient(180deg,rgba(212,176,122,.45),rgba(212,176,122,.08));overflow:hidden}
@@ -22,7 +22,7 @@
 @keyframes lzh-scroll-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes lzh-scroll-drop{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateY(20px);opacity:0}}
 @media (max-height:740px) and (min-width:861px){.lzh-scroll{bottom:4px;gap:0}.lzh-scroll-label{display:none}.lzh-scroll-line{height:14px}}
-.lzh h1{margin:0;text-align:initial}.lzh-word img{width:min(52cqw, 820px);max-width:100%;height:auto;animation:lzh-word 1.9s calc(1s + var(--lzh-delay,0s)) cubic-bezier(.16,1,.3,1) both}
+.lzh h1{margin:0;text-align:initial}.lzh-word img{width:min(52cqw, 820px);max-width:100%;height:auto;animation:none}
 .lzh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:860px){
 .lzh[data-pin]{height:150vh}
