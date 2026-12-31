@@ -32,11 +32,10 @@ export interface HeroWordmarkProps {
 export function HeroWordmark({ label, alt, cta, scrollLabel = 'Scroll', wordmark, delay = 0 }: HeroWordmarkProps) {
   const root = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [ready, setReady] = useState(true); // Immediately ready since video is passive
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!root.current) return;
     // Video is passive — no lamp init needed
-    setReady(true);
   }, []);
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -69,6 +68,23 @@ export function HeroWordmark({ label, alt, cta, scrollLabel = 'Scroll', wordmark
           >
             <source src={HERO_VIDEO_WIDE} type="video/mp4" />
           </video>
+        </div>
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', inset: 0, zIndex: 6,
+            background: '#0d0c0a',
+            transform: ready ? 'translateY(-100%)' : 'translateY(0)',
+            transition: 'transform 700ms cubic-bezier(0.76, 0, 0.24, 1)',
+            pointerEvents: ready ? 'none' : 'auto',
+          }}
+        >
+          <img src="/images/intro.PNG" alt="" className="lzh-intro-img lzh-intro-img--desktop" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover' }} />
+          <div className="lzh-intro-img lzh-intro-img--desktop" style={{ position:'absolute', inset:0, background:'linear-gradient(to bottom, rgba(13,12,10,0.18) 0%, rgba(13,12,10,0.35) 100%)' }} />
+          <div className="lzh-intro-img lzh-intro-img--mobile" style={{ position:'absolute', inset:0, display:'none', alignItems:'center', justifyContent:'center', flexDirection:'column', background:'#0d0c0a' }}>
+            <img src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804013/lyzane/logo1v1.png" alt="" style={{ width:64, height:64, marginBottom:16 }} />
+            <img src="https://res.cloudinary.com/dzrsbjdma/image/upload/v1784804014/lyzane/title-nobg.png" alt="" style={{ width:192, height:'auto' }} />
+          </div>
         </div>
         <h1 className="lzh-sr">{label}</h1>
         <div className="lzh-word" data-word dir="ltr" aria-hidden="true">{wordmark ?? <span>LYZANE</span>}</div>

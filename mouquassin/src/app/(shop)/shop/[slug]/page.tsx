@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
+import Link from "next/link";
 import {
   fetchProductBySlug,
   fetchProductProof,
@@ -47,7 +48,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await fetchProductBySlug(slug);
 
-  if (!product) notFound();
+  if (!product) {
+    return (
+      <main className="container mx-auto px-4 py-16 pt-24 text-center min-h-[60vh] flex flex-col items-center justify-center">
+        <p className="text-[11px] uppercase tracking-[0.3em] text-brass-ink mb-4">Lyzane</p>
+        <h1 className="font-heading text-3xl md:text-4xl text-ink mb-4">Coming soon</h1>
+        <p className="text-muted-foreground mb-8 max-w-md">
+          This product will be available soon.
+        </p>
+        <Link
+          href="/shop"
+          className="bg-ink text-surface px-8 py-3 text-sm tracking-widest uppercase hover:bg-brass hover:text-charcoal transition-colors"
+        >
+          Browse the collection
+        </Link>
+      </main>
+    );
+  }
 
   // Legacy _id URLs redirect to the canonical slug URL. In Next 16's streaming
   // document responses this emits a client-side meta refresh (not a 307).
